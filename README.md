@@ -7,7 +7,7 @@ Melvor Pilot is an unofficial Windows companion that automates skilling in Melvo
 - **[Download for Windows (.zip)](https://github.com/rtzlr/Melvor-Pilot/releases/download/v1.0.0/MelvorPilot-1.0.0.zip)**. Extract the ZIP and open `Melvor Pilot.exe`.
 - [Download the source code (.zip)](https://github.com/rtzlr/Melvor-Pilot/releases/download/v1.0.0/MelvorPilot-1.0.0-Source.zip) if you want to inspect or build the project.
 
-[Installation instructions](#install-and-start) · [Release notes](https://github.com/rtzlr/Melvor-Pilot/releases/tag/v1.0.0)
+[User guide](docs/USER_GUIDE.md) · [Quick installation](#install-and-start) · [Release notes](https://github.com/rtzlr/Melvor-Pilot/releases/tag/v1.0.0)
 
 <img width="984" height="378" alt="image" src="https://github.com/user-attachments/assets/63c6b711-f1c0-4716-8b72-ec524b3f77ca" />
 
@@ -36,39 +36,7 @@ Minimizing Pilot keeps automation running. Closing Pilot ends the automation ses
 
 ## Goals and decisions
 
-Open **Goals and decisions** from the dashboard to give Pilot a list of targets and see how it plans to reach them.
-
-1. Set **Skill focus** to **All skills** and connect a character.
-2. In **Goals and decisions**, choose a goal type, search for a target by name, and enter a level, rank, or quantity where applicable.
-3. Click **Add goal**. Use **Move up**, **Move down**, or **Remove** to edit the queue, then click **Save queue** to apply your changes.
-
-### Goal types
-
-| Goal | What to choose |
-| --- | --- |
-| **Skill level** | A skill and the level to reach. |
-| **Item stock** | An item and the total quantity to keep in your bank. Existing stock counts toward the target. |
-| **Purchase** | A single-purchase shop upgrade. Pilot can plan supported prerequisites, materials, and GP funding. |
-| **Recipe unlock** | The item the recipe produces. The goal is complete once a production recipe for that item is unlocked. Use **Item stock** to make a quantity of it. |
-| **Guild points** | A skill and a target number of Mastery Guild points. |
-| **Guild rank** | A skill and its target Mastery Guild rank. Enter `1` for the first rank. |
-| **Thieving loot** | An item and the quantity you want to obtain from eligible Thieving targets. |
-| **Quest preparation** | A quest whose supported prerequisites or supplies you want Pilot to prepare. Complete dialogue and turn-ins in the game. |
-
-For example, add **Purchase → Copper Axe Head** and **Skill level → Woodcutting → 20**. Move the purchase to the top and save. Pilot can work on the upgrade's prerequisites or funding when a route is available. If the purchase is blocked, it can work on the next runnable goal while the purchase stays in the queue.
-
-### How Pilot uses the queue
-
-- Runnable queued goals take priority by default. In **Preferences → Goals**, turn off **Run queued goals before automatic progression** to prioritize reachable skill unlocks and passive upgrades.
-- Selecting a specific skill puts the queue on hold. Switch back to **All skills** to resume it.
-- **Waiting** means a goal is blocked for now, and **Needs you** flags a step that requires your input, such as quest dialogue or a protected ingredient. Read the goal's status for the reason. **Done** means the target was reached.
-- **Resume automation after the queue completes** controls whether Pilot returns to automatic progression once all queued targets are reached.
-
-### Reading the decision panel
-
-The panel shows the active queue target and, when available, the alternatives Pilot considered. For a funding goal, it can show your GP shortfall, what eligible bank stock could cover, and estimated times for different routes. It also shows upcoming passive deliveries, reserved items, and when deferred routes will be retried.
-
-Enable **Dry run** in Preferences if you want to inspect proposed actions before letting Pilot act. If a choice surprises you, **More → Copy diagnostics** captures the current goal, decision, and queue status for a bug report.
+Queue targets such as skill levels, item stock, and shop upgrades. Pilot shows which goal it's working on, which routes it considered, and what needs your attention. The [Goals and decisions walkthrough](docs/USER_GUIDE.md#goals-and-decisions) explains all eight goal types and includes a worked example.
 
 ## Preferences and support
 
