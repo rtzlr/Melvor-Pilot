@@ -1,0 +1,2127 @@
+Skill	MelvorBase:Woodcutting	Woodcutting	
+Skill	MelvorBase:Mining	Mining	Woodcutting Level 2
+Skill	MelvorBase:Fishing	Fishing	Woodcutting Level 2
+Skill	MelvorBase:Firemaking	Firemaking	Gain 0 / 50  Normal Logs from Woodcutting
+Skill	MelvorBase:Smithing	Smithing	Mining Level 2
+Skill	MelvorBase:Cooking	Cooking	Gain 0 / 20  Raw Shrimp from Fishing
+Skill	MelvorBase:Crafting	Crafting	Woodcutting Level 5
+Skill	MelvorBase:Runecrafting	Runecrafting	Mining Level 8 / Crafting Level 5 / Kill 0 / 5 Mind Golbin in Combat
+Skill	MelvorBase:Fletching	Fletching	Kill 0 / 1 Golbin in Combat
+Skill	MelvorBase:Farming	Farming	Gain 0 / 1  Bird Nest from Woodcutting / Find Potato Seed 0 / 3 times somewhere in the game
+Skill	MelvorBase:Ranching	Ranching	Gain 0 / 200  Normal Logs from Woodcutting / Gain 0 / 20000 Gold Pieces from item sales
+Skill	MelvorBase:Hunting	Hunting	Crafting Level 3 / Gain 0 / 5  Basic Snares from Crafting
+Skill	MelvorBase:Beastcrafting	Beastcrafting	Hunting Level 15 / Trap 0 / 1 Bushland Rabbit in Hunting
+Skill	MelvorBase:Agility	Agility	Cooking Level 15
+Skill	MelvorBase:Herblore	Herblore	Woodcutting Level 5 / Farming Level 5 / Crafting Level 10 / Harvest 0 / 1.0 Penril Herb in Farming
+Skill	MelvorBase:Thieving	Thieving	Cooking Level 10
+Skill	MelvorBase:Astrology	Astrology	Woodcutting Level 8 / Farming Level 5
+Item	MelvorBase:StoneSword	Stone Sword	
+Item	MelvorBase:Stone	Stone	
+Item	MelvorBase:StoneArrowtips	Stone Arrowtips	
+Item	MelvorBase:StoneGloves	Stone Gloves	
+Item	MelvorBase:StoneHelmet	Stone Helmet	
+Item	MelvorBase:StoneBoots	Stone Boots	
+Item	MelvorBase:StoneMallet	Stone Mallet	
+Item	MelvorBase:StonePlatelegs	Stone Platelegs	
+Item	MelvorBase:StonePlatebody	Stone Platebody	
+Item	MelvorBase:MoltenGlass	Molten Glass	
+Item	MelvorBase:BucketofSand	Bucket of Sand	
+Item	MelvorBase:CopperBar	Copper Bar	
+Item	MelvorBase:CopperOre	Copper Ore	
+Item	MelvorBase:CopperDagger	Copper Dagger	
+Item	MelvorBase:CopperDefender	Copper Defender	
+Item	MelvorBase:CopperArrowtips	Copper Arrowtips	
+Item	MelvorBase:CopperJavelinHeads	Copper Javelin Heads	
+Item	MelvorBase:CopperSword	Copper Sword	
+Item	MelvorBase:CopperGloves	Copper Gloves	
+Item	MelvorBase:CopperScimitar	Copper Scimitar	
+Item	MelvorBase:CopperHelmet	Copper Helmet	
+Item	MelvorBase:CopperBoots	Copper Boots	
+Item	MelvorBase:CopperShield	Copper Shield	
+Item	MelvorBase:Copper2HSword	Copper 2H Sword	
+Item	MelvorBase:CopperMallet	Copper Mallet	
+Item	MelvorBase:CopperPlatelegs	Copper Platelegs	
+Item	MelvorBase:CopperPlatebody	Copper Platebody	
+Item	MelvorBase:IronBar	Iron Bar	
+Item	MelvorBase:IronOre	Iron Ore	
+Item	MelvorBase:IronDagger	Iron Dagger	
+Item	MelvorBase:IronDefender	Iron Defender	
+Item	MelvorBase:IronArrowtips	Iron Arrowtips	
+Item	MelvorBase:HeadlessBolts	Headless Bolts	
+Item	MelvorBase:IronJavelinHeads	Iron Javelin Heads	
+Item	MelvorBase:IronSword	Iron Sword	
+Item	MelvorBase:IronGloves	Iron Gloves	
+Item	MelvorBase:IronScimitar	Iron Scimitar	
+Item	MelvorBase:IronHelmet	Iron Helmet	
+Item	MelvorBase:IronBoots	Iron Boots	
+Item	MelvorBase:IronCrossbowHead	Iron Crossbow Head	
+Item	MelvorBase:IronShield	Iron Shield	
+Item	MelvorBase:Iron2HSword	Iron 2H Sword	
+Item	MelvorBase:IronMallet	Iron Mallet	
+Item	MelvorBase:IronPlatelegs	Iron Platelegs	
+Item	MelvorBase:IronPlatebody	Iron Platebody	
+Item	MelvorBase:SilverBar	Silver Bar	
+Item	MelvorBase:SilverOre	Silver Ore	
+Item	MelvorBase:GoldBar	Gold Bar	
+Item	MelvorBase:GoldOre	Gold Ore	
+Item	MelvorBase:SteelBar	Steel Bar	
+Item	MelvorBase:Coal	Coal	
+Item	MelvorBase:SteelDagger	Steel Dagger	
+Item	MelvorBase:SteelDefender	Steel Defender	
+Item	MelvorBase:SteelArrowtips	Steel Arrowtips	
+Item	MelvorBase:SteelJavelinHeads	Steel Javelin Heads	
+Item	MelvorBase:SteelSword	Steel Sword	
+Item	MelvorBase:SteelGloves	Steel Gloves	
+Item	MelvorBase:SteelScimitar	Steel Scimitar	
+Item	MelvorBase:SteelHelmet	Steel Helmet	
+Item	MelvorBase:SteelBoots	Steel Boots	
+Item	MelvorBase:SteelCrossbowHead	Steel Crossbow Head	
+Item	MelvorBase:SteelShield	Steel Shield	
+Item	MelvorBase:SteelSpearHead	Steel Spear Head	
+Item	MelvorBase:Steel2HSword	Steel 2H Sword	
+Item	MelvorBase:SteelMallet	Steel Mallet	
+Item	MelvorBase:SteelPlatelegs	Steel Platelegs	
+Item	MelvorBase:SteelPlatebody	Steel Platebody	
+Item	MelvorBase:MithrilBar	Mithril Bar	
+Item	MelvorBase:MithrilOre	Mithril Ore	
+Item	MelvorBase:MithrilDagger	Mithril Dagger	
+Item	MelvorBase:MithrilDefender	Mithril Defender	
+Item	MelvorBase:MithrilArrowtips	Mithril Arrowtips	
+Item	MelvorBase:MithrilJavelinHeads	Mithril Javelin Heads	
+Item	MelvorBase:MithrilSword	Mithril Sword	
+Item	MelvorBase:MithrilGloves	Mithril Gloves	
+Item	MelvorBase:MithrilScimitar	Mithril Scimitar	
+Item	MelvorBase:MithrilHelmet	Mithril Helmet	
+Item	MelvorBase:MithrilBoots	Mithril Boots	
+Item	MelvorBase:MithrilCrossbowHead	Mithril Crossbow Head	
+Item	MelvorBase:MithrilShield	Mithril Shield	
+Item	MelvorBase:MithrilSpearHead	Mithril Spear Head	
+Item	MelvorBase:Mithril2HSword	Mithril 2H Sword	
+Item	MelvorBase:MithrilMallet	Mithril Mallet	
+Item	MelvorBase:Mithril2HThrowHammer	Mithril 2H Throw Hammer	
+Item	MelvorBase:MithrilPlatelegs	Mithril Platelegs	
+Item	MelvorBase:MithrilPlatebody	Mithril Platebody	
+Item	MelvorBase:AdamantiteBar	Adamantite Bar	
+Item	MelvorBase:AdamantiteOre	Adamantite Ore	
+Item	MelvorBase:AdamantDagger	Adamant Dagger	
+Item	MelvorBase:AdamantDefender	Adamant Defender	
+Item	MelvorBase:AdamantArrowtips	Adamant Arrowtips	
+Item	MelvorBase:AdamantJavelinHeads	Adamant Javelin Heads	
+Item	MelvorBase:AdamantSword	Adamant Sword	
+Item	MelvorBase:AdamantGloves	Adamant Gloves	
+Item	MelvorBase:AdamantScimitar	Adamant Scimitar	
+Item	MelvorBase:AdamantHelmet	Adamant Helmet	
+Item	MelvorBase:AdamantBoots	Adamant Boots	
+Item	MelvorBase:AdamantCrossbowHead	Adamant Crossbow Head	
+Item	MelvorBase:AdamantShield	Adamant Shield	
+Item	MelvorBase:AdamantSpearHead	Adamant Spear Head	
+Item	MelvorBase:Adamant2HSword	Adamant 2H Sword	
+Item	MelvorBase:AdamantMallet	Adamant Mallet	
+Item	MelvorBase:Adamant2HThrowHammer	Adamant 2H Throw Hammer	
+Item	MelvorBase:AdamantPlatelegs	Adamant Platelegs	
+Item	MelvorBase:AdamantPlatebody	Adamant Platebody	
+Item	MelvorBase:RuniteBar	Runite Bar	
+Item	MelvorBase:RuniteOre	Runite Ore	
+Item	MelvorBase:RuneDagger	Rune Dagger	
+Item	MelvorBase:RuneDefender	Rune Defender	
+Item	MelvorBase:RuneArrowtips	Rune Arrowtips	
+Item	MelvorBase:RuneJavelinHeads	Rune Javelin Heads	
+Item	MelvorBase:RuneSword	Rune Sword	
+Item	MelvorBase:RuneGloves	Rune Gloves	
+Item	MelvorBase:RuneScimitar	Rune Scimitar	
+Item	MelvorBase:RuneHelmet	Rune Helmet	
+Item	MelvorBase:RuneBoots	Rune Boots	
+Item	MelvorBase:RuneCrossbowHead	Rune Crossbow Head	
+Item	MelvorBase:RuneShield	Rune Shield	
+Item	MelvorBase:RuneSpearHead	Rune Spear Head	
+Item	MelvorBase:Rune2HSword	Rune 2H Sword	
+Item	MelvorBase:RuneMallet	Rune Mallet	
+Item	MelvorBase:Rune2HThrowHammer	Rune 2H Throw Hammer	
+Item	MelvorBase:RunePlatelegs	Rune Platelegs	
+Item	MelvorBase:RunePlatebody	Rune Platebody	
+Item	MelvorBase:DawnsteelBar	Dawnsteel Bar	
+Item	MelvorBase:DawnsteelOre	Dawnsteel Ore	
+Item	MelvorBase:DawnsteelDagger	Dawnsteel Dagger	
+Item	MelvorBase:DawnsteelDefender	Dawnsteel Defender	
+Item	MelvorBase:DawnsteelArrowtips	Dawnsteel Arrowtips	
+Item	MelvorBase:DawnsteelJavelinHeads	Dawnsteel Javelin Heads	
+Item	MelvorBase:DawnsteelSword	Dawnsteel Sword	
+Item	MelvorBase:DawnsteelGloves	Dawnsteel Gloves	
+Item	MelvorBase:DawnsteelScimitar	Dawnsteel Scimitar	
+Item	MelvorBase:DawnsteelHelmet	Dawnsteel Helmet	
+Item	MelvorBase:DawnsteelBoots	Dawnsteel Boots	
+Item	MelvorBase:DawnsteelCrossbowHead	Dawnsteel Crossbow Head	
+Item	MelvorBase:DawnsteelShield	Dawnsteel Shield	
+Item	MelvorBase:DawnsteelSpearHead	Dawnsteel Spear Head	
+Item	MelvorBase:Dawnsteel2HSword	Dawnsteel 2H Sword	
+Item	MelvorBase:DawnsteelMallet	Dawnsteel Mallet	
+Item	MelvorBase:Dawnsteel2HThrowHammer	Dawnsteel 2H Throw Hammer	
+Item	MelvorBase:DawnsteelPlatelegs	Dawnsteel Platelegs	
+Item	MelvorBase:DawnsteelPlatebody	Dawnsteel Platebody	
+Item	MelvorBase:DragoniteBar	Dragonite Bar	
+Item	MelvorBase:DragoniteOre	Dragonite Ore	
+Item	MelvorBase:DragonDagger	Dragon Dagger	
+Item	MelvorBase:DragonDefender	Dragon Defender	
+Item	MelvorBase:DragonArrowtips	Dragon Arrowtips	
+Item	MelvorBase:DragonJavelinHeads	Dragon Javelin Heads	
+Item	MelvorBase:DragonSword	Dragon Sword	
+Item	MelvorBase:DragonGloves	Dragon Gloves	
+Item	MelvorBase:DragonScimitar	Dragon Scimitar	
+Item	MelvorBase:DragonHelmet	Dragon Helmet	
+Item	MelvorBase:DragonBoots	Dragon Boots	
+Item	MelvorBase:DragonCrossbowHead	Dragon Crossbow Head	
+Item	MelvorBase:DragonShield	Dragon Shield	
+Item	MelvorBase:DragonSpearHead	Dragon Spear Head	
+Item	MelvorBase:Dragon2HSword	Dragon 2H Sword	
+Item	MelvorBase:DragonMallet	Dragon Mallet	
+Item	MelvorBase:Dragon2HThrowHammer	Dragon 2H Throw Hammer	
+Item	MelvorBase:DragonPlatelegs	Dragon Platelegs	
+Item	MelvorBase:DragonPlatebody	Dragon Platebody	
+Item	MelvorBase:ArrowShaft	Arrow Shaft	
+Item	MelvorBase:NormalLog	Normal Log	
+Item	MelvorBase:HeadlessArrows	Headless Arrows	
+Item	MelvorBase:Feathers	Feathers	
+Item	MelvorBase:NormalBow	Normal Bow	
+Item	MelvorBase:Bowstring	Bowstring	
+Item	MelvorBase:OakBow	Oak Bow	
+Item	MelvorBase:OakLog	Oak Log	
+Item	MelvorBase:WillowBow	Willow Bow	
+Item	MelvorBase:WillowLog	Willow Log	
+Item	MelvorBase:MapleBow	Maple Bow	
+Item	MelvorBase:MapleLog	Maple Log	
+Item	MelvorBase:YewBow	Yew Bow	
+Item	MelvorBase:YewLog	Yew Log	
+Item	MelvorBase:MagicBow	Magic Bow	
+Item	MelvorBase:MagicLog	Magic Log	
+Item	MelvorBase:HardOakBow	Hard Oak Bow	
+Item	MelvorBase:HardOakLog	Hard Oak Log	
+Item	MelvorBase:RedwoodBow	Redwood Bow	
+Item	MelvorBase:RedwoodLog	Redwood Log	
+Item	MelvorBase:OakBoomerang	Oak Boomerang	
+Item	MelvorBase:WillowBoomerang	Willow Boomerang	
+Item	MelvorBase:MapleBoomerang	Maple Boomerang	
+Item	MelvorBase:YewBoomerang	Yew Boomerang	
+Item	MelvorBase:MagicBoomerang	Magic Boomerang	
+Item	MelvorBase:HardOakBoomerang	Hard Oak Boomerang	
+Item	MelvorBase:RedwoodBoomerang	Redwood Boomerang	
+Item	MelvorBase:CopperJavelin	Copper Javelin	
+Item	MelvorBase:IronJavelin	Iron Javelin	
+Item	MelvorBase:SteelJavelin	Steel Javelin	
+Item	MelvorBase:MithrilJavelin	Mithril Javelin	
+Item	MelvorBase:TeakLog	Teak Log	
+Item	MelvorBase:AdamantJavelin	Adamant Javelin	
+Item	MelvorBase:RuneJavelin	Rune Javelin	
+Item	MelvorBase:MahoganyLog	Mahogany Log	
+Item	MelvorBase:DawnsteelJavelin	Dawnsteel Javelin	
+Item	MelvorBase:DragonJavelin	Dragon Javelin	
+Item	MelvorBase:IronCrossbow	Iron Crossbow	
+Item	MelvorBase:SteelCrossbow	Steel Crossbow	
+Item	MelvorBase:MithrilCrossbow	Mithril Crossbow	
+Item	MelvorBase:AdamantCrossbow	Adamant Crossbow	
+Item	MelvorBase:RuneCrossbow	Rune Crossbow	
+Item	MelvorBase:DawnsteelCrossbow	Dawnsteel Crossbow	
+Item	MelvorBase:DragonCrossbow	Dragon Crossbow	
+Item	MelvorBase:Iron2HCrossbow	Iron 2H Crossbow	
+Item	MelvorBase:Steel2HCrossbow	Steel 2H Crossbow	
+Item	MelvorBase:Mithril2HCrossbow	Mithril 2H Crossbow	
+Item	MelvorBase:Adamant2HCrossbow	Adamant 2H Crossbow	
+Item	MelvorBase:Rune2HCrossbow	Rune 2H Crossbow	
+Item	MelvorBase:Dawnsteel2HCrossbow	Dawnsteel 2H Crossbow	
+Item	MelvorBase:Dragon2HCrossbow	Dragon 2H Crossbow	
+Item	MelvorBase:StoneArrows	Stone Arrows	
+Item	MelvorBase:CopperArrows	Copper Arrows	
+Item	MelvorBase:IronArrows	Iron Arrows	
+Item	MelvorBase:SteelArrows	Steel Arrows	
+Item	MelvorBase:MithrilArrows	Mithril Arrows	
+Item	MelvorBase:AdamantArrows	Adamant Arrows	
+Item	MelvorBase:RuneArrows	Rune Arrows	
+Item	MelvorBase:DawnsteelArrows	Dawnsteel Arrows	
+Item	MelvorBase:DragonArrows	Dragon Arrows	
+Item	MelvorBase:TopazBolts	Topaz Bolts	
+Item	MelvorBase:Topaz	Topaz	
+Item	MelvorBase:SapphireBolts	Sapphire Bolts	
+Item	MelvorBase:Sapphire	Sapphire	
+Item	MelvorBase:RubyBolts	Ruby Bolts	
+Item	MelvorBase:Ruby	Ruby	
+Item	MelvorBase:EmeraldBolts	Emerald Bolts	
+Item	MelvorBase:Emerald	Emerald	
+Item	MelvorBase:DiamondBolts	Diamond Bolts	
+Item	MelvorBase:Diamond	Diamond	
+Item	MelvorBase:JadestoneBolts	Jadestone Bolts	
+Item	MelvorBase:Jadestone	Jadestone	
+Item	MelvorBase:SteelSpear	Steel Spear	
+Item	MelvorBase:MithrilSpear	Mithril Spear	
+Item	MelvorBase:AdamantSpear	Adamant Spear	
+Item	MelvorBase:RuneSpear	Rune Spear	
+Item	MelvorBase:DawnsteelSpear	Dawnsteel Spear	
+Item	MelvorBase:DragonSpear	Dragon Spear	
+Item	MelvorBase:AirRune	Air Rune	
+Item	MelvorBase:RuneEssence	Rune Essence	
+Item	MelvorBase:MindRune	Mind Rune	
+Item	MelvorBase:WaterRune	Water Rune	
+Item	MelvorBase:EarthRune	Earth Rune	
+Item	MelvorBase:FireRune	Fire Rune	
+Item	MelvorBase:ChaosRune	Chaos Rune	
+Item	MelvorBase:BodyRune	Body Rune	
+Item	MelvorBase:DeathRune	Death Rune	
+Item	MelvorBase:DecayRune	Decay Rune	
+Item	MelvorBase:PureEssence	Pure Essence	
+Item	MelvorBase:BloodRune	Blood Rune	
+Item	MelvorBase:SoulRune	Soul Rune	
+Item	MelvorBase:AirWand	Air Wand	
+Item	MelvorBase:UnpoweredOrb	Unpowered Orb	
+Item	MelvorBase:WaterWand	Water Wand	
+Item	MelvorBase:EarthWand	Earth Wand	
+Item	MelvorBase:FireWand	Fire Wand	
+Item	MelvorBase:AirStaff	Air Staff	
+Item	MelvorBase:WaterStaff	Water Staff	
+Item	MelvorBase:EarthStaff	Earth Staff	
+Item	MelvorBase:FireStaff	Fire Staff	
+Item	MelvorBase:AirBattlewand	Air Battlewand	
+Item	MelvorBase:WaterBattlewand	Water Battlewand	
+Item	MelvorBase:EarthBattlewand	Earth Battlewand	
+Item	MelvorBase:FireBattlewand	Fire Battlewand	
+Item	MelvorBase:AirBattlestaff	Air Battlestaff	
+Item	MelvorBase:WaterBattlestaff	Water Battlestaff	
+Item	MelvorBase:EarthBattlestaff	Earth Battlestaff	
+Item	MelvorBase:FireBattlestaff	Fire Battlestaff	
+Item	MelvorBase:MysticAirWand	Mystic Air Wand	
+Item	MelvorBase:MysticWaterWand	Mystic Water Wand	
+Item	MelvorBase:MysticEarthWand	Mystic Earth Wand	
+Item	MelvorBase:MysticFireWand	Mystic Fire Wand	
+Item	MelvorBase:MysticAirStaff	Mystic Air Staff	
+Item	MelvorBase:MysticWaterStaff	Mystic Water Staff	
+Item	MelvorBase:MysticEarthStaff	Mystic Earth Staff	
+Item	MelvorBase:MysticFireStaff	Mystic Fire Staff	
+Item	MelvorBase:AirFuryWand	Air Fury Wand	
+Item	MelvorBase:WaterFuryWand	Water Fury Wand	
+Item	MelvorBase:EarthFuryWand	Earth Fury Wand	
+Item	MelvorBase:FireFuryWand	Fire Fury Wand	
+Item	MelvorBase:AirFuryStaff	Air Fury Staff	
+Item	MelvorBase:WaterFuryStaff	Water Fury Staff	
+Item	MelvorBase:EarthFuryStaff	Earth Fury Staff	
+Item	MelvorBase:FireFuryStaff	Fire Fury Staff	
+Item	MelvorBase:BasicWizardHat	Basic Wizard Hat	
+Item	MelvorBase:Wool	Wool	
+Item	MelvorBase:BasicWizardBoots	Basic Wizard Boots	
+Item	MelvorBase:BasicWizardBottoms	Basic Wizard Bottoms	
+Item	MelvorBase:BasicWizardRobes	Basic Wizard Robe	
+Item	MelvorBase:AdeptWizardHat	Adept Wizard Hat	
+Item	MelvorBase:AdeptWizardBoots	Adept Wizard Boots	
+Item	MelvorBase:AdeptWizardBottoms	Adept Wizard Bottoms	
+Item	MelvorBase:AdeptWizardRobes	Adept Wizard Robe	
+Item	MelvorBase:AirWizardHat	Air Wizard Hat	
+Item	MelvorBase:WaterWizardBoots	Water Wizard Boots	
+Item	MelvorBase:EarthWizardBottoms	Earth Wizard Bottoms	
+Item	MelvorBase:FireWizardRobes	Fire Wizard Robe	
+Item	MelvorBase:AirWizardBoots	Air Wizard Boots	
+Item	MelvorBase:WaterWizardBottoms	Water Wizard Bottoms	
+Item	MelvorBase:EarthWizardRobes	Earth Wizard Robe	
+Item	MelvorBase:FireWizardHat	Fire Wizard Hat	
+Item	MelvorBase:AirWizardBottoms	Air Wizard Bottoms	
+Item	MelvorBase:WaterWizardRobes	Water Wizard Robe	
+Item	MelvorBase:EarthWizardHat	Earth Wizard Hat	
+Item	MelvorBase:FireWizardBoots	Fire Wizard Boots	
+Item	MelvorBase:AirWizardRobes	Air Wizard Robe	
+Item	MelvorBase:WaterWizardHat	Water Wizard Hat	
+Item	MelvorBase:EarthWizardBoots	Earth Wizard Boots	
+Item	MelvorBase:FireWizardBottoms	Fire Wizard Bottoms	
+Item	MelvorBase:DustWizardHat	Dust Wizard Hat	
+Item	MelvorBase:Silk	Silk	
+Item	MelvorBase:SteamWizardBoots	Steam Wizard Boots	
+Item	MelvorBase:DustWizardBottoms	Dust Wizard Bottoms	
+Item	MelvorBase:SteamWizardRobes	Steam Wizard Robe	
+Item	MelvorBase:SteamWizardHat	Steam Wizard Hat	
+Item	MelvorBase:DustWizardBoots	Dust Wizard Boots	
+Item	MelvorBase:SteamWizardBottoms	Steam Wizard Bottoms	
+Item	MelvorBase:DustWizardRobes	Dust Wizard Robe	
+Item	MelvorBase:MudWizardHat	Mud Wizard Hat	
+Item	MelvorBase:SmokeWizardBoots	Smoke Wizard Boots	
+Item	MelvorBase:MudWizardBottoms	Mud Wizard Bottoms	
+Item	MelvorBase:SmokeWizardRobes	Smoke Wizard Robe	
+Item	MelvorBase:SmokeWizardHat	Smoke Wizard Hat	
+Item	MelvorBase:MudWizardBoots	Mud Wizard Boots	
+Item	MelvorBase:SmokeWizardBottoms	Smoke Wizard Bottoms	
+Item	MelvorBase:MudWizardRobes	Mud Wizard Robe	
+Item	MelvorBase:MistWizardHat	Mist Wizard Hat	
+Item	MelvorBase:LavaWizardBoots	Lava Wizard Boots	
+Item	MelvorBase:MistWizardBottoms	Mist Wizard Bottoms	
+Item	MelvorBase:LavaWizardRobes	Lava Wizard Robe	
+Item	MelvorBase:LavaWizardHat	Lava Wizard Hat	
+Item	MelvorBase:MistWizardBoots	Mist Wizard Boots	
+Item	MelvorBase:LavaWizardBottoms	Lava Wizard Bottoms	
+Item	MelvorBase:MistWizardRobes	Mist Wizard Robe	
+Item	MelvorBase:ElementalWizardHat	Elemental Wizard Hat	
+Item	MelvorBase:ElementalWizardBoots	Elemental Wizard Boots	
+Item	MelvorBase:ElementalWizardBottoms	Elemental Wizard Bottoms	
+Item	MelvorBase:ElementalWizardRobes	Elemental Wizard Robe	
+Item	MelvorBase:LeatherVambraces	Leather Vambraces	
+Item	MelvorBase:Leather	Leather	
+Item	MelvorBase:LeatherBoots	Leather Boots	
+Item	MelvorBase:LeatherCowl	Leather Cowl	
+Item	MelvorBase:LeatherShield	Leather Shield	
+Item	MelvorBase:LeatherChaps	Leather Chaps	
+Item	MelvorBase:LeatherBody	Leather Body	
+Item	MelvorBase:HardLeatherVambraces	Hard Leather Vambraces	
+Item	MelvorBase:HardLeatherBoots	Hard Leather Boots	
+Item	MelvorBase:HardLeatherCowl	Hard Leather Cowl	
+Item	MelvorBase:HardLeatherShield	Hard Leather Shield	
+Item	MelvorBase:HardLeatherChaps	Hard Leather Chaps	
+Item	MelvorBase:HardLeatherBody	Hard Leather Body	
+Item	MelvorBase:StuddedLeatherVambraces	Studded Leather Vambraces	
+Item	MelvorBase:StuddedLeatherBoots	Studded Leather Boots	
+Item	MelvorBase:StuddedLeatherCowl	Studded Leather Cowl	
+Item	MelvorBase:StuddedLeatherShield	Studded Leather Shield	
+Item	MelvorBase:StuddedLeatherChaps	Studded Leather Chaps	
+Item	MelvorBase:StuddedLeatherBody	Studded Leather Body	
+Item	MelvorBase:ChainmailVambraces	Chainmail Vambraces	
+Item	MelvorBase:ChainmailBoots	Chainmail Boots	
+Item	MelvorBase:ChainmailCowl	Chainmail Cowl	
+Item	MelvorBase:ChainmailShield	Chainmail Shield	
+Item	MelvorBase:ChainmailChaps	Chainmail Chaps	
+Item	MelvorBase:ChainmailBody	Chainmail Body	
+Item	MelvorBase:SilverTopazRing	Silver Topaz Ring	
+Item	MelvorBase:SilverSapphireRing	Silver Sapphire Ring	
+Item	MelvorBase:SilverRubyRing	Silver Ruby Ring	
+Item	MelvorBase:SilverEmeraldRing	Silver Emerald Ring	
+Item	MelvorBase:SilverDiamondRing	Silver Diamond Ring	
+Item	MelvorBase:SilverJadestoneRing	Silver Jadestone Ring	
+Item	MelvorBase:GoldTopazRing	Gold Topaz Ring	
+Item	MelvorBase:GoldSapphireRing	Gold Sapphire Ring	
+Item	MelvorBase:GoldRubyRing	Gold Ruby Ring	
+Item	MelvorBase:GoldEmeraldRing	Gold Emerald Ring	
+Item	MelvorBase:GoldDiamondRing	Gold Diamond Ring	
+Item	MelvorBase:GoldJadestoneRing	Gold Jadestone Ring	
+Item	MelvorBase:SilverTopazAmulet	Silver Topaz Amulet	
+Item	MelvorBase:SilverSapphireAmulet	Silver Sapphire Amulet	
+Item	MelvorBase:SilverRubyAmulet	Silver Ruby Amulet	
+Item	MelvorBase:SilverEmeraldAmulet	Silver Emerald Amulet	
+Item	MelvorBase:SilverDiamondAmulet	Silver Diamond Amulet	
+Item	MelvorBase:SilverJadestoneAmulet	Silver Jadestone Amulet	
+Item	MelvorBase:GoldTopazAmulet	Gold Topaz Amulet	
+Item	MelvorBase:GoldSapphireAmulet	Gold Sapphire Amulet	
+Item	MelvorBase:GoldRubyAmulet	Gold Ruby Amulet	
+Item	MelvorBase:GoldEmeraldAmulet	Gold Emerald Amulet	
+Item	MelvorBase:GoldDiamondAmulet	Gold Diamond Amulet	
+Item	MelvorBase:GoldJadestoneAmulet	Gold Jadestone Amulet	
+Item	MelvorBase:UncutTopaz	Uncut Topaz	
+Item	MelvorBase:UncutSapphire	Uncut Sapphire	
+Item	MelvorBase:UncutRuby	Uncut Ruby	
+Item	MelvorBase:UncutEmerald	Uncut Emerald	
+Item	MelvorBase:UncutDiamond	Uncut Diamond	
+Item	MelvorBase:UncutJadestone	Uncut Jadestone	
+Item	MelvorBase:Cowhide	Cowhide	
+Item	MelvorBase:GreenDragonhideLeather	Green Dragonhide Leather	
+Item	MelvorBase:GreenDragonhide	Green Dragonhide	
+Item	MelvorBase:BlueDragonhideLeather	Blue Dragonhide Leather	
+Item	MelvorBase:BlueDragonhide	Blue Dragonhide	
+Item	MelvorBase:RedDragonhideLeather	Red Dragonhide Leather	
+Item	MelvorBase:RedDragonhide	Red Dragonhide	
+Item	MelvorBase:BlackDragonhideLeather	Black Dragonhide Leather	
+Item	MelvorBase:BlackDragonhide	Black Dragonhide	
+Item	MelvorBase:EmptyVial	Pack of Vials	
+Item	MelvorBase:EmptyLantern	Empty Lantern	
+Item	MelvorBase:Flax	Flax	
+Item	MelvorBase:String	String	
+Item	MelvorBase:ReinforcedString	Reinforced String	
+Item	MelvorBase:FortifiedString	Fortified String	
+Item	MelvorBase:SpiderSilk	Spider Silk	
+Item	MelvorBase:SpiritStrand	Spirit Strand	
+Item	MelvorBase:BasicSnare	Basic Snare	
+Item	MelvorBase:Stick	Stick	
+Item	MelvorBase:ReinforcedSnare	Reinforced Snare	
+Item	MelvorBase:FortifiedSnare	Fortified Snare	
+Item	MelvorBase:BasicSmallBirdCatcher	Basic Small Bird Catcher	
+Item	MelvorBase:ReinforcedSmallBirdCatcher	Reinforced Small Bird Catcher	
+Item	MelvorBase:HarpyFeather	Harpy Feather	
+Item	MelvorBase:FortifiedSmallBirdCatcher	Fortified Small Bird Catcher	
+Item	MelvorBase:GiantEagleFeather	Giant Eagle Feather	
+Item	MelvorBase:BasicNet	Basic Net	
+Item	MelvorBase:Rope	Rope	
+Item	MelvorBase:ReinforcedNet	Reinforced Net	
+Item	MelvorBase:FortifiedNet	Fortified Net	
+Item	MelvorBase:BasicLargeBirdNet	Basic Large Bird Net	
+Item	MelvorBase:ReinforcedLargeBirdNet	Reinforced Large Bird Net	
+Item	MelvorBase:FortifiedLargeBirdNet	Fortified Large Bird Net	
+Item	MelvorBase:BasicPitfallTrap	Basic Pitfall Trap	
+Item	MelvorBase:AmbervineLeaf	Ambervine Leaf	
+Item	MelvorBase:ThornbackLizardSpike	Thornback Lizard Spike	
+Item	MelvorBase:ReinforcedPitfallTrap	Reinforced Pitfall Trap	
+Item	MelvorBase:SpikemossLeaf	Spikemoss Leaf	
+Item	MelvorBase:FortifiedPitfallTrap	Fortified Pitfall Trap	
+Item	MelvorBase:Duskleaf	Duskleaf	
+Item	MelvorBase:BloodhawkSpike	Blood Hawk Spike	
+Item	MelvorBase:BasicButterflyKit	Basic Butterfly Kit	
+Item	MelvorBase:GlassJar	Glass Jar	
+Item	MelvorBase:ReinforcedButterflyKit	Reinforced Butterfly Kit	
+Item	MelvorBase:FortifiedButterflyKit	Fortified Butterfly Kit	
+Item	MelvorBase:BasicSpiritBox	Basic Spirit Box	
+Item	MelvorBase:ReinforcedSpiritBox	Reinforced Spirit Box	
+Item	MelvorBase:FortifiedSpiritBox	Fortified Spirit Box	
+Item	MelvorBase:TrackersBandI	Trackers Band I	
+Item	MelvorBase:ScampToadskin	Scamp Toadskin	
+Item	MelvorBase:TrackersBandII	Trackers Band II	
+Item	MelvorBase:SwampSnakeskin	Swamp Snakeskin	
+Item	MelvorBase:TrackersBandIII	Trackers Band III	
+Item	MelvorBase:WolfFang	Wolf Fang	
+Item	MelvorBase:TrackersBandIV	Trackers Band IV	
+Item	MelvorBase:BlackFang	Black Fang	
+Item	MelvorBase:TrackersBandV	Trackers Band V	
+Item	MelvorBase:SpectreEctoplasm	Spectre Ectoplasm	
+Item	MelvorBase:SnakeskinTrappingSatchel	Snakeskin Trapping Satchel	
+Item	MelvorBase:SpiderSilkTrappingSatchel	Spider Silk Trapping Satchel	
+Item	MelvorBase:GriffinTrappingSatchel	Griffin Trapping Satchel	
+Item	MelvorBase:GriffinFeather	Griffin Feather	
+Item	MelvorBase:BeastslayerHelmetI	Beastslayer Helmet I	
+Item	MelvorBase:WolfFur	Wolf Fur	
+Item	MelvorBase:BeastslayerBottomsI	Beastslayer Bottoms I	
+Item	MelvorBase:BeastslayerBodyI	Beastslayer Body I	
+Item	MelvorBase:BeastslayerHelmetII	Beastslayer Helmet II	
+Item	MelvorBase:StripedHyenaLeather	Striped Hyena Leather	
+Item	MelvorBase:VultureFeather	Vulture Feather	
+Item	MelvorBase:BeastslayerBottomsII	Beastslayer Bottoms II	
+Item	MelvorBase:BeastslayerBodyII	Beastslayer Body II	
+Item	MelvorBase:BeastslayerHelmetIII	Beastslayer Helmet III	
+Item	MelvorBase:WildebeastHorn	Wildebeast Horn	
+Item	MelvorBase:PhantomVeil	Phantom Veil	
+Item	MelvorBase:BeastslayerBottomsIII	Beastslayer Bottoms III	
+Item	MelvorBase:BeastslayerBodyIII	Beastslayer Body III	
+Item	MelvorBase:BeastslayerHelmetIV	Beastslayer Helmet IV	
+Item	MelvorBase:ToragLeather	Torag Leather	
+Item	MelvorBase:ScabjawBeastHorn	Scabjaw Beast Horn	
+Item	MelvorBase:BeastslayerBottomsIV	Beastslayer Bottoms IV	
+Item	MelvorBase:BeastslayerBodyIV	Beastslayer Body IV	
+Item	MelvorBase:SnakeskinCape	Snakeskin Cape	
+Item	MelvorBase:GreenToadskinShield	Green Toadskin Shield	
+Item	MelvorBase:GreenToadskin	Green Toadskin	
+Item	MelvorBase:ElkAntlerHelmet	Elk Antler Helmet	
+Item	MelvorBase:ElkAntler	Elk Antler	
+Item	MelvorBase:StripedCape	Striped Cape	
+Item	MelvorBase:PhantomShield	Phantom Shield	
+Item	MelvorBase:SpectreMitts	Spectre Mitts	
+Item	MelvorBase:GriffinVambraces	Griffin Vambraces	
+Item	MelvorBase:GriffinCloak	Griffin Cloak	
+Item	MelvorBase:BlackFangClaws	Black Fang Claws	
+Item	MelvorBase:BlackFangDagger	Black Fang Dagger	
+Item	MelvorBase:PhantomWand	Phantom Wand	
+Item	MelvorBase:PhantomStaff	Phantom Staff	
+Item	MelvorBase:WildebeastDagger	Wildebeast Dagger	
+Item	MelvorBase:SpectreWand	Spectre Wand	
+Item	MelvorBase:SpectreStaff	Spectre Staff	
+Item	MelvorBase:GriffinCrossbow	Griffin Crossbow	
+Item	MelvorBase:Griffin2HCrossbow	Griffin 2H Crossbow	
+Item	MelvorBase:GriffinClaws	Griffin Claws	
+Item	MelvorBase:GriffinTalon	Griffin Talon	
+Item	MelvorBase:RabbitFootNecklace	Rabbit Foot Necklace	
+Item	MelvorBase:RabbitFoot	Rabbit Foot	
+Item	MelvorBase:SnakeFangRing	Snake Fang Ring	
+Item	MelvorBase:SnakeFang	Snake Fang	
+Item	MelvorBase:ToadskinAmulet	Toadskin Amulet	
+Item	MelvorBase:BlackFangRing	Black Fang Ring	
+Item	MelvorBase:WolfFangAmulet	Wolf Fang Amulet	
+Item	MelvorBase:PhantomAmulet	Phantom Amulet	
+Item	MelvorBase:BloodhawkAmulet	Blood Hawk Amulet	
+Item	MelvorBase:BloodhawkTalon	Blood Hawk Talon	
+Item	MelvorBase:SpectreAmulet	Spectre Amulet	
+Item	MelvorBase:GarBelraRing	Gar Belra Ring	
+Item	MelvorBase:GarToragCore	Gar Torag Core	
+Item	MelvorBase:BelraCrystal	Belra Crystal	
+Item	MelvorBase:FinBelraRing	Fin Belra Ring	
+Item	MelvorBase:FinToragCore	Fin Torag Core	
+Item	MelvorBase:CulBelraRing	Cul Belra Ring	
+Item	MelvorBase:CulToragCore	Cul Torag Core	
+Item	MelvorBase:BoneArrow	Bone Arrow	
+Item	MelvorBase:Bone	Bone	
+Item	MelvorBase:BoneBolts	Bone Bolts	
+Item	MelvorBase:BoneCasing	Bone Casing	
+Item	MelvorBase:RabbitOvenMitts	Rabbit Oven Mitts	
+Item	MelvorBase:RabbitFur	Rabbit Fur	
+Item	MelvorBase:ThornbackSpikedNails	Thornback Spiked Nails	
+Item	MelvorBase:SnakeskinCoinbag	Snakeskin Coinbag	
+Item	MelvorBase:ElkAntlerChisel	Elk Antler Chisel	
+Item	MelvorBase:ElkAntlerCarver	Elk Antler Carver	
+Item	MelvorBase:DragonboneOffhandGlaive	Dragonbone Offhand Glaive	
+Item	MelvorBase:SmallDragonBone	Small Dragon Bone	
+Item	MelvorBase:WolfFangKnife	Wolf Fang Knife	
+Item	MelvorBase:ElkLeatherVambraces	Elk Leather Vambraces	
+Item	MelvorBase:ElkLeather	Elk Leather	
+Item	MelvorBase:ElkLeatherBoots	Elk Leather Boots	
+Item	MelvorBase:ElkLeatherCowl	Elk Leather Cowl	
+Item	MelvorBase:ElkLeatherShield	Elk Leather Shield	
+Item	MelvorBase:ElkLeatherChaps	Elk Leather Chaps	
+Item	MelvorBase:ElkLeatherBody	Elk Leather Body	
+Item	MelvorBase:HardElkLeatherVambraces	Hard Elk Leather Vambraces	
+Item	MelvorBase:HardElkLeatherBoots	Hard Elk Leather Boots	
+Item	MelvorBase:HardElkLeatherCowl	Hard Elk Leather Cowl	
+Item	MelvorBase:HardElkLeatherShield	Hard Elk Leather Shield	
+Item	MelvorBase:HardElkLeatherChaps	Hard Elk Leather Chaps	
+Item	MelvorBase:HardElkLeatherBody	Hard Elk Leather Body	
+Item	MelvorBase:StuddedElkLeatherVambraces	Studded Elk Leather Vambraces	
+Item	MelvorBase:StuddedElkLeatherBoots	Studded Elk Leather Boots	
+Item	MelvorBase:StuddedElkLeatherCowl	Studded Elk Leather Cowl	
+Item	MelvorBase:StuddedElkLeatherShield	Studded Elk Leather Shield	
+Item	MelvorBase:StuddedElkLeatherChaps	Studded Elk Leather Chaps	
+Item	MelvorBase:StuddedElkLeatherBody	Studded Elk Leather Body	
+Item	MelvorBase:CaribouLeatherVambraces	Caribou Leather Vambraces	
+Item	MelvorBase:CaribouLeather	Caribou Leather	
+Item	MelvorBase:CaribouLeatherBoots	Caribou Leather Boots	
+Item	MelvorBase:CaribouLeatherCowl	Caribou Leather Cowl	
+Item	MelvorBase:CaribouLeatherShield	Caribou Leather Shield	
+Item	MelvorBase:CaribouLeatherChaps	Caribou Leather Chaps	
+Item	MelvorBase:CaribouLeatherBody	Caribou Leather Body	
+Item	MelvorBase:StripedHyenaHide	Striped Hyena Hide	
+Item	MelvorBase:ElkHide	Elk Hide	
+Item	MelvorBase:CaribouHide	Caribou Hide	
+Item	MelvorBase:FurCamoHat	Fur Camo Hat	
+Item	MelvorBase:FurCamoLegs	Fur Camo Legs	
+Item	MelvorBase:FurCamoBody	Fur Camo Body	
+Item	MelvorBase:ThornbackCamoHat	Thornback Camo Hat	
+Item	MelvorBase:ThornbackCamoLegs	Thornback Camo Legs	
+Item	MelvorBase:ThornbackCamoBody	Thornback Camo Body	
+Item	MelvorBase:StripedBeastCamoHat	Striped Beast Camo Hat	
+Item	MelvorBase:StripedBeastCamoLegs	Striped Beast Camo Legs	
+Item	MelvorBase:StripedBeastCamoBody	Striped Beast Camo Body	
+Item	MelvorBase:FurTrappingSatchel	Fur Trapping Satchel	
+Item	MelvorBase:GreenDragonhideCowl	Green Dragonhide Cowl	
+Item	MelvorBase:GreenDragonhideChaps	Green Dragonhide Chaps	
+Item	MelvorBase:GreenDragonhideBody	Green Dragonhide Body	
+Item	MelvorBase:BlueDragonhideCowl	Blue Dragonhide Cowl	
+Item	MelvorBase:BlueDragonhideChaps	Blue Dragonhide Chaps	
+Item	MelvorBase:BlueDragonhideBody	Blue Dragonhide Body	
+Item	MelvorBase:RedDragonhideCowl	Red Dragonhide Cowl	
+Item	MelvorBase:RedDragonhideChaps	Red Dragonhide Chaps	
+Item	MelvorBase:RedDragonhideBody	Red Dragonhide Body	
+Item	MelvorBase:BlackDragonhideCowl	Black Dragonhide Cowl	
+Item	MelvorBase:BlackDragonhideChaps	Black Dragonhide Chaps	
+Item	MelvorBase:BlackDragonhideBody	Black Dragonhide Body	
+Item	MelvorBase:StripedFurBoots	Striped Fur Boots	
+Item	MelvorBase:WildebeastStake	Wildebeast Stake	
+Item	MelvorBase:WildebeastClaws	Wildebeast Claws	
+Item	MelvorBase:RaptorBow	Raptor Bow	
+Item	MelvorBase:RaptorTalon	Raptor Talon	
+Item	MelvorBase:RaptorCrossbow	Raptor Crossbow	
+Item	MelvorBase:Raptor2HCrossbow	Raptor 2H Crossbow	
+Item	MelvorBase:GriffinBow	Griffin Bow	
+Item	MelvorBase:WildebeastRing	Wildebeast Ring	
+Item	MelvorBase:DragonBoneArrow	Dragon Bone Arrow	
+Item	MelvorBase:DragonBone	Dragon Bone	
+Item	MelvorBase:ToragTrap	Torag Trap	
+Item	MelvorBase:BlackFangCamoHat	Black Fang Camo Hat	
+Item	MelvorBase:BlackFangCamoLegs	Black Fang Camo Legs	
+Item	MelvorBase:BlackFangCamoBody	Black Fang Camo Body	
+Item	MelvorBase:FeathersFlaxBasket	Feathers Flax Basket	
+Item	MelvorBase:GreenDragonscaleShield	Green Dragonscale Shield	
+Item	MelvorBase:SmallGreenDragonscale	Small Green Dragonscale	
+Item	MelvorBase:BlueDragonscaleShield	Blue Dragonscale Shield	
+Item	MelvorBase:SmallBlueDragonscale	Small Blue Dragonscale	
+Item	MelvorBase:RedDragonscaleShield	Red Dragonscale Shield	
+Item	MelvorBase:SmallRedDragonscale	Small Red Dragonscale	
+Item	MelvorBase:ScabjawBeastGauntlets	Scabjaw Beast Gauntlets	
+Item	MelvorBase:BlackDragonscaleShield	Black Dragonscale Shield	
+Item	MelvorBase:SmallBlackDragonscale	Small Black Dragonscale	
+Item	MelvorBase:CaribouAntlerHelmet	Caribou Antler Helmet	
+Item	MelvorBase:CaribouAntler	Caribou Antler	
+Item	MelvorBase:CaribouAntlerChisel	Caribou Antler Chisel	
+Item	MelvorBase:CaribouAntlerCarver	Caribou Antler Carver	
+Item	MelvorBase:HarpyBow	Harpy Bow	
+Item	MelvorBase:HarpyCrossbow	Harpy Crossbow	
+Item	MelvorBase:Harpy2HCrossbow	Harpy 2H Crossbow	
+Item	MelvorBase:SkullsWand	Skulls Wand	
+Item	MelvorBase:SkullButterflyinaJar	Skull Butterfly in a Jar	
+Item	MelvorBase:SkullsStaff	Skulls Staff	
+Item	MelvorBase:BlackFangMallet	Black Fang Mallet	
+Item	MelvorBase:WildebeastMallet	Wildebeast Mallet	
+Item	MelvorBase:ScabjawBeastDagger	Scabjaw Beast Dagger	
+Item	MelvorBase:ScabjawBeastMallet	Scabjaw Beast Mallet	
+Item	MelvorBase:ScabjawBeastAmulet	Scabjaw Beast Amulet	
+Item	MelvorBase:SteelLantern	Steel Lantern	
+Item	MelvorBase:MithrilLantern	Mithril Lantern	
+Item	MelvorBase:AdamantLantern	Adamant Lantern	
+Item	MelvorBase:RuneLantern	Rune Lantern	
+Item	MelvorBase:DawnsteelLantern	Dawnsteel Lantern	
+Item	MelvorBase:DragonLantern	Dragon Lantern	
+Item	MelvorBase:StormDragonhideCowl	Storm Dragonhide Cowl	
+Item	MelvorBase:StormDragonhideLeather	Storm Dragonhide Leather	
+Item	MelvorBase:StormDragonhideChaps	Storm Dragonhide Chaps	
+Item	MelvorBase:StormDragonhideBody	Storm Dragonhide Body	
+Item	MelvorBase:BeastslayerHelmetV	Beastslayer Helmet V	
+Item	MelvorBase:SandWurmLeather	Sand Wurm Leather	
+Item	MelvorBase:BeastslayerBottomsV	Beastslayer Bottoms V	
+Item	MelvorBase:BeastslayerBodyV	Beastslayer Body V	
+Item	MelvorBase:BlackDragonSpear	Black Dragon Spear	
+Item	MelvorBase:LargeBlackWing	Large Black Wing	
+Item	MelvorBase:BlackDragonBow	Black Dragon Bow	
+Item	MelvorBase:BlackDragonStaff	Black Dragon Staff	
+Item	MelvorBase:StormLynx2HCrossbow	Storm Lynx 2H Crossbow	
+Item	MelvorBase:StormLynxLeather	Storm Lynx Leather	
+Item	MelvorBase:StormFang2HSword	Storm Fang 2H Sword	
+Item	MelvorBase:StormFang	Storm Fang	
+Item	MelvorBase:StormElementalStaff	Storm Elemental Staff	
+Item	MelvorBase:StormElementalCore	Storm Elemental Core	
+Item	MelvorBase:DracolithRavagerAmulet	Dracolith Ravager Amulet	
+Item	MelvorBase:DracolithRavagerScale	Dracolith Ravager Scale	
+Item	MelvorBase:DracolithSpitfireAmulet	Dracolith Spitfire Amulet	
+Item	MelvorBase:DracolithSpitfireScale	Dracolith Spitfire Scale	
+Item	MelvorBase:DracolithTyrantAmulet	Dracolith Tyrant Amulet	
+Item	MelvorBase:DracolithTyrantScale	Dracolith Tyrant Scale	
+Item	MelvorBase:BlackFangArrow	Black Fang Arrow	
+Item	MelvorBase:BlackFangBolts	Black Fang Bolts	
+Item	MelvorBase:DragonBoneBolts	Dragon Bone Bolts	
+Item	MelvorBase:SpectreArrow	Spectre Arrows	
+Item	MelvorBase:StonersPickaxe	Stoner's Pickaxe	
+Item	MelvorBase:StonersPickaxeDamaged	Stoner's Pickaxe (Damaged)	
+Item	MelvorBase:EssenceImbuedPickaxe	Essence Imbued Pickaxe	
+Item	MelvorBase:EssenceImbuedPickaxeDamaged	Essence Imbued Pickaxe (Damaged)	
+Item	MelvorBase:MystifyWand	Mystify Wand	
+Item	MelvorBase:InfernalPickaxe	Infernal Pickaxe	
+Item	MelvorBase:InfernalPickaxeDamaged	Infernal Pickaxe (Damaged)	
+Item	MelvorBase:CrushedBone	Crushed Bone	
+Item	MelvorBase:BigBone	Big Bone	
+Item	MelvorBase:LargeBone	Large Bone	
+Item	MelvorBase:ToragHide	Torag Hide	
+Item	MelvorBase:BasicToragTrap	Basic Torag Trap	
+Item	MelvorBase:ReinforcedToragTrap	Reinforced Torag Trap	
+Item	MelvorBase:FortifiedToragTrap	Fortified Torag Trap	
+Item	MelvorBase:StormDragonhide	Storm Dragonhide	
+Item	MelvorBase:SandWurmHide	Sand Wurm Hide	
+Item	MelvorBase:StormLynxHide	Storm Lynx Hide	
+Item	MelvorBase:AstralSilverTopazRing	Astral Silver Topaz Ring	
+Item	MelvorBase:Stardust	Stardust	
+Item	MelvorBase:AstralSilverSapphireRing	Astral Silver Sapphire Ring	
+Item	MelvorBase:AstralSilverRubyRing	Astral Silver Ruby Ring	
+Item	MelvorBase:AstralSilverEmeraldRing	Astral Silver Emerald Ring	
+Item	MelvorBase:AstralSilverDiamondRing	Astral Silver Diamond Ring	
+Item	MelvorBase:AstralSilverJadestoneRing	Astral Silver Jadestone Ring	
+Item	MelvorBase:AstralGoldTopazRing	Astral Gold Topaz Ring	
+Item	MelvorBase:AstralGoldSapphireRing	Astral Gold Sapphire Ring	
+Item	MelvorBase:AstralGoldRubyRing	Astral Gold Ruby Ring	
+Item	MelvorBase:AstralGoldEmeraldRing	Astral Gold Emerald Ring	
+Item	MelvorBase:AstralGoldDiamondRing	Astral Gold Diamond Ring	
+Item	MelvorBase:AstralGoldJadestoneRing	Astral Gold Jadestone Ring	
+Item	MelvorBase:AstralSilverTopazAmulet	Astral Silver Topaz Amulet	
+Item	MelvorBase:AstralSilverSapphireAmulet	Astral Silver Sapphire Amulet	
+Item	MelvorBase:AstralSilverRubyAmulet	Astral Silver Ruby Amulet	
+Item	MelvorBase:AstralSilverEmeraldAmulet	Astral Silver Emerald Amulet	
+Item	MelvorBase:AstralSilverDiamondAmulet	Astral Silver Diamond Amulet	
+Item	MelvorBase:AstralSilverJadestoneAmulet	Astral Silver Jadestone Amulet	
+Item	MelvorBase:AstralGoldTopazAmulet	Astral Gold Topaz Amulet	
+Item	MelvorBase:AstralGoldSapphireAmulet	Astral Gold Sapphire Amulet	
+Item	MelvorBase:AstralGoldRubyAmulet	Astral Gold Ruby Amulet	
+Item	MelvorBase:AstralGoldEmeraldAmulet	Astral Gold Emerald Amulet	
+Item	MelvorBase:AstralGoldDiamondAmulet	Astral Gold Diamond Amulet	
+Item	MelvorBase:AstralGoldJadestoneAmulet	Astral Gold Jadestone Amulet	
+Item	MelvorBase:MeteoriteBar	Meteorite Bar	
+Item	MelvorBase:MeteoriteOre	Meteorite Ore	
+Item	MelvorBase:MeteoriteRod	Meteorite Rod	
+Item	MelvorBase:MeteoriteMorningstar	Meteorite Morning Star	
+Item	MelvorBase:MeteoriteJavelinHead	Meteorite Javelin Head	
+Item	MelvorBase:MeteoriteGloves	Meteorite Gloves	
+Item	MelvorBase:MeteoriteHelmet	Meteorite Helmet	
+Item	MelvorBase:MeteoriteBoots	Meteorite Boots	
+Item	MelvorBase:MeteoriteTwinBlades	Meteorite Twin Blades	
+Item	MelvorBase:MeteoritePlatelegs	Meteorite Platelegs	
+Item	MelvorBase:MeteoritePlatebody	Meteorite Platebody	
+Item	MelvorBase:RefinedMeteoriteBar	Refined Meteorite Bar	
+Item	MelvorBase:GoldenStardust	Golden Stardust	
+Item	MelvorBase:RefinedMeteoriteRod	Refined Meteorite Rod	
+Item	MelvorBase:RefinedMeteoriteMorningstar	Refined Meteorite Morning Star	
+Item	MelvorBase:RefinedMeteoriteJavelinHead	Refined Meteorite Javelin Head	
+Item	MelvorBase:RefinedMeteoriteGloves	Refined Meteorite Gloves	
+Item	MelvorBase:RefinedMeteoriteHelmet	Refined Meteorite Helmet	
+Item	MelvorBase:RefinedMeteoriteBoots	Refined Meteorite Boots	
+Item	MelvorBase:RefinedMeteoriteTwinBlades	Refined Meteorite Twin Blades	
+Item	MelvorBase:RefinedMeteoritePlatelegs	Refined Meteorite Platelegs	
+Item	MelvorBase:RefinedMeteoritePlatebody	Refined Meteorite Platebody	
+Item	MelvorBase:IronsteelBar	Ironsteel Bar	
+Item	MelvorBase:IronsteelGloves	Ironsteel Gloves	
+Item	MelvorBase:IronsteelHelmet	Ironsteel Helmet	
+Item	MelvorBase:IronsteelBoots	Ironsteel Boots	
+Item	MelvorBase:IronsteelSpike	Ironsteel Spike	
+Item	MelvorBase:IronsteelSpikeShield	Ironsteel Spike Shield	
+Item	MelvorBase:IronsteelPolearm	Ironsteel Polearm	
+Item	MelvorBase:IronsteelPlatelegs	Ironsteel Platelegs	
+Item	MelvorBase:IronsteelPlatebody	Ironsteel Platebody	
+Item	MelvorBase:DragonruneBar	Dragonrune Bar	
+Item	MelvorBase:DragonruneGloves	Dragonrune Gloves	
+Item	MelvorBase:DragonruneHelmet	Dragonrune Helmet	
+Item	MelvorBase:DragonruneBoots	Dragonrune Boots	
+Item	MelvorBase:DragonruneGreatsword	Dragonrune Greatsword	
+Item	MelvorBase:DragonrunePlatelegs	Dragonrune Platelegs	
+Item	MelvorBase:DragonrunePlatebody	Dragonrune Platebody	
+Item	MelvorBase:IronsteelPitfallTrap	Ironsteel Pitfall Trap	
+Item	MelvorBase:NightreedBraid	Nightreed Braid	
+Item	MelvorBase:DragonruneSnare	Dragonrune Snare	
+Item	MelvorBase:Nightreed	Nightreed	
+Item	MelvorBase:NightscaleHat	Nightscale Hat	
+Item	MelvorBase:Moonscale	Moonscale	
+Item	MelvorBase:NightscaleBottoms	Nightscale Bottoms	
+Item	MelvorBase:NightscaleRobes	Nightscale Robe	
+Item	MelvorBase:MoonscaleNet	Moonscale Net	
+Item	MelvorBase:CloakofShadows	Cloak of Shadows	
+Item	MelvorBase:ShadowFoxFur	Shadow Fox Fur	
+Item	MelvorBase:MeteoriteBow	Meteorite Bow	
+Item	MelvorBase:MeteoriteJavelin	Meteorite Javelin	
+Item	MelvorBase:RefinedMeteoriteBow	Refined Meteorite Bow	
+Item	MelvorBase:RefinedMeteoriteJavelin	Refined Meteorite Javelin	
+Item	MelvorBase:AstralRune	Astral Rune	
+Item	MelvorBase:MeteoriteAirSceptre	Meteorite Air Sceptre	
+Item	MelvorBase:MeteoriteWaterSceptre	Meteorite Water Sceptre	
+Item	MelvorBase:MeteoriteEarthSceptre	Meteorite Earth Sceptre	
+Item	MelvorBase:MeteoriteFireSceptre	Meteorite Fire Sceptre	
+Item	MelvorBase:RefinedMeteoriteAirSceptre	Refined Meteorite Air Sceptre	
+Item	MelvorBase:RefinedMeteoriteWaterSceptre	Refined Meteorite Water Sceptre	
+Item	MelvorBase:RefinedMeteoriteEarthSceptre	Refined Meteorite Earth Sceptre	
+Item	MelvorBase:RefinedMeteoriteFireSceptre	Refined Meteorite Fire Sceptre	
+Item	MelvorBase:FireflyNooseWand	Firefly Noose Wand	
+Item	MelvorBase:Firefly	Firefly	
+Item	MelvorBase:DragonruneLantern	Dragonrune Lantern	
+Item	MelvorBase:ShadowTailPants	Shadow Tail Pants	
+Item	MelvorBase:ShadowflameTinderbox	Shadowflame Tinderbox	
+Item	MelvorBase:BasicMageshield	Basic Mageshield	
+Item	MelvorBase:IntermediateMageshield	Intermediate Mageshield	
+Item	MelvorBase:AdvancedMageshield	Advanced Mageshield	
+Item	MelvorBase:NightreedCloak	Nightreed Cloak	
+Item	MelvorBase:AstralCloak	Astral Cloak	
+Item	MelvorBase:MeteoriteRunegrafter	Meteorite Runegrafter	
+Item	MelvorBase:NightreedMitts	Nightreed Mitts	
+Item	MelvorBase:BattlemageMitts	Battlemage Mitts	
+Item	MelvorBase:SilverBlackOpalRing	Silver Black Opal Ring	
+Item	MelvorBase:BlackOpal	Black Opal	
+Item	MelvorBase:SilverBlackOpalAmulet	Silver Black Opal Amulet	
+Item	MelvorBase:GoldBlackOpalRing	Gold Black Opal Ring	
+Item	MelvorBase:GoldBlackOpalAmulet	Gold Black Opal Amulet	
+Item	MelvorBase:BlackSpiritBox	Black Spirit Box	
+Item	MelvorBase:BlackOpalBolts	Black Opal Bolts	
+Item	MelvorBase:IronsteelRepairKit	Ironsteel Repair Kit	
+Item	MelvorBase:DragonruneRepairKit	Dragonrune Repair Kit	
+Item	MelvorBase:MonsterLure	Monster Lure	
+Item	MelvorBase:RawMeat	Raw Meat	
+Item	MelvorBase:DragonruneSkillet	Dragonrune Skillet	
+Item	MelvorBase:IronsteelFoodPouch	Ironsteel Food Pouch	
+Item	MelvorBase:DragonruneFoodPouch	Dragonrune Food Pouch	
+Item	MelvorBase:GemstonePickaxe	Gemstone Pickaxe	
+Item	MelvorBase:GemstonePickaxeDamaged	Gemstone Pickaxe (Damaged)	
+Item	MelvorBase:EmeraldGemscale	Emerald Gemscale	
+Item	MelvorBase:ThornbackShaftCutter	Thornback Shaft Cutter	
+Item	MelvorBase:ToadskinTrapGloves	Toadskin Trap Gloves	
+Item	MelvorBase:SnakeskinFarmGloves	Snakeskin Farm Gloves	
+Item	MelvorBase:SnakeskinMageShield	Snakeskin Mage Shield	
+Item	MelvorBase:ClimbingHook	Climbing Hook	
+Item	MelvorBase:SteelRockAnchor	Steel Rock Anchor	
+Item	MelvorBase:ReinforcedWoodcuttersAxe	Reinforced Woodcutter's Axe	
+Item	MelvorBase:ClimbingGloves	Climbing Gloves	
+Item	MelvorBase:ClimbingBoots	Climbing Boots	
+Item	MelvorBase:ClimbingRope	Climbing Rope	
+Item	MelvorBase:ClimbingHarness	Climbing Harness	
+Item	MelvorBase:SulfurProtectionGloves	Sulfur Protection Gloves	
+Item	MelvorBase:HobforgeGloves	Hobforge Gloves	
+Item	MelvorBase:MagicCowhide	Magic Cowhide	
+Item	MelvorBase:CanyonSupport	Canyon Support	
+Item	MelvorBase:VolatileFireRune	Volatile Fire Rune	
+Item	MelvorBase:Sulfur	Sulfur	
+Item	MelvorBase:CactiFilter	Cacti Filter	
+Item	MelvorBase:SilkbackFibre	Silkback Fibre	
+Item	MelvorBase:SiltWebbing	Silt Webbing	
+Item	MelvorBase:ThornedBuckle	Thorned Buckle	
+Item	MelvorBase:WarpedCactiWater	Warped Cacti Water	
+Item	MelvorBase:FilteredVial	Filtered Vial	
+Item	MelvorBase:GasMask	Gas Mask	
+Item	MelvorBase:WeightedRockNet	Weighted Rock Net	
+Item	MelvorBase:StonehopperGloves	Stonehopper Gloves	
+Item	MelvorBase:CarefulExtractorGloves	Careful Extractor Gloves	
+Item	MelvorBase:GroundDreamleaf	Ground Dreamleaf	
+Item	MelvorBase:Dreamleaf	Dreamleaf	
+Item	MelvorBase:SeaGriffinArrow	Sea Griffin Arrow	
+Item	MelvorBase:SeaGriffinFeather	Sea Griffin Feather	
+Item	MelvorBase:IvoryAthenaeumHood	Ivory Athenaeum Hood	
+Item	MelvorBase:IvoryAthenaeumRobes	Ivory Athenaeum Robe	
+Item	MelvorBase:IvoryAthenaeumBottoms	Ivory Athenaeum Bottoms	
+Item	MelvorBase:WarmHat	Warm Hat	
+Item	MelvorBase:WarmBody	Warm Body	
+Item	MelvorBase:WarmLegs	Warm Legs	
+Item	MelvorBase:WarmBoots	Warm Boots	
+Item	MelvorBase:WarmGloves	Warm Gloves	
+Item	MelvorBase:AbyssalBar	Abyssal Bar	
+Item	MelvorBase:BlessedFragment	Blessed Fragments	
+Item	MelvorBase:AbyssalFragment	Abyssal Fragment	
+Item	MelvorBase:AbyssalVaultKey	Abyssal Vault Key	
+Item	MelvorBase:Beeswax	Beeswax	
+Item	MelvorBase:SailCloth	Sail Cloth	
+Item	MelvorBase:ReinforcedRope	Reinforced Rope	
+Item	MelvorBase:CeedyrKnife	Ceedyr Knife	
+Item	MelvorBase:CeedyrCape	Ceedyr Cape	
+Item	MelvorBase:SimpleGiftOfCeedyr	Simple Gift Of Ceedyr	
+Item	MelvorBase:SpectreBolts	Spectre Bolts	
+Item	MelvorBase:GiantFishBait	Giant Fish Bait	
+Item	MelvorBase:SuperSlayerPotionP1A	Super Slayer Potion P1-A	
+Item	MelvorBase:DragonBoneCasing	Dragon Bone Casing	
+Item	MelvorBase:CeedyrGloves	Ceedyr Gloves	
+Item	MelvorBase:CeedyrHat	Ceedyr Hat	
+Item	MelvorBase:CharitableGiftOfCeedyr	Charitable Gift Of Ceedyr	
+Item	MelvorBase:MithrilHelmetCollectable	Mithril Helmet (c)	
+Item	MelvorBase:MithrilPlatebodyCollectable	Mithril Platebody (c)	
+Item	MelvorBase:MithrilPlatelegsCollectable	Mithril Platelegs (c)	
+Item	MelvorBase:MithrilBootsCollectable	Mithril Boots (c)	
+Item	MelvorBase:AdamantHelmetCollectable	Adamant Helmet (c)	
+Item	MelvorBase:AdamantPlatebodyCollectable	Adamant Platebody (c)	
+Item	MelvorBase:AdamantPlatelegsCollectable	Adamant Platelegs (c)	
+Item	MelvorBase:AdamantBootsCollectable	Adamant Boots (c)	
+Item	MelvorBase:RuneHelmetCollectable	Rune Helmet (c)	
+Item	MelvorBase:RunePlatebodyCollectable	Rune Platebody (c)	
+Item	MelvorBase:RunePlatelegsCollectable	Rune Platelegs (c)	
+Item	MelvorBase:RuneBootsCollectable	Rune Boots (c)	
+Item	MelvorBase:DawnsteelHelmetCollectable	Dawnsteel Helmet (c)	
+Item	MelvorBase:DawnsteelPlatebodyCollectable	Dawnsteel Platebody (c)	
+Item	MelvorBase:DawnsteelPlatelegsCollectable	Dawnsteel Platelegs (c)	
+Item	MelvorBase:DawnsteelBootsCollectable	Dawnsteel Boots (c)	
+Item	MelvorBase:DragonHelmetCollectable	Dragon Helmet (c)	
+Item	MelvorBase:DragonPlatebodyCollectable	Dragon Platebody (c)	
+Item	MelvorBase:DragonPlatelegsCollectable	Dragon Platelegs (c)	
+Item	MelvorBase:DragonBootsCollectable	Dragon Boots (c)	
+Item	MelvorBase:Shrimp	Shrimp	
+Item	MelvorBase:Beef	Beef	
+Item	MelvorBase:PenrilHerbSeed	Penril Herb Seed	
+Item	MelvorBase:Potato	Potato	
+Item	MelvorBase:PotatoSeed	Potato Seed	
+Item	MelvorBase:RawChicken	Raw Chicken	
+Item	MelvorBase:RawBeef	Raw Beef	
+Item	MelvorBase:OnionSeed	Onion Seed	
+Item	MelvorBase:SourweedHerbSeed	Sourweed Herb Seed	
+Item	MelvorBase:FarmersScythe	Farmer's Scythe	
+Item	MelvorBase:LettuceSeed	Lettuce Seed	
+Item	MelvorBase:MantalymeHerbSeed	Mantalyme Herb Seed	
+Item	MelvorBase:PumpkinSeed	Pumpkin Seed	
+Item	MelvorBase:Pumpkin	Pumpkin	
+Item	MelvorBase:PumpkinHead	Pumpkin Head	
+Item	MelvorBase:BugDust	Bug Dust	
+Item	MelvorBase:EnsnaringBoots	Ensnaring Boots	
+Item	MelvorBase:Banana	Banana	
+Item	MelvorBase:Apple	Apple	
+Item	MelvorBase:EmptyBirdNest	Empty Bird Nest	
+Item	MelvorBase:OakTreeSeed	Oak Tree Seed	
+Item	MelvorBase:WillowTreeSeed	Willow Tree Seed	
+Item	MelvorBase:MapleTreeSeed	Maple Tree Seed	
+Item	MelvorBase:MantisDefender	Mantis Defender	
+Item	MelvorBase:BlessedLog	Blessed Log	
+Item	MelvorBase:MagicDust	Magic Dust	
+Item	MelvorBase:Ash	Ash	
+Item	MelvorBase:WilloWispLantern	Will o Wisp Lantern	
+Item	MelvorBase:BlessedOakLog	Blessed Oak Log	
+Item	MelvorBase:TreesproutBoots	Treesprout Boots	
+Item	MelvorBase:NomelHerbSeed	Nomel Herb Seed	
+Item	MelvorBase:SpiritStagHelmet	Spirit Stag Helmet	
+Item	MelvorBase:BlessedWillowLog	Blessed Willow Log	
+Item	MelvorBase:TreantNecklace	Treant Necklace	
+Item	MelvorBase:MapToAshenLands	Map to Ashen Lands	
+Item	MelvorBase:BleedAvoidanceRing	Bleed Avoidance Ring	
+Item	MelvorBase:HarpyBoots	Harpy Boots	
+Item	MelvorBase:SporlyleHerbSeed	Sporlyle Herb Seed	
+Item	MelvorBase:DireWolfCloak	Dire Wolf Cloak	
+Item	MelvorBase:BlessedCore	Blessed Core	
+Item	MelvorBase:RockBarrageGloves	Rock Barrage Gloves	
+Item	MelvorBase:LaceratingSwipesClaws	Lacerating Swipes Claws	
+Item	MelvorBase:BloodAshes	Blood Ashes	
+Item	MelvorBase:AmuletOfMelee	Amulet of Melee	
+Item	MelvorBase:VampireCloak	Vampire Cloak	
+Item	MelvorBase:VampireFang	Vampire Fang	
+Item	MelvorBase:BarrentoeHerbSeed	Barrentoe Herb Seed	
+Item	MelvorBase:AmuletOfRanged	Amulet of Ranged	
+Item	MelvorBase:NightwingCloak	Nightwing Cloak	
+Item	MelvorBase:AmuletOfMagic	Amulet of Magic	
+Item	MelvorBase:DarkWizardCloak	Dark Wizard Cloak	
+Item	MelvorBase:DarkWizardFocus	Dark Wizard Focus	
+Item	MelvorBase:PoisonousSack	Poisonous Sack	
+Item	MelvorBase:ElderVampireRing	Elder Vampire Ring	
+Item	MelvorBase:HivemindHat	Hivemind Hat	
+Item	MelvorBase:DrownedVambraces	Drowned Vambraces	
+Item	MelvorBase:MindDrainMedallion	Mind Drain Medallion	
+Item	MelvorBase:DrownedBoots	Drowned Boots	
+Item	MelvorBase:DrownedDefender	Drowned Defender	
+Item	MelvorBase:Slime	Slime	
+Item	MelvorBase:BasicWizardMitts	Basic Wizard Mitts	
+Item	MelvorBase:RainbowSlime	Rainbow Slime	
+Item	MelvorBase:RainbowSlimeCoat	Rainbow Slime Coat	
+Item	MelvorBase:Honey	Honey	
+Item	MelvorBase:Stinger	Stinger	
+Item	MelvorBase:SunflowerSeed	Sunflower Seed	
+Item	MelvorBase:Sunflower	Sunflower	
+Item	MelvorBase:MarigoldFlower	Marigold Flower	
+Item	MelvorBase:RosemaryFlower	Rosemary Flower	
+Item	MelvorBase:BeekeeperCoveralls	Beekeeper Coveralls	
+Item	MelvorBase:StingerArrow	Stinger Arrow	
+Item	MelvorBase:MarigoldSeed	Marigold Seed	
+Item	MelvorBase:RoyalHoney	Royal Honey	
+Item	MelvorBase:GiantHoneycomb	Giant Honeycomb	
+Item	MelvorBase:PoisonousStem	Poisonous Stem	
+Item	MelvorBase:OxilymeHerbSeed	Oxilyme Herb Seed	
+Item	MelvorBase:RawSalmon	Raw Salmon	
+Item	MelvorBase:RawTrout	Raw Trout	
+Item	MelvorBase:ToxicResin	Toxic Resin	
+Item	MelvorBase:ToxicRazorsScimitar	Toxic Razors Scimitar	
+Item	MelvorBase:ToxicPowderWand	Toxic Powder Wand	
+Item	MelvorBase:Infectious2HCrossbow	Infectious 2H Crossbow	
+Item	MelvorBase:PlaguewingHeart	Plaguewing Heart	
+Item	MelvorBase:PoisonPod	Poison Pod	
+Item	MelvorBase:SpiderSilkBoots	Spider Silk Boots	
+Item	MelvorBase:SpiderSilkVambraces	Spider Silk Vambraces	
+Item	MelvorBase:BroodlingEgg	Broodling Egg	
+Item	MelvorBase:ToxicWeaverHat	Toxic Weaver Hat	
+Item	MelvorBase:WeaverGloves	Weaver Gloves	
+Item	MelvorBase:PetrifyingAmulet	Petrifying Amulet	
+Item	MelvorBase:GraverobbersSatchel	Graverobbers Satchel	
+Item	MelvorBase:AttunedEssence	Attuned Essence	
+Item	MelvorBase:PhantasmWand	Phantasm Wand	
+Item	MelvorBase:PhantasmSword	Phantasm Sword	
+Item	MelvorBase:PhantasmCrossbow	Phantasm Crossbow	
+Item	MelvorBase:PhantasmShield	Phantasm Shield	
+Item	MelvorBase:StaggeringLashGreatsword	Staggering Lash Greatsword	
+Item	MelvorBase:WyvernHorn	Wyvern Horn	
+Item	MelvorBase:DragonfangStitchKit	Dragonfang Stitch Kit	
+Item	MelvorBase:BlackstonePowder	Blackstone Powder	
+Item	MelvorBase:Blackstone	Blackstone	
+Item	MelvorBase:BurningEmbersGloves	Burning Embers Gloves	
+Item	MelvorBase:Charcoal	Charcoal	
+Item	MelvorBase:BurningAvoidanceRing	Burning Avoidance Ring	
+Item	MelvorBase:BlackstoneBolts	Blackstone Bolts	
+Item	MelvorBase:SteamShooterCrossbow	Steam Shooter Crossbow	
+Item	MelvorBase:BlessedIronCore	Blessed Iron Core	
+Item	MelvorBase:BlackstoneGolemCore	Blackstone Golem Core	
+Item	MelvorBase:MapToDenseCave	Map to Dense Cave	
+Item	MelvorBase:ScorpionTail	Scorpion Tail	
+Item	MelvorBase:PoisonousGland	Poisonous Gland	
+Item	MelvorBase:SandNomadCape	Sand Nomad Cape	
+Item	MelvorBase:NomadCookingPot	Nomad Cooking Pot	
+Item	MelvorBase:SandTrapNet	Sand Trap Net	
+Item	MelvorBase:SandCoveredBelt	Sand Covered Belt	
+Item	MelvorBase:EnchantedSandOrb	Enchanted Sand Orb	
+Item	MelvorBase:SandCrystal	Sand Crystal	
+Item	MelvorBase:DesertSpiceJar	Desert Spice Jar	
+Item	MelvorBase:Sandstone	Sandstone	
+Item	MelvorBase:SandTossGloves	Sand Toss Gloves	
+Item	MelvorBase:SandGliderBoots	Sand Glider Boots	
+Item	MelvorBase:SandDrakeScale	Sand Drake Scale	
+Item	MelvorBase:Clay	Clay	
+Item	MelvorBase:SandWavesWand	Sand Waves Wand	
+Item	MelvorBase:SandstormRing	Sandstorm Ring	
+Item	MelvorBase:WurmLure	Wurm Lure	
+Item	MelvorBase:ScorchedPowder	Scorched Powder	
+Item	MelvorBase:LargeDragonBone	Large Dragon Bone	
+Item	MelvorBase:SapphireGemscale	Sapphire Gemscale	
+Item	MelvorBase:RubyGemscale	Ruby Gemscale	
+Item	MelvorBase:LarxHerbSeed	Larx Herb Seed	
+Item	MelvorBase:WindDrifterAmulet	Wind Drifter Amulet	
+Item	MelvorBase:GlitterDust	Glitter Dust	
+Item	MelvorBase:RangedPotionP2A	Ranged Potion P2-A	
+Item	MelvorBase:WindBarrierRing	Wind Barrier Ring	
+Item	MelvorBase:WindDanceCharm	Wind Dance Charm	
+Item	MelvorBase:TornadicStaff	Tornadic Staff	
+Item	MelvorBase:WindRipperScale	Wind Ripper Scale	
+Item	MelvorBase:BloodSappingDagger	Blood Sapping Dagger	
+Item	MelvorBase:BloodCatalyst	Blood Catalyst	
+Item	MelvorBase:ScentOfBloodRing	Scent of Blood Ring	
+Item	MelvorBase:BloodBoots	Blood Boots	
+Item	MelvorBase:BloodReapScythe	Blood Reap Scythe	
+Item	MelvorBase:BloodVolleyBow	Blood Volley Bow	
+Item	MelvorBase:BloodSpikesStaff	Blood Spikes Staff	
+Item	MelvorBase:RawGlowingJellyfish	Raw Glowing Jellyfish	
+Item	MelvorBase:RawGlowfin	Raw Glowfin	
+Item	MelvorBase:RawSeaBass	Raw Sea Bass	
+Item	MelvorBase:RawLionfish	Raw Lionfish	
+Item	MelvorBase:GlowingLurkerCape	Glowing Lurker Cape	
+Item	MelvorBase:SleepStone	Sleepstone	
+Item	MelvorBase:RawGlowingSquid	Raw Glowing Squid	
+Item	MelvorBase:MesmerizingWand	Mesmerizing Wand	
+Item	MelvorBase:RawTuna	Raw Tuna	
+Item	MelvorBase:ShockingNovaDefender	Shocking Nova Defender	
+Item	MelvorBase:WakingHelmet	Waking Helmet	
+Item	MelvorBase:MindShatterWand	Mind Shatter Wand	
+Item	MelvorBase:SuperMagicPotionP2B	Super Magic Potion P2-B	
+Item	MelvorBase:PsychicBlastCrossbow	Psychic Blast Crossbow	
+Item	MelvorBase:SuperRangedPotionP2B	Super Ranged Potion P2-B	
+Item	MelvorBase:FlayingGraspWhip	Flaying Grasp Whip	
+Item	MelvorBase:SuperMeleePotionP2B	Super Melee Potion P2-B	
+Item	MelvorBase:KrakelingShield	Krakeling Shield	
+Item	MelvorBase:SuperResiliencePotionP2B	Super Resilience Potion P2-B	
+Item	MelvorBase:DrownedOrb	Drowned Orb	
+Item	MelvorBase:DracolithBoots	Dracolith Boots	
+Item	MelvorBase:DracolithGauntlets	Dracolith Gauntlets	
+Item	MelvorBase:GeodeDust	Geode Dust	
+Item	MelvorBase:GoldNugget	Gold Nugget	
+Item	MelvorBase:Geode	Geode	
+Item	MelvorBase:StormEssence	Storm Essence	
+Item	MelvorBase:StormInABottle	Storm in a Bottle	
+Item	MelvorBase:StormDragonhideVambraces	Storm Dragonhide Vambraces	
+Item	MelvorBase:KelsarinWarMask	Kelsarin War Mask	
+Item	MelvorBase:KelsarinJavelin	Kelsarin Javelin	
+Item	MelvorBase:KelsarinGloves	Kelsarin Gloves	
+Item	MelvorBase:KelsarinMaul	Kelsarin Maul	
+Item	MelvorBase:KelsarinBow	Kelsarin Bow	
+Item	MelvorBase:KelsarinStaff	Kelsarin Staff	
+Item	MelvorBase:NightreedSeed	Nightreed Seed	
+Item	MelvorBase:NightfangDagger	Nightfang Dagger	
+Item	MelvorBase:CulfishShield	Culfish Shield	
+Item	MelvorBase:TorfishPlatebody	Torfish Platebody	
+Item	MelvorBase:StarblightPowderSack	Starblight Powder Sack	
+Item	MelvorBase:SuperMagicPotionP1A	Super Magic Potion P1-A	
+Item	MelvorBase:StarblightWand	Starblight Wand	
+Item	MelvorBase:StripedMullet	Striped Mullet	
+Item	MelvorBase:SuperMeleePotionP1A	Super Melee Potion P1-A	
+Item	MelvorBase:StarblightSword	Starblight Sword	
+Item	MelvorBase:SuperRangedPotionP1A	Super Ranged Potion P1-A	
+Item	MelvorBase:StarblightCrossbow	Starblight Crossbow	
+Item	MelvorBase:MoongazerSpectacles	Moongazer Spectacles	
+Item	MelvorBase:ResonatingScarstone	Resonating Scarstone	
+Item	MelvorBase:TaintedTreantCutting	Tainted Treant Cutting	
+Item	MelvorBase:BruiserBelt	Bruiser Belt	
+Item	MelvorBase:PileofSilt	Pile of Silt	
+Item	MelvorBase:ScarabCharm	Scarab Charm	
+Item	MelvorBase:SiltspinnerCoif	Siltspinner Coif	
+Item	MelvorBase:SiltShellShield	Silt Shell Shield	
+Item	MelvorBase:ResiliencePotionP2A	Resilience Potion P2-A	
+Item	MelvorBase:SiltJavelin	Silt Javelin	
+Item	MelvorBase:SiltMassRobe	Silt Mass Robe	
+Item	MelvorBase:RawMackerel	Raw Mackerel	
+Item	MelvorBase:RawCod	Raw Cod	
+Item	MelvorBase:FishingPotionP2A	Fishing Potion P2-A	
+Item	MelvorBase:GullWingBow	Gull Wing Bow	
+Item	MelvorBase:SeaDrakeHelmet	Sea Drake Helmet	
+Item	MelvorBase:IcyStrand	Icy Strand	
+Item	MelvorBase:AmalgamationAshes	Amalgamation Ashes	
+Item	MelvorBase:MendingFlesh	Mending Flesh	
+Item	MelvorBase:HobgolbinChiefCape	Hobgolbin Chief Cape	
+Item	MelvorBase:HobgolbinChest	Hobgolbin Chest	
+Item	MelvorBase:WheatSeed	Wheat Seed	
+Item	MelvorBase:Wine	Wine	
+Item	MelvorBase:NecromancerAcolyteRing	Necromancer Acolyte Ring	
+Item	MelvorBase:BoneScythe	Bone Scythe	
+Item	MelvorBase:AcolyteRuneBook	Acolyte Runebook	
+Item	MelvorBase:HarvestFarmChest	Harvest Farm Chest	
+Item	MelvorBase:ToxicStrikesBow	Toxic Strikes Bow	
+Item	MelvorBase:PestilenceRing	Pestilence Ring	
+Item	MelvorBase:VenomQueenBody	Venom Queen Body	
+Item	MelvorBase:SharpFletchingSpike	Sharp Fletching Spike	
+Item	MelvorBase:VenomChest	Venom Chest	
+Item	MelvorBase:ViciousStabsDagger	Vicious Stabs Dagger	
+Item	MelvorBase:MurkwoodCape	Murkwood Cape	
+Item	MelvorBase:MurkwoodChest	Murkwood Chest	
+Item	MelvorBase:BlackstoneGauntlet	Blackstone Gauntlet	
+Item	MelvorBase:BlackstoneChest	Blackstone Chest	
+Item	MelvorBase:BloodCowl	Blood Cowl	
+Item	MelvorBase:BloodBody	Blood Body	
+Item	MelvorBase:BloodChaps	Blood Chaps	
+Item	MelvorBase:BloodHelmet	Blood Helmet	
+Item	MelvorBase:BloodPlatebody	Blood Platebody	
+Item	MelvorBase:BloodPlatelegs	Blood Platelegs	
+Item	MelvorBase:BloodHat	Blood Hat	
+Item	MelvorBase:BloodRobes	Blood Robe	
+Item	MelvorBase:BloodBottoms	Blood Bottoms	
+Item	MelvorBase:BloodHeartGloves	Blood Heart Gloves	
+Item	MelvorBase:SanguisCrystal	Sanguis Crystal	
+Item	MelvorBase:BloodSanctumChest	Blood Sanctum Chest	
+Item	MelvorBase:DrownedHat	Drowned Hat	
+Item	MelvorBase:DrownedRobes	Drowned Robe	
+Item	MelvorBase:DrownedBottoms	Drowned Bottoms	
+Item	MelvorBase:DrownedHelmet	Drowned Helmet	
+Item	MelvorBase:DrownedPlatebody	Drowned Platebody	
+Item	MelvorBase:DrownedPlatelegs	Drowned Platelegs	
+Item	MelvorBase:DrownedCowl	Drowned Cowl	
+Item	MelvorBase:DrownedBody	Drowned Body	
+Item	MelvorBase:DrownedChaps	Drowned Chaps	
+Item	MelvorBase:DarkAbyssMallet	Dark Abyss Mallet	
+Item	MelvorBase:KrakenChest	Kraken Chest	
+Item	MelvorBase:WurmCoat	Wurm Coat	
+Item	MelvorBase:WurmDagger	Wurm Dagger	
+Item	MelvorBase:WurmChest	Wurm Chest	
+Item	MelvorBase:ShiftingSandsAmulet	Shifting Sands Amulet	
+Item	MelvorBase:SandsofTime	Sands of Time	
+Item	MelvorBase:SandBurialStaff	Sand Burial Staff	
+Item	MelvorBase:ShiftsandChest	Shiftsand Chest	
+Item	MelvorBase:HypnoticAmulet	Hypnotic Amulet	
+Item	MelvorBase:HypnosisStaff	Hypnosis Staff	
+Item	MelvorBase:GlowsquidChest	Glowsquid Chest	
+Item	MelvorBase:BlackDragonBoots	Black Dragon Boots	
+Item	MelvorBase:BlackDragonCoat	Black Dragon Coat	
+Item	MelvorBase:BlackDragonChest	Black Dragon Chest	
+Item	MelvorBase:AstralReverenceBook	Astral Reverence Book	
+Item	MelvorBase:StarblightedMitts	Starblighted Mitts	
+Item	MelvorBase:StarblightedVambraces	Starblighted Vambraces	
+Item	MelvorBase:StarblightedGauntlets	Starblighted Gauntlets	
+Item	MelvorBase:StarblightedRing	Starblighted Ring	
+Item	MelvorBase:StarslashKatana	Starslash Katana	
+Item	MelvorBase:BlightedScarChest	Blighted Scar Chest	
+Item	MelvorBase:SentinelCharm	Sentinel Charm	
+Item	MelvorBase:AirWizardHatU	Air Wizard Hat (u)	
+Item	MelvorBase:AirWizardRobesU	Air Wizard Robes (u)	
+Item	MelvorBase:AirWizardBottomsU	Air Wizard Bottoms (u)	
+Item	MelvorBase:AirWizardBootsU	Air Wizard Boots (u)	
+Item	MelvorBase:WaterWizardHatU	Water Wizard Hat (u)	
+Item	MelvorBase:WaterWizardRobesU	Water Wizard Robes (u)	
+Item	MelvorBase:WaterWizardBottomsU	Water Wizard Bottoms (u)	
+Item	MelvorBase:WaterWizardBootsU	Water Wizard Boots (u)	
+Item	MelvorBase:EarthWizardHatU	Earth Wizard Hat (u)	
+Item	MelvorBase:EarthWizardRobesU	Earth Wizard Robes (u)	
+Item	MelvorBase:EarthWizardBottomsU	Earth Wizard Bottoms (u)	
+Item	MelvorBase:EarthWizardBootsU	Earth Wizard Boots (u)	
+Item	MelvorBase:FireWizardHatU	Fire Wizard Hat (u)	
+Item	MelvorBase:FireWizardRobesU	Fire Wizard Robes (u)	
+Item	MelvorBase:FireWizardBottomsU	Fire Wizard Bottoms (u)	
+Item	MelvorBase:FireWizardBootsU	Fire Wizard Boots (u)	
+Item	MelvorBase:DustWizardHatU	Dust Wizard Hat (u)	
+Item	MelvorBase:DustWizardRobesU	Dust Wizard Robes (u)	
+Item	MelvorBase:DustWizardBottomsU	Dust Wizard Bottoms (u)	
+Item	MelvorBase:DustWizardBootsU	Dust Wizard Boots (u)	
+Item	MelvorBase:MudWizardHatU	Mud Wizard Hat (u)	
+Item	MelvorBase:MudWizardRobesU	Mud Wizard Robes (u)	
+Item	MelvorBase:MudWizardBottomsU	Mud Wizard Bottoms (u)	
+Item	MelvorBase:MudWizardBootsU	Mud Wizard Boots (u)	
+Item	MelvorBase:SmokeWizardHatU	Smoke Wizard Hat (u)	
+Item	MelvorBase:SmokeWizardRobesU	Smoke Wizard Robes (u)	
+Item	MelvorBase:SmokeWizardBottomsU	Smoke Wizard Bottoms (u)	
+Item	MelvorBase:SmokeWizardBootsU	Smoke Wizard Boots (u)	
+Item	MelvorBase:MistWizardHatU	Mist Wizard Hat (u)	
+Item	MelvorBase:MistWizardRobesU	Mist Wizard Robes (u)	
+Item	MelvorBase:MistWizardBottomsU	Mist Wizard Bottoms (u)	
+Item	MelvorBase:MistWizardBootsU	Mist Wizard Boots (u)	
+Item	MelvorBase:SteamWizardHatU	Steam Wizard Hat (u)	
+Item	MelvorBase:SteamWizardRobesU	Steam Wizard Robes (u)	
+Item	MelvorBase:SteamWizardBottomsU	Steam Wizard Bottoms (u)	
+Item	MelvorBase:SteamWizardBootsU	Steam Wizard Boots (u)	
+Item	MelvorBase:LavaWizardHatU	Lava Wizard Hat (u)	
+Item	MelvorBase:LavaWizardRobesU	Lava Wizard Robes (u)	
+Item	MelvorBase:LavaWizardBottomsU	Lava Wizard Bottoms (u)	
+Item	MelvorBase:LavaWizardBootsU	Lava Wizard Boots (u)	
+Item	MelvorBase:ElementalWizardHatU	Elemental Wizard Hat (u)	
+Item	MelvorBase:ElementalWizardRobesU	Elemental Wizard Robes (u)	
+Item	MelvorBase:ElementalWizardBottomsU	Elemental Wizard Bottoms (u)	
+Item	MelvorBase:ElementalWizardBootsU	Elemental Wizard Boots (u)	
+Item	MelvorBase:DawnsteelHelmetU	Dawnsteel Helmet (u)	
+Item	MelvorBase:DawnsteelPlatebodyU	Dawnsteel Platebody (u)	
+Item	MelvorBase:DawnsteelPlatelegsU	Dawnsteel Platelegs (u)	
+Item	MelvorBase:DawnsteelBootsU	Dawnsteel Boots (u)	
+Item	MelvorBase:GracefulHeadwear	Graceful Headwear	
+Item	MelvorBase:GracefulBody	Graceful Body	
+Item	MelvorBase:GracefulPants	Graceful Pants	
+Item	MelvorBase:GracefulBoots	Graceful Boots	
+Item	MelvorBase:SwiftHeadwear	Swift Headwear	
+Item	MelvorBase:SwiftBody	Swift Body	
+Item	MelvorBase:SwiftPants	Swift Pants	
+Item	MelvorBase:SwiftBoots	Swift Boots	
+Item	MelvorBase:LightHeadwear	Light Headwear	
+Item	MelvorBase:LightBody	Light Body	
+Item	MelvorBase:LightPants	Light Pants	
+Item	MelvorBase:LightBoots	Light Boots	
+Item	MelvorBase:SugarcaneStalk	Sugarcane Stalk	
+Item	MelvorBase:StrawberrySeed	Strawberry Seed	
+Item	MelvorBase:GarlicSeed	Garlic Seed	
+Item	MelvorBase:CornSeed	Corn Seed	
+Item	MelvorBase:WatermelonSeed	Watermelon Seed	
+Item	MelvorBase:SnapeGrassSeed	Snape Grass Seed	
+Item	MelvorBase:NasturtiumSeed	Nasturtium Seed	
+Item	MelvorBase:BirdNest	Bird Nest	
+Item	MelvorBase:EmptyEagleNest	Empty Eagle Nest	
+Item	MelvorBase:TomatoSeed	Tomato Seed	
+Item	MelvorBase:CarrotSeed	Carrot Seed	
+Item	MelvorBase:BlackGrapeSeed	Black Grape Seed	
+Item	MelvorBase:CabbageSeed	Cabbage Seed	
+Item	MelvorBase:CauliflowerSeed	Cauliflower Seed	
+Item	MelvorBase:RosemarySeed	Rosemary Seed	
+Item	MelvorBase:WhiteLilySeed	White Lily Seed	
+Item	MelvorBase:ChamomileSeed	Chamomile Seed	
+Item	MelvorBase:EagleNest	Eagle Nest	
+Item	MelvorBase:IntermediateWoodcuttingHat	Intermediate Woodcutting Hat	
+Item	MelvorBase:IntermediateWoodcuttingBody	Intermediate Woodcutting Body	
+Item	MelvorBase:IntermediateWoodcuttingPants	Intermediate Woodcutting Pants	
+Item	MelvorBase:IntermediateWoodcuttingBoots	Intermediate Woodcutting Boots	
+Item	MelvorBase:IntermediateFishingHat	Intermediate Fishing Hat	
+Item	MelvorBase:IntermediateFishingBody	Intermediate Fishing Body	
+Item	MelvorBase:IntermediateFishingPants	Intermediate Fishing Pants	
+Item	MelvorBase:IntermediateFishingBoots	Intermediate Fishing Boots	
+Item	MelvorBase:IntermediateMiningHat	Intermediate Mining Hat	
+Item	MelvorBase:IntermediateMiningBody	Intermediate Mining Body	
+Item	MelvorBase:IntermediateMiningPants	Intermediate Mining Pants	
+Item	MelvorBase:IntermediateMiningBoots	Intermediate Mining Boots	
+Item	MelvorBase:EliteWoodcuttingHat	Elite Woodcutting Hat	
+Item	MelvorBase:EliteWoodcuttingBody	Elite Woodcutting Body	
+Item	MelvorBase:EliteWoodcuttingPants	Elite Woodcutting Pants	
+Item	MelvorBase:EliteWoodcuttingBoots	Elite Woodcutting Boots	
+Item	MelvorBase:EliteFishingHat	Elite Fishing Hat	
+Item	MelvorBase:EliteFishingBody	Elite Fishing Body	
+Item	MelvorBase:EliteFishingPants	Elite Fishing Pants	
+Item	MelvorBase:EliteFishingBoots	Elite Fishing Boots	
+Item	MelvorBase:EliteMiningHat	Elite Mining Hat	
+Item	MelvorBase:EliteMiningBody	Elite Mining Body	
+Item	MelvorBase:EliteMiningPants	Elite Mining Pants	
+Item	MelvorBase:EliteMiningBoots	Elite Mining Boots	
+Item	MelvorBase:GildedSwiftHeadwear	Gilded Swift Headwear	
+Item	MelvorBase:GildedSwiftBody	Gilded Swift Body	
+Item	MelvorBase:GildedSwiftPants	Gilded Swift Pants	
+Item	MelvorBase:GildedSwiftBoots	Gilded Swift Boots	
+Item	MelvorBase:GildedGracefulHeadwear	Gilded Graceful Headwear	
+Item	MelvorBase:GildedGracefulBody	Gilded Graceful Body	
+Item	MelvorBase:GildedGracefulPants	Gilded Graceful Pants	
+Item	MelvorBase:GildedGracefulBoots	Gilded Graceful Boots	
+Item	MelvorBase:GemDragonscaleShield	Gem Dragonscale Shield	
+Item	MelvorBase:ThugArmband	Thug Armband	
+Item	MelvorBase:ThugChestKeyHalfB	Thug Chest Key Half (b)	
+Item	MelvorBase:ThugChestKey	Thug Chest Key	
+Item	MelvorBase:ThugChestKeyHalfA	Thug Chest Key Half (a)	
+Item	MelvorBase:JewelledNecklace	Jewelled Necklace	
+Item	MelvorBase:BankBox	Bank Box	
+Item	MelvorBase:BankChestKeyHalfB	Bank Chest Key Half (b)	
+Item	MelvorBase:BankChestKey	Bank Chest Key	
+Item	MelvorBase:BankChestKeyHalfA	Bank Chest Key Half (a)	
+Item	MelvorBase:Fertiliser	Fertiliser	
+Item	MelvorBase:Onion	Onion	
+Item	MelvorBase:RawShrimp	Raw Shrimp	
+Item	MelvorBase:Grain	Grain	
+Item	MelvorBase:RanchersBelt	Ranchers Belt	
+Item	MelvorBase:RanchersChestKeyHalfB	Ranchers Chest Key Half (b)	
+Item	MelvorBase:RanchersChestKey	Ranchers Chest Key	
+Item	MelvorBase:RanchersChestKeyHalfA	Ranchers Chest Key Half (a)	
+Item	MelvorBase:SparklingBait	Sparkling Bait	
+Item	MelvorBase:DrakeNest	Drake Nest	
+Item	MelvorBase:LargeSurveyFindings	Large Survey Findings	
+Item	MelvorBase:AlphaGarToragTrophyCollectable	Alpha Gar Torag Trophy (c)	
+Item	MelvorBase:SuperSlowPotionP2A	Super Slow Potion P2-A	
+Item	MelvorBase:BeastcraftersKnife	Beastcrafters Knife	
+Item	MelvorBase:MapToToragGrounds	Map to Torag Grounds	
+Item	MelvorBase:BeastChestKeyHalfB	Beast Chest Key Half (b)	
+Item	MelvorBase:BeastChestKey	Beast Chest Key	
+Item	MelvorBase:BeastChestKeyHalfA	Beast Chest Key Half (a)	
+Item	MelvorBase:SanguineVortexStaff	Sanguine Vortex Staff	
+Item	MelvorBase:RainbowStaff	Rainbow Staff	
+Item	MelvorBase:RoyalBeeRing	Royal Bee Ring	
+Item	MelvorBase:PlagueheartAmulet	Plagueheart Amulet	
+Item	MelvorBase:BlackstonePlatebody	Blackstone Platebody	
+Item	MelvorBase:ScorpionStingMallet	Scorpion Sting Mallet	
+Item	MelvorBase:EliteAmuletOfMelee	Elite Amulet of Melee	
+Item	MelvorBase:EliteAmuletOfRanged	Elite Amulet of Ranged	
+Item	MelvorBase:EliteAmuletOfMagic	Elite Amulet of Magic	
+Item	MelvorBase:MithrilHelmetU	Mithril Helmet (u)	
+Item	MelvorBase:MithrilPlatebodyU	Mithril Platebody (u)	
+Item	MelvorBase:MithrilPlatelegsU	Mithril Platelegs (u)	
+Item	MelvorBase:MithrilBootsU	Mithril Boots (u)	
+Item	MelvorBase:AdamantHelmetU	Adamant Helmet (u)	
+Item	MelvorBase:AdamantPlatebodyU	Adamant Platebody (u)	
+Item	MelvorBase:AdamantPlatelegsU	Adamant Platelegs (u)	
+Item	MelvorBase:AdamantBootsU	Adamant Boots (u)	
+Item	MelvorBase:RuneHelmetU	Rune Helmet (u)	
+Item	MelvorBase:RunePlatebodyU	Rune Platebody (u)	
+Item	MelvorBase:RunePlatelegsU	Rune Platelegs (u)	
+Item	MelvorBase:RuneBootsU	Rune Boots (u)	
+Item	MelvorBase:DragonHelmetU	Dragon Helmet (u)	
+Item	MelvorBase:DragonPlatebodyU	Dragon Platebody (u)	
+Item	MelvorBase:DragonPlatelegsU	Dragon Platelegs (u)	
+Item	MelvorBase:DragonBootsU	Dragon Boots (u)	
+Item	MelvorBase:ChainmailBootsU	Chainmail Boots (u)	
+Item	MelvorBase:ChainmailCowlU	Chainmail Cowl (u)	
+Item	MelvorBase:ChainmailChapsU	Chainmail Chaps (u)	
+Item	MelvorBase:ChainmailBodyU	Chainmail Body (u)	
+Item	MelvorBase:ElkLeatherBootsU	Elk Leather Boots (u)	
+Item	MelvorBase:ElkLeatherCowlU	Elk Leather Cowl (u)	
+Item	MelvorBase:ElkLeatherChapsU	Elk Leather Chaps (u)	
+Item	MelvorBase:ElkLeatherBodyU	Elk Leather Body (u)	
+Item	MelvorBase:HardElkLeatherBootsU	Hard Elk Leather Boots (u)	
+Item	MelvorBase:HardElkLeatherCowlU	Hard Elk Leather Cowl (u)	
+Item	MelvorBase:HardElkLeatherChapsU	Hard Elk Leather Chaps (u)	
+Item	MelvorBase:HardElkLeatherBodyU	Hard Elk Leather Body (u)	
+Item	MelvorBase:StuddedElkLeatherBootsU	Studded Elk Leather Boots (u)	
+Item	MelvorBase:StuddedElkLeatherCowlU	Studded Elk Leather Cowl (u)	
+Item	MelvorBase:StuddedElkLeatherChapsU	Studded Elk Leather Chaps (u)	
+Item	MelvorBase:StuddedElkLeatherBodyU	Studded Elk Leather Body (u)	
+Item	MelvorBase:CaribouLeatherBootsU	Caribou Leather Boots (u)	
+Item	MelvorBase:CaribouLeatherCowlU	Caribou Leather Cowl (u)	
+Item	MelvorBase:CaribouLeatherChapsU	Caribou Leather Chaps (u)	
+Item	MelvorBase:CaribouLeatherBodyU	Caribou Leather Body (u)	
+Item	MelvorBase:GlidingSol	Gliding Sol	
+Item	MelvorBase:FirefliesinaJarFarming	Fireflies in a Jar (Farming)	
+Item	MelvorBase:FirefliesinaJarRanching	Fireflies in a Jar (Ranching)	
+Item	MelvorBase:FirefliesinaJarFiremaking	Fireflies in a Jar (Firemaking)	
+Item	MelvorBase:FirefliesinaJarCombat	Fireflies in a Jar (Combat)	
+Item	MelvorBase:GildedMark	Gilded Mark	
+Item	MelvorBase:BlackOpalCasing	Black Opal Casing	
+Item	MelvorBase:WindRipperBow	Wind Ripper Bow	
+Item	MelvorBase:RedStarOpalCollectable	Red Star Opal (c)	
+Item	MelvorBase:ScorchedGeode	Scorched Geode	
+Item	MelvorBase:MeteoriteSightingsLog	Meteorite Sightings Log	
+Item	MelvorBase:StarfallSightingsLog	Starfall Sightings Log	
+Item	MelvorBase:TeakTreeSeed	Teak Tree Seed	
+Item	MelvorBase:MahoganyTreeSeed	Mahogany Tree Seed	
+Item	MelvorBase:YewTreeSeed	Yew Tree Seed	
+Item	MelvorBase:MagicTreeSeed	Magic Tree Seed	
+Item	MelvorBase:HardOakTreeSeed	Hard Oak Tree Seed	
+Item	MelvorBase:RedwoodTreeSeed	Redwood Tree Seed	
+Item	MelvorBase:Soot	Soot	
+Item	MelvorBase:Cinder	Cinder	
+Item	MelvorBase:Junk	Junk	
+Item	MelvorBase:BasicBait	Basic Bait	
+Item	MelvorBase:MackerelBait	Mackerel Bait	
+Item	MelvorBase:GlowfinBait	Glowfin Bait	
+Item	MelvorBase:BaitBox	Bait Box	
+Item	MelvorBase:RawSardine	Raw Sardine	
+Item	MelvorBase:PearlClam	Pearl Clam	
+Item	MelvorBase:RawLobster	Raw Lobster	
+Item	MelvorBase:SeashellNecklace	Seashell Necklace	
+Item	MelvorBase:RawHerring	Raw Herring	
+Item	MelvorBase:RustyAncientDagger	Rusty Ancient Dagger	
+Item	MelvorBase:ShrapnelRepellentGloves	Shrapnel Repellent Gloves	
+Item	MelvorBase:RawPerch	Raw Perch	
+Item	MelvorBase:Seaweed	Seaweed	
+Item	MelvorBase:SeaweedClump	Seaweed Clump	
+Item	MelvorBase:RawPike	Raw Pike	
+Item	MelvorBase:LemonChest	Lemon Chest	
+Item	MelvorBase:RawSeaBream	Raw Sea Bream	
+Item	MelvorBase:SteadfastNet	Steadfast Net	
+Item	MelvorBase:TornAncientSailcloth	Torn Ancient Sailcloth	
+Item	MelvorBase:GlowSpore	Glow Spore	
+Item	MelvorBase:GlowstoneRing	Glowstone Ring	
+Item	MelvorBase:DeepSeaGlowstone	Deep Sea Glowstone	
+Item	MelvorBase:LostFishingRing	Lost Fishing Ring	
+Item	MelvorBase:RawShark	Raw Shark	
+Item	MelvorBase:SharkToothNecklace	Shark Tooth Necklace	
+Item	MelvorBase:RawGiantEel	Raw Giant Eel	
+Item	MelvorBase:RainbowCoral	Rainbow Coral	
+Item	MelvorBase:RawMantaRay	Raw Manta Ray	
+Item	MelvorBase:ShimmeringScaleRing	Shimmering Scale Ring	
+Item	MelvorBase:RawWhale	Raw Whale	
+Item	MelvorBase:BarnacleCoveredChest	Barnacle Covered Chest	
+Item	MelvorBase:Lettuce	Lettuce	
+Item	MelvorBase:Strawberry	Strawberry	
+Item	MelvorBase:Garlic	Garlic	
+Item	MelvorBase:Corn	Corn	
+Item	MelvorBase:Watermelon	Watermelon	
+Item	MelvorBase:SnapeGrass	Snape Grass	
+Item	MelvorBase:Carrot	Carrot	
+Item	MelvorBase:Cabbage	Cabbage	
+Item	MelvorBase:Cauliflower	Cauliflower	
+Item	MelvorBase:PenrilHerb	Penril Herb	
+Item	MelvorBase:SourweedHerb	Sourweed Herb	
+Item	MelvorBase:MantalymeHerb	Mantalyme Herb	
+Item	MelvorBase:NomelHerb	Nomel Herb	
+Item	MelvorBase:OxilymeHerb	Oxilyme Herb	
+Item	MelvorBase:SporlyleHerb	Sporlyle Herb	
+Item	MelvorBase:LarxHerb	Larx Herb	
+Item	MelvorBase:BarrentoeHerb	Barrentoe Herb	
+Item	MelvorBase:BananaTreeSeed	Banana Tree Seed	
+Item	MelvorBase:AppleTreeSeed	Apple Tree Seed	
+Item	MelvorBase:Cherry	Cherry	
+Item	MelvorBase:CherryTreeSeed	Cherry Tree Seed	
+Item	MelvorBase:Peach	Peach	
+Item	MelvorBase:PeachTreeSeed	Peach Tree Seed	
+Item	MelvorBase:Orange	Orange	
+Item	MelvorBase:OrangeTreeSeed	Orange Tree Seed	
+Item	MelvorBase:Mango	Mango	
+Item	MelvorBase:MangoTreeSeed	Mango Tree Seed	
+Item	MelvorBase:Chicken	Chicken	
+Item	MelvorBase:Glowfin	Glowfin	
+Item	MelvorBase:GlowingJellyfish	Glowing Jellyfish	
+Item	MelvorBase:Shark	Shark	
+Item	MelvorBase:GlowingSquid	Glowing Squid	
+Item	MelvorBase:BeefSandwich	Beef Sandwich	
+Item	MelvorBase:Bread	Bread	
+Item	MelvorBase:ChickenSandwich	Chicken Sandwich	
+Item	MelvorBase:LobsterSandwich	Lobster Sandwich	
+Item	MelvorBase:TunaSandwich	Tuna Sandwich	
+Item	MelvorBase:Tomato	Tomato	
+Item	MelvorBase:BananaPancake	Banana Pancake	
+Item	MelvorBase:SweetDough	Sweet Dough	
+Item	MelvorBase:ApplePancake	Apple Pancake	
+Item	MelvorBase:CherryPancake	Cherry Pancake	
+Item	MelvorBase:MangoPancake	Mango Pancake	
+Item	MelvorBase:StrawberryCake	Strawberry Cake	
+Item	MelvorBase:CakeBase	Cake Base	
+Item	MelvorBase:CarrotCake	Carrot Cake	
+Item	MelvorBase:OrangeCake	Orange Cake	
+Item	MelvorBase:ApplePie	Apple Pie	
+Item	MelvorBase:CherryPie	Cherry Pie	
+Item	MelvorBase:PumpkinPie	Pumpkin Pie	
+Item	MelvorBase:SalmonSoup	Salmon Soup	
+Item	MelvorBase:SoupBase	Soup Base	
+Item	MelvorBase:SeaBreamSoup	Sea Bream Soup	
+Item	MelvorBase:SharkSoup	Shark Soup	
+Item	MelvorBase:VegetableSoup	Vegetable Soup	
+Item	MelvorBase:SalmonSushi	Salmon Sushi	
+Item	MelvorBase:SushiBase	Sushi Base	
+Item	MelvorBase:CodSushi	Cod Sushi	
+Item	MelvorBase:GlowingSushi	Glowing Sushi	
+Item	MelvorBase:TunaSharkSushi	Tuna Shark Sushi	
+Item	MelvorBase:VegetableSushi	Vegetable Sushi	
+Item	MelvorBase:Cheeseburger	Cheeseburger	
+Item	MelvorBase:Cheese	Cheese	
+Item	MelvorBase:Lasagna	Lasagna	
+Item	MelvorBase:Flour	Flour	
+Item	MelvorBase:Egg	Egg	
+Item	MelvorBase:GlowingSoup	Glowing Soup	
+Item	MelvorBase:Mealworm	Mealworm	
+Item	MelvorBase:Milk	Milk	
+Item	MelvorBase:Lobster	Lobster	
+Item	MelvorBase:RabbitMeat	Rabbit Meat	
+Item	MelvorBase:GriffinSteak	Griffin Steak	
+Item	MelvorBase:SeedBait	Seed Bait	
+Item	MelvorBase:SmallSurveyFindings	Small Survey Findings	
+Item	MelvorBase:GoldenEggCollectable	Golden Egg (c)	
+Item	MelvorBase:HoneyBarkBait	Honey Bark Bait	
+Item	MelvorBase:GreenButterflyinaJar	Green Butterfly in a Jar	
+Item	MelvorBase:EmeraldButterflyWingCollectable	Emerald Butterfly Wing (c)	
+Item	MelvorBase:VegeBait	Veggie Bait	
+Item	MelvorBase:SteppeAlphaTrophyCollectable	Steppe Alpha Trophy (c)	
+Item	MelvorBase:MeatBait	Meat Bait	
+Item	MelvorBase:EmberfangCollectable	Emberfang (c)	
+Item	MelvorBase:MediumSurveyFindings	Medium Survey Findings	
+Item	MelvorBase:AshfeatherCollectable	Ashfeather (c)	
+Item	MelvorBase:GhostlyButterflyinaJar	Ghostly Butterfly in a Jar	
+Item	MelvorBase:GraveglowWingCollectable	Graveglow Wing (c)	
+Item	MelvorBase:PrimevalRaptorTrophyCollectable	Primeval Raptor Trophy (c)	
+Item	MelvorBase:IronBoarTuskCollectable	Iron Boar Tusk (c)	
+Item	MelvorBase:AbyssalSpiderFangCollectable	Abyssal Spider Fang (c)	
+Item	MelvorBase:IronjawBeastHornCollectable	Ironjaw Beast Horn (c)	
+Item	MelvorBase:BonemealBait	Bonemeal Bait	
+Item	MelvorBase:RawGriffinSteak	Raw Griffin Steak	
+Item	MelvorBase:AncientGriffinTrophyCollectable	Ancient Griffin Trophy (c)	
+Item	MelvorBase:PoisonFishPotionP1A	Poison Fish Potion P1-A	
+Item	MelvorBase:RanchingPotionP2A	Ranching Potion P2-A	
+Item	MelvorBase:CombinationPizza	Combination Pizza	
+Item	MelvorBase:Lemon	Lemon	
+Item	MelvorBase:Balaclava	Balaclava	
+Item	MelvorBase:ThugChiefRing	Thug Chief Ring	
+Item	MelvorBase:CraftmansMonocle	Craftman's Monocle	
+Item	MelvorBase:FishermansRaincoat	Fisherman's Raincoat	
+Item	MelvorBase:ChefsHat	Chef's Hat	
+Item	MelvorBase:StrawHat	Straw Hat	
+Item	MelvorBase:MortarandPestle	Mortar and Pestle	
+Item	MelvorBase:RunecraftersTiara	Runecrafters Tiara	
+Item	MelvorBase:ExperimenterBook	Experimenter Book	
+Item	MelvorBase:CursedCirclet	Cursed Circlet	
+Item	MelvorBase:ForbiddenGrimoire	Forbidden Grimoire	
+Item	MelvorBase:BanditGloves	Bandit Gloves	
+Item	MelvorBase:FletchersVambrace	Fletchers Vambrace	
+Item	MelvorBase:WoodcuttersGloves	Woodcutters Gloves	
+Item	MelvorBase:BushyAxe	Bushy Axe	
+Item	MelvorBase:BanditBow	Bandit Bow	
+Item	MelvorBase:GoldQuiver	Gold Quiver	
+Item	MelvorBase:Reslinger2HCrossbow	Reslinger 2H Crossbow	
+Item	MelvorBase:BlacksmithsTongs	Blacksmiths Tongs	
+Item	MelvorBase:CommonerShoes	Commoner Shoes	
+Item	MelvorBase:MinersHelmet	Miners Helmet	
+Item	MelvorBase:GemVeinLantern	Gem Vein Lantern	
+Item	MelvorBase:AncientStoneSplint	Ancient Stone Splint	
+Item	MelvorBase:GemstoneFragment	Gemstone Fragment	
+Item	MelvorBase:FancyTop	Fancy Top	
+Item	MelvorBase:PalaceScimitar	Palace Scimitar	
+Item	MelvorBase:PalaceWand	Palace Wand	
+Item	MelvorBase:AphirosMedallion	Aphiros Medallion	
+Item	MelvorBase:RetrackerKit	Retracker Kit	
+Item	MelvorBase:BeastslayerGloves	Beastslayer Gloves	
+Item	MelvorBase:AgilityMark	Agility Mark	
+Item	MelvorBase:ArenaRewardToken	Arena Reward Token	
+Item	MelvorBase:ArenaEntryTicket	Arena Entry Ticket	
+Item	MelvorBase:GoldenStarfallSightingsLog	Golden Starfall Sightings Log	
+Item	MelvorBase:BasicSlayerGauntlet	Basic Slayer Gauntlet	
+Item	MelvorBase:DefaultWeapon	Fists	
+Item	MelvorBase:MistRune	Mist Rune	
+Item	MelvorBase:DustRune	Dust Rune	
+Item	MelvorBase:MudRune	Mud Rune	
+Item	MelvorBase:SmokeRune	Smoke Rune	
+Item	MelvorBase:SteamRune	Steam Rune	
+Item	MelvorBase:LavaRune	Lava Rune	
+Item	MelvorBase:BucketofWater	Bucket of Water	
+Item	MelvorBase:EmptyDrakeNest	Empty Drake Nest	
+Item	MelvorBase:TreasureChest	Treasure Chest	
+Item	MelvorBase:BlackGrape	Black Grape	
+Item	MelvorBase:Compost	Compost	
+Item	MelvorBase:SuperCompost	Super Compost	
+Item	MelvorBase:Coalmpost	Coalmpost	
+Item	MelvorBase:UltraCompost	Ultra Compost	
+Item	MelvorBase:Sardine	Sardine	
+Item	MelvorBase:Herring	Herring	
+Item	MelvorBase:Trout	Trout	
+Item	MelvorBase:Salmon	Salmon	
+Item	MelvorBase:MantaRay	Manta Ray	
+Item	MelvorBase:Whale	Whale	
+Item	MelvorBase:Perch	Perch	
+Item	MelvorBase:Mackerel	Mackerel	
+Item	MelvorBase:Pike	Pike	
+Item	MelvorBase:SeaBream	Sea Bream	
+Item	MelvorBase:Cod	Cod	
+Item	MelvorBase:SeaBass	Sea Bass	
+Item	MelvorBase:Lionfish	Lionfish	
+Item	MelvorBase:Tuna	Tuna	
+Item	MelvorBase:GiantEel	Giant Eel	
+Item	MelvorBase:Wheat	Wheat	
+Item	MelvorBase:Sugarcane	Sugarcane	
+Item	MelvorBase:Sugar	Sugar	
+Item	MelvorBase:BasicDough	Basic Dough	
+Item	MelvorBase:LionfishSoup	Lionfish Soup	
+Item	MelvorBase:TroutSushi	Trout Sushi	
+Item	MelvorBase:Rivergrass	Rivergrass	
+Item	MelvorBase:Baarley	Baarley	
+Item	MelvorBase:ChoccyMilkCollectable	Choccy Milk (c)	
+Item	MelvorBase:EmeraldGreentailFeatherCollectable	Emerald Greentail Feather (c)	
+Item	MelvorBase:ObsidianLizardSpikeCollectable	Obsidian Lizard Spike (c)	
+Item	MelvorBase:SapphireBluetailFeatherCollectable	Sapphire Bluetail Feather (c)	
+Item	MelvorBase:TopazYellowtailFeatherCollectable	Topaz Yellowtail Feather (c)	
+Item	MelvorBase:OnyxBlacktailFeatherCollectable	Onyx Blacktail Feather (c)	
+Item	MelvorBase:StarhornAntlerCollectable	Starhorn Antler (c)	
+Item	MelvorBase:DireAlphaWolfTrophyCollectable	Dire Alpha Wolf Trophy (c)	
+Item	MelvorBase:NightsripeAlphaTrophyCollectable	Nightstripe Alpha Trophy (c)	
+Item	MelvorBase:CrimsonBeastHornCollectable	Crimson Beast Horn (c)	
+Item	MelvorBase:AirStrandCollectable	Air Strand (c)	
+Item	MelvorBase:WaterStrandCollectable	Water Strand (c)	
+Item	MelvorBase:EarthStrandCollectable	Earth Strand (c)	
+Item	MelvorBase:SpiritStrandCollectable	Spirit Strand (c)	
+Item	MelvorBase:AshwingHawkFeatherCollectable	Ashwing Hawk Feather (c)	
+Item	MelvorBase:AlphaFinToragTrophyCollectable	Alpha Fin Torag Trophy (c)	
+Item	MelvorBase:AlphaCulTorgagTrophyCollectable	Alpha Cul Torag Trophy (c)	
+Item	MelvorBase:AlphaBelraToragTrophyCollectable	Alpha Belra Torag Trophy (c)	
+Item	MelvorBase:FrostcrownAntlerCollectable	Frostcrown Antler (c)	
+Item	MelvorBase:Lockpick	Lockpick	
+Item	MelvorBase:WingedBoots	Winged Boots	
+Item	MelvorBase:SilverKeyForbiddenLibrary	Silver Key (Forbidden Library)	
+Item	MelvorBase:GoldKeyForbiddenLibrary	Gold Key (Forbidden Library)	
+Item	MelvorBase:SilverKeyStolenGoods	Silver Key (Stolen Goods)	
+Item	MelvorBase:GoldKeyStolenGoods	Gold Key (Stolen Goods)	
+Item	MelvorBase:SilverKeyDeepMine	Silver Key (Deep Mine)	
+Item	MelvorBase:GoldKeyDeepMine	Gold Key (Deep Mine)	
+Item	MelvorBase:SilverKeyPalaceVault	Silver Key (Palace Vault)	
+Item	MelvorBase:GoldKeyPalaceVault	Gold Key (Palace Vault)	
+Item	MelvorBase:WoodcuttingPotionP1A	Woodcutting Potion P1-A	
+Item	MelvorBase:WoodcuttingPotionP2A	Woodcutting Potion P2-A	
+Item	MelvorBase:WoodcuttingPotionP2B	Woodcutting Potion P2-B	
+Item	MelvorBase:FishingPotionP1A	Fishing Potion P1-A	
+Item	MelvorBase:FishingPotionP2B	Fishing Potion P2-B	
+Item	MelvorBase:MiningPotionP1A	Mining Potion P1-A	
+Item	MelvorBase:MiningPotionP2A	Mining Potion P2-A	
+Item	MelvorBase:MiningPotionP2B	Mining Potion P2-B	
+Item	MelvorBase:FiremakingPotionP1A	Firemaking Potion P1-A	
+Item	MelvorBase:FiremakingPotionP2A	Firemaking Potion P2-A	
+Item	MelvorBase:FiremakingPotionP2B	Firemaking Potion P2-B	
+Item	MelvorBase:CookingPotionP1A	Cooking Potion P1-A	
+Item	MelvorBase:CookingPotionP2A	Cooking Potion P2-A	
+Item	MelvorBase:CookingPotionP2B	Cooking Potion P2-B	
+Item	MelvorBase:SmithingPotionP1A	Smithing Potion P1-A	
+Item	MelvorBase:SmithingPotionP2A	Smithing Potion P2-A	
+Item	MelvorBase:SmithingPotionP2B	Smithing Potion P2-B	
+Item	MelvorBase:CraftingPotionP1A	Crafting Potion P1-A	
+Item	MelvorBase:CraftingPotionP2A	Crafting Potion P2-A	
+Item	MelvorBase:CraftingPotionP2B	Crafting Potion P2-B	
+Item	MelvorBase:FletchingPotionP1A	Fletching Potion P1-A	
+Item	MelvorBase:FletchingPotionP2A	Fletching Potion P2-A	
+Item	MelvorBase:FletchingPotionP2B	Fletching Potion P2-B	
+Item	MelvorBase:RunecraftingPotionP1A	Runecrafting Potion P1-A	
+Item	MelvorBase:RunecraftingPotionP2A	Runecrafting Potion P2-A	
+Item	MelvorBase:RunecraftingPotionP2B	Runecrafting Potion P2-B	
+Item	MelvorBase:HuntingPotionP1A	Hunting Potion P1-A	
+Item	MelvorBase:HuntingPotionP2A	Hunting Potion P2-A	
+Item	MelvorBase:HuntingPotionP2B	Hunting Potion P2-B	
+Item	MelvorBase:FarmingPotionP1A	Farming Potion P1-A	
+Item	MelvorBase:FarmingPotionP2A	Farming Potion P2-A	
+Item	MelvorBase:FarmingPotionP2B	Farming Potion P2-B	
+Item	MelvorBase:RanchingPotionP1A	Ranching Potion P1-A	
+Item	MelvorBase:RanchingPotionP2B	Ranching Potion P2-B	
+Item	MelvorBase:HerblorePotionP1A	Herblore Potion P1-A	
+Item	MelvorBase:HerblorePotionP2A	Herblore Potion P2-A	
+Item	MelvorBase:HerblorePotionP2B	Herblore Potion P2-B	
+Item	MelvorBase:BeastcraftingPotionP1A	Beastcrafting Potion P1-A	
+Item	MelvorBase:BeastcraftingPotionP2A	Beastcrafting Potion P2-A	
+Item	MelvorBase:BeastcraftingPotionP2B	Beastcrafting Potion P2-B	
+Item	MelvorBase:AgilityPotionP1A	Agility Potion P1-A	
+Item	MelvorBase:AgilityPotionP2A	Agility Potion P2-A	
+Item	MelvorBase:AgilityPotionP2B	Agility Potion P2-B	
+Item	MelvorBase:ThievingPotionP1A	Thieving Potion P1-A	
+Item	MelvorBase:ThievingPotionP2A	Thieving Potion P2-A	
+Item	MelvorBase:ThievingPotionP2B	Thieving Potion P2-B	
+Item	MelvorBase:SuperWoodcuttingPotionP1A	Super Woodcutting Potion P1-A	
+Item	MelvorBase:SuperWoodcuttingPotionP2A	Super Woodcutting Potion P2-A	
+Item	MelvorBase:SuperWoodcuttingPotionP2B	Super Woodcutting Potion P2-B 	
+Item	MelvorBase:SuperFishingPotionP1A	Super Fishing Potion P1-A	
+Item	MelvorBase:SuperFishingPotionP2A	Super Fishing Potion P2-A	
+Item	MelvorBase:SuperFishingPotionP2B	Super Fishing Potion P2-B	
+Item	MelvorBase:SuperMiningPotionP1A	Super Mining Potion P1-A	
+Item	MelvorBase:SuperMiningPotionP2A	Super Mining Potion P2-A	
+Item	MelvorBase:SuperMiningPotionP2B	Super Mining Potion P2-B	
+Item	MelvorBase:SuperFiremakingPotionP1A	Super Firemaking Potion P1-A	
+Item	MelvorBase:SuperFiremakingPotionP2A	Super Firemaking Potion P2-A	
+Item	MelvorBase:SuperFiremakingPotionP2B	Super Firemaking Potion P2-B	
+Item	MelvorBase:SuperCookingPotionP1A	Super Cooking Potion P1-A	
+Item	MelvorBase:SuperCookingPotionP2A	Super Cooking Potion P2-A	
+Item	MelvorBase:SuperCookingPotionP2B	Super Cooking Potion P2-B	
+Item	MelvorBase:SuperSmithingPotionP1A	Super Smithing Potion P1-A	
+Item	MelvorBase:SuperSmithingPotionP2A	Super Smithing Potion P2-A	
+Item	MelvorBase:SuperSmithingPotionP2B	Super Smithing Potion P2-B	
+Item	MelvorBase:SuperCraftingPotionP1A	Super Crafting Potion P1-A	
+Item	MelvorBase:SuperCraftingPotionP2A	Super Crafting Potion P2-A	
+Item	MelvorBase:SuperCraftingPotionP2B	Super Crafting Potion P2-B	
+Item	MelvorBase:SuperFletchingPotionP1A	Super Fletching Potion P1-A	
+Item	MelvorBase:SuperFletchingPotionP2A	Super Fletching Potion P2-A	
+Item	MelvorBase:SuperFletchingPotionP2B	Super Fletching Potion P2-B	
+Item	MelvorBase:SuperRunecraftingPotionP1A	Super Runecrafting Potion P1-A	
+Item	MelvorBase:SuperRunecraftingPotionP2A	Super Runecrafting Potion P2-A	
+Item	MelvorBase:SuperRunecraftingPotionP2B	Super Runecrafting Potion P2-B	
+Item	MelvorBase:SuperHuntingPotionP1A	Super Hunting Potion P1-A	
+Item	MelvorBase:SuperHuntingPotionP2A	Super Hunting Potion P2-A	
+Item	MelvorBase:SuperHuntingPotionP2B	Super Hunting Potion P2-B	
+Item	MelvorBase:SuperFarmingPotionP1A	Super Farming Potion P1-A	
+Item	MelvorBase:SuperFarmingPotionP2A	Super Farming Potion P2-A	
+Item	MelvorBase:SuperFarmingPotionP2B	Super Farming Potion P2-B	
+Item	MelvorBase:SuperRanchingPotionP1A	Super Ranching Potion P1-A	
+Item	MelvorBase:SuperRanchingPotionP2A	Super Ranching Potion P2-A	
+Item	MelvorBase:SuperRanchingPotionP2B	Super Ranching Potion P2-B	
+Item	MelvorBase:SuperHerblorePotionP1A	Super Herblore Potion P1-A	
+Item	MelvorBase:SuperHerblorePotionP2A	Super Herblore Potion P2-A	
+Item	MelvorBase:SuperHerblorePotionP2B	Super Herblore Potion P2-B	
+Item	MelvorBase:SuperBeastcraftingPotionP1A	Super Beastcrafting Potion P1-A	
+Item	MelvorBase:SuperBeastcraftingPotionP2A	Super Beastcrafting Potion P2-A	
+Item	MelvorBase:SuperBeastcraftingPotionP2B	Super Beastcrafting Potion P2-B	
+Item	MelvorBase:SuperAgilityPotionP1A	Super Agility Potion P1-A	
+Item	MelvorBase:SuperAgilityPotionP2A	Super Agility Potion P2-A	
+Item	MelvorBase:SuperAgilityPotionP2B	Super Agility Potion P2-B	
+Item	MelvorBase:SuperThievingPotionP1A	Super Thieving Potion P1-A	
+Item	MelvorBase:SuperThievingPotionP2A	Super Thieving Potion P2-A	
+Item	MelvorBase:SuperThievingPotionP2B	Super Thieving Potion P2-B	
+Item	MelvorBase:SteelLanternLit	Steel Lantern (Lit)	
+Item	MelvorBase:MithrilLanternLit	Mithril Lantern (Lit)	
+Item	MelvorBase:AdamantLanternLit	Adamant Lantern (Lit)	
+Item	MelvorBase:RuneLanternLit	Rune Lantern (Lit)	
+Item	MelvorBase:DawnsteelLanternLit	Dawnsteel Lantern (Lit)	
+Item	MelvorBase:DragonLanternLit	Dragon Lantern (Lit)	
+Item	MelvorBase:MinersBoots	Miners Boots	
+Item	MelvorBase:LostSiblingsWandCollectable	Lost Sibling's Wand (c)	
+Item	MelvorBase:PrizedStoneCollectable	Prized Stone (c)	
+Item	MelvorBase:PrizedLogCollectable	Prized Log (c)	
+Item	MelvorBase:MeleePotionP1A	Melee Potion P1-A	
+Item	MelvorBase:MeleePotionP2A	Melee Potion P2-A	
+Item	MelvorBase:MeleePotionP2B	Melee Potion P2-B	
+Item	MelvorBase:RangedPotionP1A	Ranged Potion P1-A	
+Item	MelvorBase:RangedPotionP2B	Ranged Potion P2-B	
+Item	MelvorBase:MagicPotionP1A	Magic Potion P1-A	
+Item	MelvorBase:MagicPotionP2A	Magic Potion P2-A	
+Item	MelvorBase:MagicPotionP2B	Magic Potion P2-B	
+Item	MelvorBase:SlowPotionP1A	Slow Potion P1-A	
+Item	MelvorBase:SlowPotionP2A	Slow Potion P2-A	
+Item	MelvorBase:SlowPotionP2B	Slow Potion P2-B	
+Item	MelvorBase:ResiliencePotionP1A	Resilience Potion P1-A	
+Item	MelvorBase:ResiliencePotionP2B	Resilience Potion P2-B	
+Item	MelvorBase:SlayerPotionP1A	Slayer Potion P1-A	
+Item	MelvorBase:SlayerPotionP2A	Slayer Potion P2-A	
+Item	MelvorBase:SlayerPotionP2B	Slayer Potion P2-B	
+Item	MelvorBase:PrayerPotionP1A	Prayer Potion P1-A	
+Item	MelvorBase:PrayerPotionP2A	Prayer Potion P2-A	
+Item	MelvorBase:PrayerPotionP2B	Prayer Potion P2-B	
+Item	MelvorBase:BloodEssence	Blood Essence	
+Item	MelvorBase:SuperMeleePotionP2A	Super Melee Potion P2-A	
+Item	MelvorBase:SuperRangedPotionP2A	Super Ranged Potion P2-A	
+Item	MelvorBase:SuperMagicPotionP2A	Super Magic Potion P2-A	
+Item	MelvorBase:SuperSlowPotionP1A	Super Slow Potion P1-A	
+Item	MelvorBase:SuperSlowPotionP2B	Super Slow Potion P2-B	
+Item	MelvorBase:SuperResiliencePotionP1A	Super Resilience Potion P1-A	
+Item	MelvorBase:SuperResiliencePotionP2A	Super Resilience Potion P2-A	
+Item	MelvorBase:SuperSlayerPotionP2A	Super Slayer Potion P2-A	
+Item	MelvorBase:SuperSlayerPotionP2B	Super Slayer Potion P2-B	
+Item	MelvorBase:SuperPrayerPotionP1A	Super Prayer Potion P1-A	
+Item	MelvorBase:SuperPrayerPotionP2A	Super Prayer Potion P2-A	
+Item	MelvorBase:SuperPrayerPotionP2B	Super Prayer Potion P2-B	
+Item	MelvorBase:IllnessCurePotionP1A	Illness Cure Potion P1-A	
+Item	MelvorBase:AshenLog	Ashen Log	
+Item	MelvorBase:AshenTreeSeed	Ashen Tree Seed	
+Item	MelvorBase:NormalScarecrow	Normal Scarecrow	
+Item	MelvorBase:WillowScarecrow	Willow Scarecrow	
+Item	MelvorBase:MapleScarecrow	Maple Scarecrow	
+Item	MelvorBase:HardOakScarecrow	Hard Oak Scarecrow	
+Item	MelvorBase:AshenScarecrow	Ashen Scarecrow	
+Item	MelvorBase:DesertHat	Desert Hat	
+Item	MelvorBase:SlayerChallengeContract	Slayer Challenge Contract	
+Item	MelvorBase:GrapplingHook	Grappling Hook	
+Item	MelvorBase:PaddedHeadwear	Padded Headwear	
+Item	MelvorBase:JointPadding	Joint Padding	
+Item	MelvorBase:HerbSeedPackI	Herb Seed Pack I	
+Item	MelvorBase:HerbSeedPackII	Herb Seed Pack II	
+Item	MelvorBase:ElementalRunePackI	Elemental Rune Pack I	
+Item	MelvorBase:ElementalRunePackII	Elemental Rune Pack II	
+Item	MelvorBase:SecondaryRunePackI	Secondary Rune Pack I	
+Item	MelvorBase:SecondaryRunePackII	Secondary Rune Pack II	
+Item	MelvorBase:AmmoPackIArrows	Ammo Pack I (Arrows)	
+Item	MelvorBase:AmmoPackIIArrows	Ammo Pack II (Arrows)	
+Item	MelvorBase:AmmoPackIBolts	Ammo Pack I (Bolts)	
+Item	MelvorBase:AmmoPackIIBolts	Ammo Pack II (Bolts)	
+Item	MelvorBase:AmmoPackIBoomerangs	Ammo Pack I (Boomerangs)	
+Item	MelvorBase:AmmoPackIIBoomerangs	Ammo Pack II (Boomerangs)	
+Item	MelvorBase:MeleeEvasionCharm	Melee Evasion Charm	
+Item	MelvorBase:RangedEvasionCharm	Ranged Evasion Charm	
+Item	MelvorBase:MagicEvasionCharm	Magic Evasion Charm	
+Item	MelvorBase:MeleeAccuracyCharm	Melee Accuracy Charm	
+Item	MelvorBase:RangedAccuracyCharm	Ranged Accuracy Charm	
+Item	MelvorBase:MagicAccuracyCharm	Magic Accuracy Charm	
+Item	MelvorBase:ProtectionCharm	Protection Charm	
+Item	MelvorBase:ClimbingCheatSheet	Climbing Cheat Sheet	
+Item	MelvorBase:JumpingCheatSheet	Jumping Cheat Sheet	
+Item	MelvorBase:EvadingCheatSheet	Evading Cheat Sheet	
+Item	MelvorBase:BalancingCheatSheet	Balancing Cheat Sheet	
+Item	MelvorBase:RappellingCheatSheet	Rappelling Cheat Sheet	
+Item	MelvorBase:NoviceWoodcuttingHat	Novice Woodcutting Hat	
+Item	MelvorBase:NoviceWoodcuttingBody	Novice Woodcutting Body	
+Item	MelvorBase:NoviceWoodcuttingPants	Novice Woodcutting Pants	
+Item	MelvorBase:NoviceWoodcuttingBoots	Novice Woodcutting Boots	
+Item	MelvorBase:NoviceFishingHat	Novice Fishing Hat	
+Item	MelvorBase:NoviceFishingBody	Novice Fishing Body	
+Item	MelvorBase:NoviceFishingPants	Novice Fishing Pants	
+Item	MelvorBase:NoviceFishingBoots	Novice Fishing Boots	
+Item	MelvorBase:NoviceMiningHat	Novice Mining Hat	
+Item	MelvorBase:NoviceMiningBody	Novice Mining Body	
+Item	MelvorBase:NoviceMiningPants	Novice Mining Pants	
+Item	MelvorBase:NoviceMiningBoots	Novice Mining Boots	
+Item	MelvorBase:SmithingGlovesI	Smithing Gloves I	
+Item	MelvorBase:SmithingGlovesII	Smithing Gloves II	
+Item	MelvorBase:CraftingGlovesI	Crafting Gloves I	
+Item	MelvorBase:CraftingGlovesII	Crafting Gloves II	
+Item	MelvorBase:FletchingGlovesI	Fletching Gloves I	
+Item	MelvorBase:FletchingGlovesII	Fletching Gloves II	
+Item	MelvorBase:RunecraftingGlovesI	Runecrafting Gloves I	
+Item	MelvorBase:RunecraftingGlovesII	Runecrafting Gloves II	
+Item	MelvorBase:BeastcraftingGlovesI	Beastcrafting Gloves I	
+Item	MelvorBase:BeastcraftingGlovesII	Beastcrafting Gloves II	
+Item	MelvorBase:HerbloreGlovesI	Herblore Gloves I	
+Item	MelvorBase:HerbloreGlovesII	Herblore Gloves II	
+Item	MelvorBase:ToolbeltOPnessItem	ToolbeltOPnessItem	
+Item	MelvorBase:RawMoonlightMinnow	Raw Moonlight Minnow	
+Item	MelvorBase:RawStripedMullet	Raw Striped Mullet	
+Item	MelvorBase:MoonlightCharm	Moonlight Charm	
+Item	MelvorBase:MoonlightMinnow	Moonlight Minnow	
+Item	MelvorBase:MinnowPie	Minnow Pie	
+Item	MelvorBase:MulletStew	Mullet Stew	
+Item	MelvorBase:CrescentButterflyinaJar	Crescent Butterfly in a Jar	
+Item	MelvorBase:GlowingCrescentButterflyinaJarCollectable	Glowing Crescent Butterfly in a Jar (c)	
+Item	MelvorBase:WhiteRavenFeatherCollectable	White Raven Feather (c)	
+Item	MelvorBase:SilverscaleCollectable	Silverscale (c)	
+Item	MelvorBase:TwilightFoxTailCollectable	Twilight Fox Tail (c)	
+Item	MelvorBase:WardBreakerPotionP1A	Ward Breaker Potion P1-A	
+Item	MelvorBase:WardBreakerPotionP2A	Ward Breaker Potion P2-A	
+Item	MelvorBase:WardBreakerPotionP2B	Ward Breaker Potion P2-B	
+Item	MelvorBase:SuperWardBreakerPotionP1A	Super Ward Breaker Potion P1-A	
+Item	MelvorBase:SuperWardBreakerPotionP2A	Super Ward Breaker Potion P2-A	
+Item	MelvorBase:SuperWardBreakerPotionP2B	Super Ward Breaker Potion P2-B	
+Item	MelvorBase:DragonruneLanternLit	Dragonrune Lantern (Lit)	
+Item	MelvorBase:Astrolabe	Astrolabe	
+Item	MelvorBase:NightClimbRewardBox	Night Climb Reward Box	
+Item	MelvorBase:MoonlightDashRewardBox	Moonlight Dash Reward Box	
+Item	MelvorBase:MidnightEscapeRewardBox	Midnight Escape Reward Box	
+Item	MelvorBase:AstrologyPotionP1A	Astrology Potion P1-A	
+Item	MelvorBase:AstrologyPotionP2A	Astrology Potion P2-A	
+Item	MelvorBase:AstrologyPotionP2B	Astrology Potion P2-B	
+Item	MelvorBase:SuperAstrologyPotionP1A	Super Astrology Potion P1-A	
+Item	MelvorBase:SuperAstrologyPotionP2A	Super Astrology Potion P2-A	
+Item	MelvorBase:SuperAstrologyPotionP2B	Super Astrology Potion P2-B	
+Item	MelvorBase:KeltestaTop	Keltesta Top	
+Item	MelvorBase:TreantRemains	Treant Remains	
+Item	MelvorBase:ReliefRationsMeat	Relief Rations (Meat)	
+Item	MelvorBase:ReliefRationsSeafood	Relief Rations (Seafood)	
+Item	MelvorBase:ReliefRationsVeggie	Relief Rations (Veggie)	
+Item	MelvorBase:ConfiscatedVisitorPass	Confiscated Visitor Pass	
+Item	MelvorBase:ToxicButterflyinaJar	Toxic Butterfly in a Jar	
+Item	MelvorBase:TrueShotPotion	True-Shot Potion	
+Item	MelvorBase:IvoryAthenaeumKey	Ivory Athenaeum Key	
+Item	MelvorBase:MapofLowerFloors	Map of Lower Floors	
+Item	MelvorBase:AbyssalVaultKeyMould	Abyssal Vault Key Mould	
+Item	MelvorBase:SeersIncense	Seer's Incense	
+Item	MelvorBase:Soulroot	Soulroot	
+Item	MelvorBase:RawSoulfin	Raw Soulfin	
+Item	MelvorBase:PotionOfRebirth	Potion of Rebirth	
+Item	MelvorBase:TaintedTreantLeaf	Tainted Treant Leaf	
+Purchase	MelvorBase:GoldSlayerPermit	Gold Slayer Permit	Complete Black Dragon's Lair 0 / 25 times / Complete 0 / 5 Slayer Tasks from Telbran / Purchase Slayer -> Silver Slayer Permit in the Shop / 3,000,000 Gold Pieces, 1,000,000 Slayer Coins
+Purchase	MelvorBase:GrainMill	The Grain Mill	Farming Level 10 / 750 Oak Logs, 750 Stone, 750 Molten Glass
+Purchase	MelvorBase:BankSpaceAlpha	Alpha Bank Slots	This content is not available in the Demo / 1 Gold Pieces
+Purchase	MelvorBase:BankSpaceWoodcutting1	+20 Bank Slots	Woodcutting Level 20 / 5,000 Gold Pieces
+Purchase	MelvorBase:BankSpaceWoodcutting2	+25 Bank Slots	Woodcutting Level 50 / 25,000 Gold Pieces
+Purchase	MelvorBase:BankSpaceFiremaking1	+20 Bank Slots	Firemaking Level 20 / 5,000 Gold Pieces
+Purchase	MelvorBase:BankSpaceFiremaking2	+25 Bank Slots	Firemaking Level 50 / 25,000 Gold Pieces
+Purchase	MelvorBase:BankSpaceFishing1	+20 Bank Slots	Fishing Level 20 / 5,000 Gold Pieces
+Purchase	MelvorBase:BankSpaceFishing2	+25 Bank Slots	Fishing Level 50 / 25,000 Gold Pieces
+Purchase	MelvorBase:BankSpaceCooking1	+20 Bank Slots	Cooking Level 20 / 5,000 Gold Pieces
+Purchase	MelvorBase:BankSpaceCooking2	+25 Bank Slots	Cooking Level 50 / 25,000 Gold Pieces
+Purchase	MelvorBase:BankSpaceMining1	+20 Bank Slots	Mining Level 20 / 5,000 Gold Pieces
+Purchase	MelvorBase:BankSpaceMining2	+25 Bank Slots	Mining Level 50 / 25,000 Gold Pieces
+Purchase	MelvorBase:BankSpaceSmithing1	+20 Bank Slots	Smithing Level 20 / 5,000 Gold Pieces
+Purchase	MelvorBase:BankSpaceSmithing2	+25 Bank Slots	Smithing Level 50 / 25,000 Gold Pieces
+Purchase	MelvorBase:BankSpaceCrafting1	+20 Bank Slots	Crafting Level 20 / 5,000 Gold Pieces
+Purchase	MelvorBase:BankSpaceCrafting2	+25 Bank Slots	Crafting Level 50 / 25,000 Gold Pieces
+Purchase	MelvorBase:BankSpaceFletching1	+20 Bank Slots	Fletching Level 20 / 5,000 Gold Pieces
+Purchase	MelvorBase:BankSpaceFletching2	+25 Bank Slots	Fletching Level 50 / 25,000 Gold Pieces
+Purchase	MelvorBase:BankSpaceRunecrafting1	+20 Bank Slots	Runecrafting Level 20 / 5,000 Gold Pieces
+Purchase	MelvorBase:BankSpaceRunecrafting2	+25 Bank Slots	Runecrafting Level 50 / 25,000 Gold Pieces
+Purchase	MelvorBase:BankSpaceHunting1	+20 Bank Slots	Hunting Level 20 / 5,000 Gold Pieces
+Purchase	MelvorBase:BankSpaceHunting2	+25 Bank Slots	Hunting Level 50 / 25,000 Gold Pieces
+Purchase	MelvorBase:BankSpaceBeastcrafting1	+20 Bank Slots	Beastcrafting Level 20 / 5,000 Gold Pieces
+Purchase	MelvorBase:BankSpaceBeastcrafting2	+25 Bank Slots	Beastcrafting Level 50 / 25,000 Gold Pieces
+Purchase	MelvorBase:BankSpaceFarming1	+20 Bank Slots	Farming Level 20 / 5,000 Gold Pieces
+Purchase	MelvorBase:BankSpaceFarming2	+25 Bank Slots	Farming Level 50 / 25,000 Gold Pieces
+Purchase	MelvorBase:BankSpaceRanching1	+20 Bank Slots	Ranching Level 20 / 5,000 Gold Pieces
+Purchase	MelvorBase:BankSpaceRanching2	+25 Bank Slots	Ranching Level 50 / 25,000 Gold Pieces
+Purchase	MelvorBase:BankSpaceAstrology1	+20 Bank Slots	Astrology Level 20 / 5,000 Gold Pieces
+Purchase	MelvorBase:BankSpaceAstrology2	+25 Bank Slots	Astrology Level 50 / 25,000 Gold Pieces
+Purchase	MelvorBase:BankSpaceHerblore1	+20 Bank Slots	Herblore Level 20 / 5,000 Gold Pieces
+Purchase	MelvorBase:BankSpaceHerblore2	+25 Bank Slots	Herblore Level 50 / 25,000 Gold Pieces
+Purchase	MelvorBase:BankSpaceThieving1	+20 Bank Slots	Thieving Level 20 / 5,000 Gold Pieces
+Purchase	MelvorBase:BankSpaceThieving2	+25 Bank Slots	Thieving Level 50 / 25,000 Gold Pieces
+Purchase	MelvorBase:BankSpaceAgility1	+20 Bank Slots	Agility Level 20 / 5,000 Gold Pieces
+Purchase	MelvorBase:BankSpaceAgility2	+25 Bank Slots	Agility Level 50 / 25,000 Gold Pieces
+Purchase	MelvorBase:BankSpaceWoodcutting3	+30 Bank Slots	Woodcutting Level 85 / 250,000 Gold Pieces
+Purchase	MelvorBase:BankSpaceFiremaking3	+30 Bank Slots	Firemaking Level 85 / 250,000 Gold Pieces
+Purchase	MelvorBase:BankSpaceFishing3	+30 Bank Slots	Fishing Level 85 / 250,000 Gold Pieces
+Purchase	MelvorBase:BankSpaceCooking3	+30 Bank Slots	Cooking Level 85 / 250,000 Gold Pieces
+Purchase	MelvorBase:BankSpaceMining3	+30 Bank Slots	Mining Level 85 / 250,000 Gold Pieces
+Purchase	MelvorBase:BankSpaceSmithing3	+30 Bank Slots	Smithing Level 85 / 250,000 Gold Pieces
+Purchase	MelvorBase:BankSpaceCrafting3	+30 Bank Slots	Crafting Level 85 / 250,000 Gold Pieces
+Purchase	MelvorBase:BankSpaceFletching3	+30 Bank Slots	Fletching Level 85 / 250,000 Gold Pieces
+Purchase	MelvorBase:BankSpaceRunecrafting3	+30 Bank Slots	Runecrafting Level 85 / 250,000 Gold Pieces
+Purchase	MelvorBase:BankSpaceHunting3	+30 Bank Slots	Hunting Level 85 / 250,000 Gold Pieces
+Purchase	MelvorBase:BankSpaceBeastcrafting3	+30 Bank Slots	Beastcrafting Level 85 / 250,000 Gold Pieces
+Purchase	MelvorBase:BankSpaceFarming3	+30 Bank Slots	Farming Level 85 / 250,000 Gold Pieces
+Purchase	MelvorBase:BankSpaceRanching3	+30 Bank Slots	Ranching Level 85 / 250,000 Gold Pieces
+Purchase	MelvorBase:BankSpaceAstrology3	+30 Bank Slots	Astrology Level 85 / 250,000 Gold Pieces
+Purchase	MelvorBase:BankSpaceThieving3	+30 Bank Slots	Thieving Level 85 / 250,000 Gold Pieces
+Purchase	MelvorBase:BankSpaceAgility3	+30 Bank Slots	Agility Level 85 / 250,000 Gold Pieces
+Purchase	MelvorBase:BankSpaceHerblore3	+30 Bank Slots	Herblore Level 85 / 250,000 Gold Pieces
+Purchase	MelvorBase:BankSpaceCombat1	+50 Bank Slots	Complete Hobgolbin Camp 0 / 10 times / 25,000 Gold Pieces
+Purchase	MelvorBase:BankSpaceCombat2	+50 Bank Slots	Complete Harvest Farm 0 / 10 times / 50,000 Gold Pieces
+Purchase	MelvorBase:BankSpaceCombat3	+50 Bank Slots	Complete Venom Pit 0 / 10 times / 100,000 Gold Pieces
+Purchase	MelvorBase:BankSpaceCombat4	+50 Bank Slots	Complete Murkwood Lair 0 / 10 times / 200,000 Gold Pieces
+Purchase	MelvorBase:BankSpaceCombat5	+50 Bank Slots	Complete Blackstone Gauntlet 0 / 10 times / 250,000 Gold Pieces
+Purchase	MelvorBase:BankSpaceCombat6	+50 Bank Slots	Complete Glowsquid Caverns 0 / 10 times / 500,000 Gold Pieces
+Purchase	MelvorBase:BankSpaceCombat7	+50 Bank Slots	Complete Blighted Scar 0 / 10 times / 750,000 Gold Pieces
+Purchase	MelvorBase:BankSpaceCombat8	+50 Bank Slots	Complete Shiftsand Ruins 0 / 10 times / 1,000,000 Gold Pieces
+Purchase	MelvorBase:BankSpaceCombat9	+50 Bank Slots	Complete Black Dragon's Lair 0 / 10 times / 2,000,000 Gold Pieces
+Purchase	MelvorBase:BankSpaceCombat10	+50 Bank Slots	Complete Blood Sanctum 0 / 10 times / 3,000,000 Gold Pieces
+Purchase	MelvorBase:BankSpaceCombat11	+50 Bank Slots	Complete Wurm Hunt 0 / 10 times / 4,000,000 Gold Pieces
+Purchase	MelvorBase:BankSpaceCombat12	+50 Bank Slots	Complete Kraken's Domain 0 / 10 times / 5,000,000 Gold Pieces
+Purchase	MelvorBase:CopperAnvil	Copper Anvil	Smithing Level 5 / 25 Copper Bars, 2,000 Gold Pieces
+Purchase	MelvorBase:IronAnvil	Iron Anvil	Smithing Level 10 / Purchase Smithing -> Copper Anvil in the Shop / 50 Iron Bars, 15,000 Gold Pieces
+Purchase	MelvorBase:SteelAnvil	Steel Anvil	Smithing Level 25 / Purchase Smithing -> Iron Anvil in the Shop / 100 Steel Bars, 50,000 Gold Pieces
+Purchase	MelvorBase:MithrilAnvil	Mithril Anvil	Smithing Level 35 / Purchase Smithing -> Steel Anvil in the Shop / 150 Mithril Bars, 100,000 Gold Pieces
+Purchase	MelvorBase:AdamantAnvil	Adamant Anvil	Smithing Level 45 / Purchase Smithing -> Mithril Anvil in the Shop / 200 Adamantite Bars, 250,000 Gold Pieces
+Purchase	MelvorBase:RuneAnvil	Rune Anvil	Smithing Level 55 / Purchase Smithing -> Adamant Anvil in the Shop / 350 Runite Bars, 500,000 Gold Pieces
+Purchase	MelvorBase:DawnsteelAnvil	Dawnsteel Anvil	Smithing Level 70 / Purchase Smithing -> Rune Anvil in the Shop / 650 Dawnsteel Bars, 1,500,000 Gold Pieces
+Purchase	MelvorBase:DragonAnvil	Dragon Anvil	Smithing Level 85 / Purchase Smithing -> Dawnsteel Anvil in the Shop / 1,000 Dragonite Bars, 6,000,000 Gold Pieces
+Purchase	MelvorBase:CopperCookstation	Copper Cookstation	Cooking Level 5 / 25 Copper Bars, 2,000 Gold Pieces
+Purchase	MelvorBase:IronCookstation	Iron Cookstation	Cooking Level 10 / Purchase Cooking -> Copper Cookstation in the Shop / 50 Iron Bars, 15,000 Gold Pieces
+Purchase	MelvorBase:SteelCookstation	Steel Cookstation	Cooking Level 25 / Purchase Cooking -> Iron Cookstation in the Shop / 100 Steel Bars, 50,000 Gold Pieces
+Purchase	MelvorBase:MithrilCookstation	Mithril Cookstation	Cooking Level 35 / Purchase Cooking -> Steel Cookstation in the Shop / 150 Mithril Bars, 100,000 Gold Pieces
+Purchase	MelvorBase:AdamantCookstation	Adamant Cookstation	Cooking Level 45 / Purchase Cooking -> Mithril Cookstation in the Shop / 200 Adamantite Bars, 250,000 Gold Pieces
+Purchase	MelvorBase:RuneCookstation	Rune Cookstation	Cooking Level 55 / Purchase Cooking -> Adamant Cookstation in the Shop / 350 Runite Bars, 500,000 Gold Pieces
+Purchase	MelvorBase:DawnsteelCookstation	Dawnsteel Cookstation	Cooking Level 70 / Purchase Cooking -> Rune Cookstation in the Shop / 650 Dawnsteel Bars, 1,500,000 Gold Pieces
+Purchase	MelvorBase:DragonCookstation	Dragon Cookstation	Cooking Level 85 / Purchase Cooking -> Dawnsteel Cookstation in the Shop / 1,000 Dragonite Bars, 6,000,000 Gold Pieces
+Purchase	MelvorBase:CopperFirePit	Copper Fire Pit	Firemaking Level 5 / 25 Copper Bars, 2,000 Gold Pieces
+Purchase	MelvorBase:IronFirePit	Iron Fire Pit	Firemaking Level 10 / Purchase Firemaking -> Copper Fire Pit in the Shop / 50 Iron Bars, 15,000 Gold Pieces
+Purchase	MelvorBase:SteelFirePit	Steel Fire Pit	Firemaking Level 25 / Purchase Firemaking -> Iron Fire Pit in the Shop / 100 Steel Bars, 50,000 Gold Pieces
+Purchase	MelvorBase:MithrilFirePit	Mithril Fire Pit	Firemaking Level 35 / Purchase Firemaking -> Steel Fire Pit in the Shop / 150 Mithril Bars, 100,000 Gold Pieces
+Purchase	MelvorBase:AdamantFirePit	Adamant Fire Pit	Firemaking Level 45 / Purchase Firemaking -> Mithril Fire Pit in the Shop / 200 Adamantite Bars, 250,000 Gold Pieces
+Purchase	MelvorBase:RuneFirePit	Rune Fire Pit	Firemaking Level 55 / Purchase Firemaking -> Adamant Fire Pit in the Shop / 350 Runite Bars, 500,000 Gold Pieces
+Purchase	MelvorBase:DawnsteelFirePit	Dawnsteel Fire Pit	Firemaking Level 70 / Purchase Firemaking -> Rune Fire Pit in the Shop / 650 Dawnsteel Bars, 1,500,000 Gold Pieces
+Purchase	MelvorBase:DragonFirePit	Dragon Fire Pit	Firemaking Level 85 / Purchase Firemaking -> Dawnsteel Fire Pit in the Shop / 1,000 Dragonite Bars, 6,000,000 Gold Pieces
+Purchase	MelvorBase:UnlockBonfire	Unlock Bonfire	Firemaking Level 10 / Firemaking Level 121 / 15,000 Gold Pieces
+Purchase	MelvorBase:ScarecrowI	Pest Control I	Farming Level 5 / 2,000 Normal Logs, 10,000 Gold Pieces
+Purchase	MelvorBase:ScarecrowII	Pest Control II	Farming Level 30 / Purchase Farming -> Pest Control I in the Shop / 3,000 Willow Logs, 300,000 Gold Pieces
+Purchase	MelvorBase:ScarecrowIII	Pest Control III	Farming Level 50 / Purchase Farming -> Pest Control II in the Shop / 4,000 Maple Logs, 600,000 Gold Pieces
+Purchase	MelvorBase:ScarecrowIV	Pest Control IV	Farming Level 85 / Purchase Farming -> Pest Control III in the Shop / 5,000 Hard Oak Logs, 3,000,000 Gold Pieces
+Purchase	MelvorBase:GrainMillQualityHopper	Quality Hopper	Purchase Farming -> The Grain Mill in the Shop / Farming Level 40 / Purchase Farming -> The Grain Mill in the Shop / 2,500 Mithril Bars
+Purchase	MelvorBase:GrainMillHighQualityHopper	High Quality Hopper	Purchase Farming -> Quality Hopper in the Shop / Farming Level 60 / Purchase Farming -> The Grain Mill in the Shop / 5,000 Runite Bars
+Purchase	MelvorBase:GrainMillFineHopper	Fine Hopper	Purchase Farming -> High Quality Hopper in the Shop / Farming Level 80 / Purchase Farming -> The Grain Mill in the Shop / 7,500 Dawnsteel Bars
+Purchase	MelvorBase:GrainMillStorageUpgradeI	Grain Mill Storage Upgrade I	Purchase Farming -> The Grain Mill in the Shop / Farming Level 40 / Purchase Farming -> The Grain Mill in the Shop / 5,000 Teak Logs
+Purchase	MelvorBase:GrainMillStorageUpgradeII	Grain Mill Storage Upgrade II	Purchase Farming -> Grain Mill Storage Upgrade I in the Shop / Farming Level 60 / Purchase Farming -> The Grain Mill in the Shop / 7,500 Yew Logs
+Purchase	MelvorBase:GrainMillStorageUpgradeIII	Grain Mill Storage Upgrade III	Purchase Farming -> Grain Mill Storage Upgrade II in the Shop / Farming Level 80 / Purchase Farming -> The Grain Mill in the Shop / 10,000 Magic Logs
+Purchase	MelvorBase:GrainMillProductionUpgradeI	Grain Mill Production Upgrade I	Purchase Farming -> The Grain Mill in the Shop / Farming Level 40 / Purchase Farming -> The Grain Mill in the Shop / 500,000 Gold Pieces
+Purchase	MelvorBase:GrainMillProductionUpgradeII	Grain Mill Production Upgrade II	Purchase Farming -> Grain Mill Production Upgrade I in the Shop / Farming Level 60 / Purchase Farming -> The Grain Mill in the Shop / 1,000,000 Gold Pieces
+Purchase	MelvorBase:GrainMillProductionUpgradeIII	Grain Mill Production Upgrade III	Purchase Farming -> Grain Mill Production Upgrade II in the Shop / Farming Level 80 / Purchase Farming -> The Grain Mill in the Shop / 2,500,000 Gold Pieces
+Purchase	MelvorBase:GrainMillProductionUpgradeIV	Grain Mill Production Upgrade IV	Purchase Farming -> Grain Mill Production Upgrade III in the Shop / Farming Level 92 / Purchase Farming -> The Grain Mill in the Shop / 5,000,000 Gold Pieces
+Purchase	MelvorBase:GreenerFieldsI	Greener Fields I	Ranching Level 33 / Farming Level 33 / 120,000 Gold Pieces
+Purchase	MelvorBase:GreenerFieldsII	Greener Fields II	Ranching Level 66 / Farming Level 66 / Purchase Ranching -> Greener Fields I in the Shop / 1,000,000 Gold Pieces
+Purchase	MelvorBase:SturdyEnclosuresI	Sturdy Enclosures I	Ranching Level 25 / 50,000 Gold Pieces
+Purchase	MelvorBase:SturdyEnclosuresII	Sturdy Enclosures II	Ranching Level 55 / Purchase Ranching -> Sturdy Enclosures I in the Shop / 450,000 Gold Pieces
+Purchase	MelvorBase:SturdyEnclosuresIII	Sturdy Enclosures III	Ranching Level 85 / Purchase Ranching -> Sturdy Enclosures II in the Shop / 5,000,000 Gold Pieces
+Purchase	MelvorBase:OakTrackingStick	Oak Tracking Stick	Hunting Level 10 / 200 Oak Logs, 5,000 Gold Pieces
+Purchase	MelvorBase:TeakTrackingStick	Teak Tracking Stick	Hunting Level 35 / Purchase Hunting -> Oak Tracking Stick in the Shop / 350 Teak Logs, 35,000 Gold Pieces
+Purchase	MelvorBase:YewTrackingStick	Yew Tracking Stick	Hunting Level 60 / Purchase Hunting -> Teak Tracking Stick in the Shop / 900 Yew Logs, 200,000 Gold Pieces
+Purchase	MelvorBase:MagicTrackingStick	Magic Tracking Stick	Hunting Level 75 / Purchase Hunting -> Yew Tracking Stick in the Shop / 1,200 Magic Logs, 650,000 Gold Pieces
+Purchase	MelvorBase:HardOakTrackingStick	Hard Oak Tracking Stick	Hunting Level 85 / Purchase Hunting -> Magic Tracking Stick in the Shop / 2,000 Hard Oak Logs, 2,000,000 Gold Pieces
+Purchase	MelvorBase:CopperBinoculars	Copper Binoculars	Hunting Level 10 / 75 Copper Bars, 25 Molten Glass, 2,500 Gold Pieces
+Purchase	MelvorBase:IronBinoculars	Iron Binoculars	Hunting Level 20 / Purchase Hunting -> Copper Binoculars in the Shop / 100 Iron Bars, 100 Molten Glass, 5,000 Gold Pieces
+Purchase	MelvorBase:SteelBinoculars	Steel Binoculars	Hunting Level 30 / Purchase Hunting -> Iron Binoculars in the Shop / 200 Steel Bars, 200 Molten Glass, 12,500 Gold Pieces
+Purchase	MelvorBase:MithrilBinoculars	Mithril Binoculars	Hunting Level 40 / Purchase Hunting -> Steel Binoculars in the Shop / 350 Mithril Bars, 350 Molten Glass, 35,000 Gold Pieces
+Purchase	MelvorBase:AdamantBinoculars	Adamant Binoculars	Hunting Level 50 / Purchase Hunting -> Mithril Binoculars in the Shop / 500 Adamantite Bars, 500 Molten Glass, 100,000 Gold Pieces
+Purchase	MelvorBase:RuneBinoculars	Rune Binoculars	Hunting Level 60 / Purchase Hunting -> Adamant Binoculars in the Shop / 650 Runite Bars, 650 Molten Glass, 350,000 Gold Pieces
+Purchase	MelvorBase:DawnsteelBinoculars	Dawnsteel Binoculars	Hunting Level 75 / Purchase Hunting -> Rune Binoculars in the Shop / 1,000 Dawnsteel Bars, 1,000 Molten Glass, 700,000 Gold Pieces
+Purchase	MelvorBase:DragonBinoculars	Dragon Binoculars	Hunting Level 85 / Purchase Hunting -> Dawnsteel Binoculars in the Shop / 1,500 Dragonite Bars, 1,500 Molten Glass, 2,000,000 Gold Pieces
+Purchase	MelvorBase:TeakAnimalWhistle	Teak Animal Whistle	Hunting Level 40 / 200 Teak Logs, 200 Bones, 65,000 Gold Pieces
+Purchase	MelvorBase:MahoganyAnimalWhistle	Mahogany Animal Whistle	Hunting Level 55 / Purchase Hunting -> Teak Animal Whistle in the Shop / 300 Mahogany Logs, 300 Bones, 150,000 Gold Pieces
+Purchase	MelvorBase:YewAnimalWhistle	Yew Animal Whistle	Hunting Level 65 / Purchase Hunting -> Mahogany Animal Whistle in the Shop / 400 Yew Logs, 400 Bones, 350,000 Gold Pieces
+Purchase	MelvorBase:MagicAnimalWhistle	Magic Animal Whistle	Hunting Level 75 / Purchase Hunting -> Yew Animal Whistle in the Shop / 750 Magic Logs, 750 Bones, 650,000 Gold Pieces
+Purchase	MelvorBase:HardOakAnimalWhistle	Hard Oak Animal Whistle	Hunting Level 85 / Purchase Hunting -> Magic Animal Whistle in the Shop / 1,000 Hard Oak Logs, 1,000 Bones, 2,000,000 Gold Pieces
+Purchase	MelvorBase:MithrilSpiritLantern	Mithril Spirit Lantern	Hunting Level 75 / 500 Mithril Bars, 500 Empty Lanterns, 500 Soot, 650,000 Gold Pieces
+Purchase	MelvorBase:AdamantSpiritLantern	Adamant Spirit Lantern	Hunting Level 82 / Purchase Hunting -> Mithril Spirit Lantern in the Shop / 750 Adamantite Bars, 750 Empty Lanterns, 750 Soot, 1,000,000 Gold Pieces
+Purchase	MelvorBase:RuneSpiritLantern	Rune Spirit Lantern	Hunting Level 88 / Purchase Hunting -> Adamant Spirit Lantern in the Shop / 1,000 Runite Bars, 1,000 Empty Lanterns, 1,000 Soot, 1,350,000 Gold Pieces
+Purchase	MelvorBase:DawnsteelSpiritLantern	Dawnsteel Spirit Lantern	Hunting Level 93 / Purchase Hunting -> Rune Spirit Lantern in the Shop / 1,500 Dawnsteel Bars, 1,500 Empty Lanterns, 1,500 Soot, 1,750,000 Gold Pieces
+Purchase	MelvorBase:DragonSpiritLantern	Dragon Spirit Lantern	Hunting Level 97 / Purchase Hunting -> Dawnsteel Spirit Lantern in the Shop / 2,000 Dragonite Bars, 2,000 Empty Lanterns, 2,000 Soot, 2,000,000 Gold Pieces
+Purchase	MelvorBase:AutoEat2	Auto Eat 2	Hitpoints Level 40 / Complete Venom Pit 0 / 2 times / 500,000 Gold Pieces
+Purchase	MelvorBase:AutoEat3	Auto Eat 3	Purchase Combat Upgrades -> Auto Eat 2 in the Shop / Hitpoints Level 80 / Complete Blackstone Gauntlet 0 / 10 times / 10,000,000 Gold Pieces
+Purchase	MelvorBase:SlimeForestRemoval	Slime Forest - Area Effect Removal	8 Rainbow Slime, 10,000 Slayer Coins
+Purchase	MelvorBase:Misdirection	Misdirection	Agility Level 60 / 100,000 Gold Pieces
+Purchase	MelvorBase:NarrowGetAway	Narrow Getaway	Agility Level 30 / 25,000 Gold Pieces
+Purchase	MelvorBase:PreparationI	Preparation I	Herblore Level 15 / Cooking Level 15 / 20,000 Gold Pieces
+Purchase	MelvorBase:StingingNestRemoval	Stinging Nest - Area Effect Removal	25 Royal Honey, 60,000 Slayer Coins
+Purchase	MelvorBase:ToxicBogRemoval	Toxic Bog - Area Effect Removal	80 Plaguewing Hearts, 95,000 Slayer Coins
+Purchase	MelvorBase:DragonsPassRemoval	Dragon's Pass - Area Effect Removal	350 Small Red Dragonscales, 850,000 Slayer Coins
+Purchase	MelvorBase:BlackstoneBasinRemoval	Blackstone Basin - Area Effect Removal	125 Blackstone Golem Cores, 600,000 Slayer Coins
+Purchase	MelvorBase:DesertPlainsRemoval	Desert Plains - Area Effect Removal	12,500 Sand Crystals, 700,000 Slayer Coins
+Purchase	MelvorBase:SeaofSandRemoval	Sea of Sand - Area Effect Removal	2 Wurm Lures, 900,000 Slayer Coins
+Purchase	MelvorBase:GemstonePinnaclesRemoval	Gemstone Pinnacles - Area Effect Removal	3 Emerald Gemscales, 1,000,000 Slayer Coins
+Purchase	MelvorBase:BloodlandsRemoval	Bloodlands - Area Effect Removal	5 Blood Spikes Staff, 1,100,000 Slayer Coins
+Purchase	MelvorBase:StormValleyRemoval	Storm Valley - Area Effect Removal	3 Storm Dragonhide Vambraces, 1,200,000 Slayer Coins
+Purchase	MelvorBase:KelsarinWastesRemoval	Kelsarin Wastes - Area Effect Removal	4 Kelsarin Staff, 1,400,000 Slayer Coins
+Purchase	MelvorBase:DrownedAbyssRemoval	Drowned Abyss - Area Effect Removal	2 Drowned Orb, 1,600,000 Slayer Coins
+Purchase	MelvorBase:PreparationII	Preparation II	Herblore Level 40 / Cooking Level 40 / Purchase Herblore -> Preparation I in the Shop / 100,000 Gold Pieces
+Purchase	MelvorBase:PreparationIII	Preparation III	Herblore Level 70 / Cooking Level 70 / Purchase Herblore -> Preparation II in the Shop / 500,000 Gold Pieces
+Purchase	MelvorBase:PreparationIV	Preparation IV	Herblore Level 85 / Cooking Level 85 / Purchase Herblore -> Preparation III in the Shop / 1,000,000 Gold Pieces
+Purchase	MelvorBase:PreparationV	Preparation V	Herblore Level 95 / Cooking Level 95 / Purchase Herblore -> Preparation IV in the Shop / 5,000,000 Gold Pieces
+Purchase	MelvorBase:HeatingI	Heating I	Herblore Level 15 / Firemaking Level 15 / 20,000 Gold Pieces
+Purchase	MelvorBase:HeatingII	Heating II	Herblore Level 40 / Firemaking Level 40 / Purchase Herblore -> Heating I in the Shop / 100,000 Gold Pieces
+Purchase	MelvorBase:HeatingIII	Heating III	Herblore Level 70 / Firemaking Level 70 / Purchase Herblore -> Heating II in the Shop / 500,000 Gold Pieces
+Purchase	MelvorBase:HeatingIV	Heating IV	Herblore Level 85 / Firemaking Level 85 / Purchase Herblore -> Heating III in the Shop / 1,000,000 Gold Pieces
+Purchase	MelvorBase:HeatingV	Heating V	Herblore Level 95 / Firemaking Level 95 / Purchase Herblore -> Heating IV in the Shop / 5,000,000 Gold Pieces
+Purchase	MelvorBase:StirringI	Stirring I	Herblore Level 15 / Crafting Level 15 / 20,000 Gold Pieces
+Purchase	MelvorBase:StirringII	Stirring II	Herblore Level 40 / Crafting Level 40 / Purchase Herblore -> Stirring I in the Shop / 100,000 Gold Pieces
+Purchase	MelvorBase:StirringIII	Stirring III	Herblore Level 70 / Crafting Level 70 / Purchase Herblore -> Stirring II in the Shop / 500,000 Gold Pieces
+Purchase	MelvorBase:StirringIV	Stirring IV	Herblore Level 85 / Crafting Level 85 / Purchase Herblore -> Stirring III in the Shop / 1,000,000 Gold Pieces
+Purchase	MelvorBase:StirringV	Stirring V	Herblore Level 95 / Crafting Level 95 / Purchase Herblore -> Stirring IV in the Shop / 5,000,000 Gold Pieces
+Purchase	MelvorBase:BottlingI	Bottling I	Herblore Level 15 / 20,000 Gold Pieces
+Purchase	MelvorBase:BottlingII	Bottling II	Herblore Level 40 / Purchase Herblore -> Bottling I in the Shop / 100,000 Gold Pieces
+Purchase	MelvorBase:BottlingIII	Bottling III	Herblore Level 70 / Purchase Herblore -> Bottling II in the Shop / 500,000 Gold Pieces
+Purchase	MelvorBase:BottlingIV	Bottling IV	Herblore Level 85 / Purchase Herblore -> Bottling III in the Shop / 1,000,000 Gold Pieces
+Purchase	MelvorBase:BottlingV	Bottling V	Herblore Level 95 / Purchase Herblore -> Bottling IV in the Shop / 5,000,000 Gold Pieces
+Purchase	MelvorBase:CopperSlayerPermit	Copper Slayer Permit	Complete Harvest Farm 0 / 10 times / Complete 0 / 5 Slayer Tasks from Satsgar / 25,000 Gold Pieces, 10,000 Slayer Coins
+Purchase	MelvorBase:SilverSlayerPermit	Silver Slayer Permit	Complete Murkwood Lair 0 / 15 times / Complete 0 / 5 Slayer Tasks from Hans / Purchase Slayer -> Copper Slayer Permit in the Shop / 500,000 Gold Pieces, 150,000 Slayer Coins
+Purchase	MelvorBase:FletchingStationI	Fletching Station I	Fletching Level 5 / 50 Normal Logs, 2,000 Gold Pieces
+Purchase	MelvorBase:FletchingStationII	Fletching Station II	Fletching Level 10 / Purchase Fletching -> Fletching Station I in the Shop / 100 Oak Logs, 15,000 Gold Pieces
+Purchase	MelvorBase:FletchingStationIII	Fletching Station III	Fletching Level 25 / Purchase Fletching -> Fletching Station II in the Shop / 300 Willow Logs, 50,000 Gold Pieces
+Purchase	MelvorBase:FletchingStationIV	Fletching Station IV	Fletching Level 40 / Purchase Fletching -> Fletching Station III in the Shop / 250 Mithril Bars, 100,000 Gold Pieces
+Purchase	MelvorBase:FletchingStationV	Fletching Station V	Fletching Level 55 / Purchase Fletching -> Fletching Station IV in the Shop / 500 Runite Bars, 250,000 Gold Pieces
+Purchase	MelvorBase:FletchingStationVI	Fletching Station VI	Fletching Level 70 / Purchase Fletching -> Fletching Station V in the Shop / 2,500 Striped Hyena Leather, 500,000 Gold Pieces
+Purchase	MelvorBase:FletchingStationVII	Fletching Station VII	Fletching Level 80 / Purchase Fletching -> Fletching Station VI in the Shop / 2,500 Fortified String, 500 Red Dragonhide Leather, 1,500,000 Gold Pieces
+Purchase	MelvorBase:FletchingStationVIII	Fletching Station VIII	Fletching Level 92 / Purchase Fletching -> Fletching Station VII in the Shop / 100 Gemstone Fragment, 500 Dragonite Bars, 500 Redwood Logs, 1,000 Torag Leather, 6,000,000 Gold Pieces
+Purchase	MelvorBase:CraftingStationI	Crafting Station I	Crafting Level 5 / 50 Normal Logs, 2,000 Gold Pieces
+Purchase	MelvorBase:CraftingStationII	Crafting Station II	Crafting Level 10 / Purchase Crafting -> Crafting Station I in the Shop / 100 Oak Logs, 15,000 Gold Pieces
+Purchase	MelvorBase:CraftingStationIII	Crafting Station III	Crafting Level 25 / Purchase Crafting -> Crafting Station II in the Shop / 300 Willow Logs, 50,000 Gold Pieces
+Purchase	MelvorBase:CraftingStationIV	Crafting Station IV	Crafting Level 40 / Purchase Crafting -> Crafting Station III in the Shop / 250 Mithril Bars, 100,000 Gold Pieces
+Purchase	MelvorBase:CraftingStationV	Crafting Station V	Crafting Level 55 / Purchase Crafting -> Crafting Station IV in the Shop / 500 Runite Bars, 250,000 Gold Pieces
+Purchase	MelvorBase:CraftingStationVI	Crafting Station VI	Crafting Level 70 / Purchase Crafting -> Crafting Station V in the Shop / 2,500 Striped Hyena Leather, 500,000 Gold Pieces
+Purchase	MelvorBase:CraftingStationVII	Crafting Station VII	Crafting Level 80 / Purchase Crafting -> Crafting Station VI in the Shop / 2,500 Fortified String, 500 Red Dragonhide Leather, 1,500,000 Gold Pieces
+Purchase	MelvorBase:CraftingStationVIII	Crafting Station VIII	Crafting Level 92 / Purchase Crafting -> Crafting Station VII in the Shop / 100 Gemstone Fragment, 500 Dragonite Bars, 500 Redwood Logs, 1,000 Torag Leather, 6,000,000 Gold Pieces
+Purchase	MelvorBase:RunecraftingStationI	Runecrafting Station I	Runecrafting Level 5 / 50 Normal Logs, 2,000 Gold Pieces
+Purchase	MelvorBase:RunecraftingStationII	Runecrafting Station II	Runecrafting Level 10 / Purchase Runecrafting -> Runecrafting Station I in the Shop / 100 Oak Logs, 15,000 Gold Pieces
+Purchase	MelvorBase:RunecraftingStationIII	Runecrafting Station III	Runecrafting Level 25 / Purchase Runecrafting -> Runecrafting Station II in the Shop / 300 Willow Logs, 50,000 Gold Pieces
+Purchase	MelvorBase:RunecraftingStationIV	Runecrafting Station IV	Runecrafting Level 40 / Purchase Runecrafting -> Runecrafting Station III in the Shop / 250 Mithril Bars, 100,000 Gold Pieces
+Purchase	MelvorBase:RunecraftingStationV	Runecrafting Station V	Runecrafting Level 55 / Purchase Runecrafting -> Runecrafting Station IV in the Shop / 500 Runite Bars, 250,000 Gold Pieces
+Purchase	MelvorBase:RunecraftingStationVI	Runecrafting Station VI	Runecrafting Level 70 / Purchase Runecrafting -> Runecrafting Station V in the Shop / 2,500 Striped Hyena Leather, 500,000 Gold Pieces
+Purchase	MelvorBase:RunecraftingStationVII	Runecrafting Station VII	Runecrafting Level 80 / Purchase Runecrafting -> Runecrafting Station VI in the Shop / 2,500 Fortified String, 500 Red Dragonhide Leather, 1,500,000 Gold Pieces
+Purchase	MelvorBase:RunecraftingStationVIII	Runecrafting Station VIII	Runecrafting Level 92 / Purchase Runecrafting -> Runecrafting Station VII in the Shop / 100 Gemstone Fragment, 500 Dragonite Bars, 500 Redwood Logs, 1,000 Torag Leather, 6,000,000 Gold Pieces
+Purchase	MelvorBase:BeastcraftingStationI	Beastcrafting Station I	Beastcrafting Level 5 / 50 Normal Logs, 2,000 Gold Pieces
+Purchase	MelvorBase:BeastcraftingStationII	Beastcrafting Station II	Beastcrafting Level 10 / Purchase Beastcrafting -> Beastcrafting Station I in the Shop / 100 Oak Logs, 15,000 Gold Pieces
+Purchase	MelvorBase:BeastcraftingStationIII	Beastcrafting Station III	Beastcrafting Level 25 / Purchase Beastcrafting -> Beastcrafting Station II in the Shop / 300 Willow Logs, 50,000 Gold Pieces
+Purchase	MelvorBase:BeastcraftingStationIV	Beastcrafting Station IV	Beastcrafting Level 40 / Purchase Beastcrafting -> Beastcrafting Station III in the Shop / 250 Mithril Bars, 100,000 Gold Pieces
+Purchase	MelvorBase:BeastcraftingStationV	Beastcrafting Station V	Beastcrafting Level 55 / Purchase Beastcrafting -> Beastcrafting Station IV in the Shop / 500 Runite Bars, 250,000 Gold Pieces
+Purchase	MelvorBase:BeastcraftingStationVI	Beastcrafting Station VI	Beastcrafting Level 70 / Purchase Beastcrafting -> Beastcrafting Station V in the Shop / 2,500 Striped Hyena Leather, 500,000 Gold Pieces
+Purchase	MelvorBase:BeastcraftingStationVII	Beastcrafting Station VII	Beastcrafting Level 80 / Purchase Beastcrafting -> Beastcrafting Station VI in the Shop / 2,500 Fortified String, 500 Red Dragonhide Leather, 1,500,000 Gold Pieces
+Purchase	MelvorBase:BeastcraftingStationVIII	Beastcrafting Station VIII	Beastcrafting Level 92 / Purchase Beastcrafting -> Beastcrafting Station VII in the Shop / 100 Gemstone Fragment, 500 Dragonite Bars, 500 Redwood Logs, 1,000 Torag Leather, 6,000,000 Gold Pieces
+Purchase	MelvorBase:CopperAxeHead	Copper Axe Head	Woodcutting Level 5 / 15 Copper Bars, 1,000 Gold Pieces
+Purchase	MelvorBase:IronAxeHead	Iron Axe Head	Woodcutting Level 10 / Purchase Woodcutting -> Copper Axe Head in the Shop / 25 Iron Bars, 5,000 Gold Pieces
+Purchase	MelvorBase:SteelAxeHead	Steel Axe Head	Woodcutting Level 25 / Purchase Woodcutting -> Iron Axe Head in the Shop / 40 Steel Bars, 15,000 Gold Pieces
+Purchase	MelvorBase:MithrilAxeHead	Mithril Axe Head	Woodcutting Level 35 / Purchase Woodcutting -> Steel Axe Head in the Shop / 50 Mithril Bars, 30,000 Gold Pieces
+Purchase	MelvorBase:AdamantAxeHead	Adamant Axe Head	Woodcutting Level 45 / Purchase Woodcutting -> Mithril Axe Head in the Shop / 75 Adamantite Bars, 75,000 Gold Pieces
+Purchase	MelvorBase:RuneAxeHead	Rune Axe Head	Woodcutting Level 55 / Purchase Woodcutting -> Adamant Axe Head in the Shop / 125 Runite Bars, 150,000 Gold Pieces
+Purchase	MelvorBase:DawnsteelAxeHead	Dawnsteel Axe Head	Woodcutting Level 70 / Purchase Woodcutting -> Rune Axe Head in the Shop / 150 Dawnsteel Bars, 500,000 Gold Pieces
+Purchase	MelvorBase:DragonAxeHead	Dragon Axe Head	Woodcutting Level 85 / Purchase Woodcutting -> Dawnsteel Axe Head in the Shop / 350 Dragonite Bars, 2,000,000 Gold Pieces
+Purchase	MelvorBase:WoodenAxeHandle	Wooden Axe Handle	Woodcutting Level 5 / 25 Normal Logs, 1,000 Gold Pieces
+Purchase	MelvorBase:OakAxeHandle	Oak Axe Handle	Woodcutting Level 10 / Purchase Woodcutting -> Wooden Axe Handle in the Shop / 35 Oak Logs, 5,000 Gold Pieces
+Purchase	MelvorBase:WillowAxeHandle	Willow Axe Handle	Woodcutting Level 25 / Purchase Woodcutting -> Oak Axe Handle in the Shop / 45 Willow Logs, 15,000 Gold Pieces
+Purchase	MelvorBase:MapleAxeHandle	Maple Axe Handle	Woodcutting Level 45 / Purchase Woodcutting -> Willow Axe Handle in the Shop / 60 Maple Logs, 30,000 Gold Pieces
+Purchase	MelvorBase:YewAxeHandle	Yew Axe Handle	Woodcutting Level 60 / Purchase Woodcutting -> Maple Axe Handle in the Shop / 80 Yew Logs, 75,000 Gold Pieces
+Purchase	MelvorBase:MagicAxeHandle	Magic Axe Handle	Woodcutting Level 75 / Purchase Woodcutting -> Yew Axe Handle in the Shop / 100 Magic Logs, 150,000 Gold Pieces
+Purchase	MelvorBase:HardOakAxeHandle	Hard Oak Axe Handle	Woodcutting Level 85 / Purchase Woodcutting -> Magic Axe Handle in the Shop / 150 Hard Oak Logs, 500,000 Gold Pieces
+Purchase	MelvorBase:RedwoodAxeHandle	Redwood Axe Handle	Woodcutting Level 92 / Purchase Woodcutting -> Hard Oak Axe Handle in the Shop / 2,500 Redwood Logs, 2,000,000 Gold Pieces
+Purchase	MelvorBase:BasicAxeBinding	Basic Axe Binding	Woodcutting Level 10 / 50 String, 5,000 Gold Pieces
+Purchase	MelvorBase:WrappedAxeBinding	Wrapped Axe Binding	Woodcutting Level 25 / Purchase Woodcutting -> Basic Axe Binding in the Shop / 50 Ropes, 15,000 Gold Pieces
+Purchase	MelvorBase:LoopedAxeBinding	Looped Axe Binding	Woodcutting Level 45 / Purchase Woodcutting -> Wrapped Axe Binding in the Shop / 100 Spider Silk, 30,000 Gold Pieces
+Purchase	MelvorBase:ReinforcedAxeBinding	Reinforced Axe Binding	Woodcutting Level 60 / Purchase Woodcutting -> Looped Axe Binding in the Shop / 100 Reinforced String, 50 Beeswax, 150,000 Gold Pieces
+Purchase	MelvorBase:BolsteredAxeBinding	Bolstered Axe Binding	Woodcutting Level 70 / Purchase Woodcutting -> Reinforced Axe Binding in the Shop / 600 Reinforced String, 30 Cinders, 500,000 Gold Pieces
+Purchase	MelvorBase:FortifiedAxeBinding	Fortified Axe Binding	Woodcutting Level 85 / Purchase Woodcutting -> Bolstered Axe Binding in the Shop / 3,000 Fortified String, 2,500 Spectre Ectoplasm, 2,000,000 Gold Pieces
+Purchase	MelvorBase:CopperPickaxeHead	Copper Pickaxe Head	Mining Level 5 / 15 Copper Bars, 1,000 Gold Pieces
+Purchase	MelvorBase:IronPickaxeHead	Iron Pickaxe Head	Mining Level 10 / Purchase Mining -> Copper Pickaxe Head in the Shop / 25 Iron Bars, 5,000 Gold Pieces
+Purchase	MelvorBase:SteelPickaxeHead	Steel Pickaxe Head	Mining Level 25 / Purchase Mining -> Iron Pickaxe Head in the Shop / 40 Steel Bars, 15,000 Gold Pieces
+Purchase	MelvorBase:MithrilPickaxeHead	Mithril Pickaxe Head	Mining Level 35 / Purchase Mining -> Steel Pickaxe Head in the Shop / 50 Mithril Bars, 30,000 Gold Pieces
+Purchase	MelvorBase:AdamantPickaxeHead	Adamant Pickaxe Head	Mining Level 45 / Purchase Mining -> Mithril Pickaxe Head in the Shop / 75 Adamantite Bars, 75,000 Gold Pieces
+Purchase	MelvorBase:RunePickaxeHead	Rune Pickaxe Head	Mining Level 55 / Purchase Mining -> Adamant Pickaxe Head in the Shop / 125 Runite Bars, 150,000 Gold Pieces
+Purchase	MelvorBase:DawnsteelPickaxeHead	Dawnsteel Pickaxe Head	Mining Level 70 / Purchase Mining -> Rune Pickaxe Head in the Shop / 150 Dawnsteel Bars, 500,000 Gold Pieces
+Purchase	MelvorBase:DragonPickaxeHead	Dragon Pickaxe Head	Mining Level 85 / Purchase Mining -> Dawnsteel Pickaxe Head in the Shop / 350 Dragonite Bars, 2,000,000 Gold Pieces
+Purchase	MelvorBase:WoodenPickaxeHandle	Wooden Pickaxe Handle	Mining Level 5 / 25 Normal Logs, 1,000 Gold Pieces
+Purchase	MelvorBase:OakPickaxeHandle	Oak Pickaxe Handle	Mining Level 10 / Purchase Mining -> Wooden Pickaxe Handle in the Shop / 35 Oak Logs, 5,000 Gold Pieces
+Purchase	MelvorBase:WillowPickaxeHandle	Willow Pickaxe Handle	Mining Level 25 / Purchase Mining -> Oak Pickaxe Handle in the Shop / 45 Willow Logs, 15,000 Gold Pieces
+Purchase	MelvorBase:MaplePickaxeHandle	Maple Pickaxe Handle	Mining Level 45 / Purchase Mining -> Willow Pickaxe Handle in the Shop / 60 Maple Logs, 30,000 Gold Pieces
+Purchase	MelvorBase:YewPickaxeHandle	Yew Pickaxe Handle	Mining Level 60 / Purchase Mining -> Maple Pickaxe Handle in the Shop / 80 Yew Logs, 75,000 Gold Pieces
+Purchase	MelvorBase:MagicPickaxeHandle	Magic Pickaxe Handle	Mining Level 75 / Purchase Mining -> Yew Pickaxe Handle in the Shop / 100 Magic Logs, 150,000 Gold Pieces
+Purchase	MelvorBase:HardOakPickaxeHandle	Hard Oak Pickaxe Handle	Mining Level 85 / Purchase Mining -> Magic Pickaxe Handle in the Shop / 150 Hard Oak Logs, 500,000 Gold Pieces
+Purchase	MelvorBase:RedwoodPickaxeHandle	Redwood Pickaxe Handle	Mining Level 92 / Purchase Mining -> Hard Oak Pickaxe Handle in the Shop / 2,500 Redwood Logs, 2,000,000 Gold Pieces
+Purchase	MelvorBase:BasicPickaxeBinding	Basic Pickaxe Binding	Mining Level 10 / 50 String, 5,000 Gold Pieces
+Purchase	MelvorBase:WrappedPickaxeBinding	Wrapped Pickaxe Binding	Mining Level 25 / Purchase Mining -> Basic Pickaxe Binding in the Shop / 50 Ropes, 15,000 Gold Pieces
+Purchase	MelvorBase:LoopedPickaxeBinding	Looped Pickaxe Binding	Mining Level 45 / Purchase Mining -> Wrapped Pickaxe Binding in the Shop / 100 Spider Silk, 30,000 Gold Pieces
+Purchase	MelvorBase:ReinforcedPickaxeBinding	Reinforced Pickaxe Binding	Mining Level 60 / Purchase Mining -> Looped Pickaxe Binding in the Shop / 100 Reinforced String, 50 Beeswax, 150,000 Gold Pieces
+Purchase	MelvorBase:BolsteredPickaxeBinding	Bolstered Pickaxe Binding	Mining Level 70 / Purchase Mining -> Reinforced Pickaxe Binding in the Shop / 600 Reinforced String, 30 Cinders, 500,000 Gold Pieces
+Purchase	MelvorBase:FortifiedPickaxeBinding	Fortified Pickaxe Binding	Mining Level 85 / Purchase Mining -> Bolstered Pickaxe Binding in the Shop / 3,000 Fortified String, 2,500 Spectre Ectoplasm, 2,000,000 Gold Pieces
+Purchase	MelvorBase:CopperReel	Copper Reel	Fishing Level 5 / 15 Copper Bars, 1,000 Gold Pieces
+Purchase	MelvorBase:IronReel	Iron Reel	Fishing Level 10 / Purchase Fishing -> Copper Reel in the Shop / 25 Iron Bars, 5,000 Gold Pieces
+Purchase	MelvorBase:SteelReel	Steel Reel	Fishing Level 25 / Purchase Fishing -> Iron Reel in the Shop / 40 Steel Bars, 15,000 Gold Pieces
+Purchase	MelvorBase:MithrilReel	Mithril Reel	Fishing Level 35 / Purchase Fishing -> Steel Reel in the Shop / 50 Mithril Bars, 30,000 Gold Pieces
+Purchase	MelvorBase:AdamantReel	Adamant Reel	Fishing Level 45 / Purchase Fishing -> Mithril Reel in the Shop / 75 Adamantite Bars, 75,000 Gold Pieces
+Purchase	MelvorBase:RuneReel	Rune Reel	Fishing Level 55 / Purchase Fishing -> Adamant Reel in the Shop / 125 Runite Bars, 150,000 Gold Pieces
+Purchase	MelvorBase:DawnsteelReel	Dawnsteel Reel	Fishing Level 70 / Purchase Fishing -> Rune Reel in the Shop / 150 Dawnsteel Bars, 500,000 Gold Pieces
+Purchase	MelvorBase:DragonReel	Dragon Reel	Fishing Level 85 / Purchase Fishing -> Dawnsteel Reel in the Shop / 350 Dragonite Bars, 2,000,000 Gold Pieces
+Purchase	MelvorBase:WoodenFishingPole	Wooden Fishing Pole	Fishing Level 5 / 25 Normal Logs, 1,000 Gold Pieces
+Purchase	MelvorBase:OakFishingPole	Oak Fishing Pole	Fishing Level 10 / Purchase Fishing -> Wooden Fishing Pole in the Shop / 35 Oak Logs, 5,000 Gold Pieces
+Purchase	MelvorBase:WillowFishingPole	Willow Fishing Pole	Fishing Level 25 / Purchase Fishing -> Oak Fishing Pole in the Shop / 45 Willow Logs, 15,000 Gold Pieces
+Purchase	MelvorBase:MapleFishingPole	Maple Fishing Pole	Fishing Level 45 / Purchase Fishing -> Willow Fishing Pole in the Shop / 60 Maple Logs, 30,000 Gold Pieces
+Purchase	MelvorBase:YewFishingPole	Yew Fishing Pole	Fishing Level 60 / Purchase Fishing -> Maple Fishing Pole in the Shop / 80 Yew Logs, 75,000 Gold Pieces
+Purchase	MelvorBase:MagicFishingPole	Magic Fishing Pole	Fishing Level 75 / Purchase Fishing -> Yew Fishing Pole in the Shop / 100 Magic Logs, 150,000 Gold Pieces
+Purchase	MelvorBase:HardOakFishingPole	Hard Oak Fishing Pole	Fishing Level 85 / Purchase Fishing -> Magic Fishing Pole in the Shop / 150 Hard Oak Logs, 500,000 Gold Pieces
+Purchase	MelvorBase:RedwoodFishingPole	Redwood Fishing Pole	Fishing Level 92 / Purchase Fishing -> Hard Oak Fishing Pole in the Shop / 2,500 Redwood Logs, 2,000,000 Gold Pieces
+Purchase	MelvorBase:BasicFishingLine	Basic Fishing Line	Fishing Level 10 / 50 String, 5,000 Gold Pieces
+Purchase	MelvorBase:WrappedFishingLine	Wrapped Fishing Line	Fishing Level 25 / Purchase Fishing -> Basic Fishing Line in the Shop / 50 Ropes, 15,000 Gold Pieces
+Purchase	MelvorBase:LoopedFishingLine	Looped Fishing Line	Fishing Level 45 / Purchase Fishing -> Wrapped Fishing Line in the Shop / 100 Spider Silk, 30,000 Gold Pieces
+Purchase	MelvorBase:ReinforcedFishingLine	Reinforced Fishing Line	Fishing Level 60 / Purchase Fishing -> Looped Fishing Line in the Shop / 100 Reinforced String, 50 Beeswax, 150,000 Gold Pieces
+Purchase	MelvorBase:BolsteredFishingLine	Bolstered Fishing Line	Fishing Level 70 / Purchase Fishing -> Reinforced Fishing Line in the Shop / 600 Reinforced String, 30 Cinders, 500,000 Gold Pieces
+Purchase	MelvorBase:FortifiedFishingLine	Fortified Fishing Line	Fishing Level 85 / Purchase Fishing -> Bolstered Fishing Line in the Shop / 3,000 Fortified String, 2,500 Spectre Ectoplasm, 2,000,000 Gold Pieces
+Purchase	MelvorBase:IronsteelAxeHeadCoating	Ironsteel Axe Head Coating	Woodcutting Level 50 / 100 Ironsteel Bars, 100,000 Gold Pieces
+Purchase	MelvorBase:IronsteelPickaxeHeadCoating	Ironsteel Pickaxe Head Coating	Mining Level 50 / 100 Ironsteel Bars, 100,000 Gold Pieces
+Purchase	MelvorBase:IronsteelReelCoating	Ironsteel Reel Coating	Fishing Level 50 / 100 Ironsteel Bars, 100,000 Gold Pieces
+Purchase	MelvorBase:CopperTelescope	Copper Telescope	Astrology Level 5 / 150 Copper Bars, 150 Molten Glass, 2,500 Gold Pieces
+Purchase	MelvorBase:IronTelescope	Iron Telescope	Astrology Level 10 / Purchase Astrology -> Copper Telescope in the Shop / 250 Iron Bars, 250 Molten Glass, 20,000 Gold Pieces
+Purchase	MelvorBase:SteelTelescope	Steel Telescope	Astrology Level 25 / Purchase Astrology -> Iron Telescope in the Shop / 500 Steel Bars, 500 Molten Glass, 60,000 Gold Pieces
+Purchase	MelvorBase:MithrilTelescope	Mithril Telescope	Astrology Level 35 / Purchase Astrology -> Steel Telescope in the Shop / 750 Mithril Bars, 750 Molten Glass, 150,000 Gold Pieces
+Purchase	MelvorBase:AdamantTelescope	Adamant Telescope	Astrology Level 45 / Purchase Astrology -> Mithril Telescope in the Shop / 1,000 Adamantite Bars, 1,000 Molten Glass, 350,000 Gold Pieces
+Purchase	MelvorBase:RuneTelescope	Rune Telescope	Astrology Level 55 / Purchase Astrology -> Adamant Telescope in the Shop / 1,500 Runite Bars, 1,500 Molten Glass, 650,000 Gold Pieces
+Purchase	MelvorBase:DawnsteelTelescope	Dawnsteel Telescope	Astrology Level 75 / Purchase Astrology -> Rune Telescope in the Shop / 2,500 Dawnsteel Bars, 2,500 Molten Glass, 2,000,000 Gold Pieces
+Purchase	MelvorBase:DragonTelescope	Dragon Telescope	Astrology Level 85 / Purchase Astrology -> Dawnsteel Telescope in the Shop / 5,000 Dragonite Bars, 5,000 Molten Glass, 8,000,000 Gold Pieces
+Purchase	MelvorBase:MoonscarredCraterRemoval	Moonscarred Crater - Area Effect Removal	18,000 Resonating Scarstones, 850,000 Slayer Coins
+Purchase	MelvorBase:WindyPlainsRemoval	Windy Plains - Area Effect Removal	120 Wind Ripper Scale, 950,000 Slayer Coins
+Quest	MelvorBase:MQ1	Pointy Preparation	
+Quest	MelvorBase:MQ2	Fishin' for Trouble	Complete  Act 1 - Pointy Preparation
+Quest	MelvorBase:MQ3	Boarish Bonfire	Complete  Act 1 - Fishin' for Trouble
+Quest	MelvorBase:MQ4	Misty Reconnaissance	Complete  Act 1 - Boarish Bonfire
+Quest	MelvorBase:MQ5	Rocky Rumble	Complete  Act 1 - Misty Reconnaissance
+Quest	MelvorBase:MQ6	Dungeon Breakout	Complete  Act 1 - Rocky Rumble
+Quest	MelvorBase:MQ7	Tree Trimming	Complete  Act 1 - Dungeon Breakout
+Quest	MelvorBase:MQ8	In the Thick of It	Complete  Act 1 - Tree Trimming
+Quest	MelvorBase:MQ9	Sand in the Wind	Complete  Act 1 - In the Thick of It
+Quest	MelvorBase:MQ10	The Path to Melvor	Complete  Act 2 - Sand in the Wind
+Quest	MelvorBase:MQ11	The Big City	Complete  Act 2 - The Path to Melvor
+Quest	MelvorBase:MQ12	The Ivory Athenaeum	Complete  Act 2 - The Big City
+Quest	MelvorBase:MQ13	Unfortunate Teller	Complete  Act 2 - The Ivory Athenaeum
+Quest	MelvorBase:MQ14	Starlit Sky	Complete  Act 2 - Unfortunate Teller
+Quest	MelvorBase:MQ15	Cold Plunge	Complete  Act 2 - Starlit Sky
+Quest	MelvorBase:MQ16	Ship Shape	Complete  Act 2 - Cold Plunge
+Quest	MelvorBase:MQ17	The Sunken Tower	Complete  Act 2 - Ship Shape
