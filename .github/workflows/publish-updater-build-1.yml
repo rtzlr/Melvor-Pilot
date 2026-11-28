@@ -1,0 +1,45 @@
+name: Publish Melvor Pilot updater build 1
+on:
+  push:
+    branches: ['release/v1.0.0']
+    paths: ['.github/workflows/publish-updater-build-1.yml']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify and publish the updater packages
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          base='https://raw.githubusercontent.com/rtzlr/Melvor-Pilot/decdeca92ba9646f0f9071ba8a32ff91f112bd7b/downloads'
+          target="$(gh api repos/rtzlr/Melvor-Pilot/git/ref/tags/v1.0.0 --jq '.object.sha')"
+          test "$target" = a454546016d5f4787927b44c2e740d97c16d0357
+          curl --fail --silent --show-error --location "$base/MelvorPilot-1.0.0-Updater.1.zip" --output 'MelvorPilot-1.0.0-Updater.1.zip'
+          curl --fail --silent --show-error --location "$base/MelvorPilot-1.0.0-Updater.1-Source.zip" --output 'MelvorPilot-1.0.0-Updater.1-Source.zip'
+          sha256sum --check <<'CHECKSUMS'
+          0b140d5ff1c05c4b48fb36f4dfd46dfb9ad81ba9cf3a0ddaf15ea4987e3286fb  MelvorPilot-1.0.0-Updater.1.zip
+          9b9753c0d040e069a8fa4656170d360254bc221ca3c1848f6d6bacbce9a2ee80  MelvorPilot-1.0.0-Updater.1-Source.zip
+          CHECKSUMS
+          while read -r sum name; do
+            remote="$(gh api repos/rtzlr/Melvor-Pilot/releases/tags/v1.0.0 | jq -r --arg name "$name" '.assets[] | select(.name == $name) | .digest')"
+            if [[ -z "$remote" ]]; then gh release upload v1.0.0 "$name" --repo 'rtzlr/Melvor-Pilot'; else test "$remote" = "sha256:$sum"; fi
+          done <<'ASSETS'
+          0b140d5ff1c05c4b48fb36f4dfd46dfb9ad81ba9cf3a0ddaf15ea4987e3286fb MelvorPilot-1.0.0-Updater.1.zip
+          9b9753c0d040e069a8fa4656170d360254bc221ca3c1848f6d6bacbce9a2ee80 MelvorPilot-1.0.0-Updater.1-Source.zip
+          ASSETS
+          gh release view v1.0.0 --repo 'rtzlr/Melvor-Pilot' --json body --jq '.body' > notes.md
+          if ! grep -Fq 'Updater-enabled build' notes.md; then
+            cat >> notes.md <<'NOTES'
+
+          ### Updater-enabled build
+
+          [Download the Windows build with the updater](https://github.com/rtzlr/Melvor-Pilot/releases/download/v1.0.0/MelvorPilot-1.0.0-Updater.1.zip) or [download its source ZIP](https://github.com/rtzlr/Melvor-Pilot/releases/download/v1.0.0/MelvorPilot-1.0.0-Updater.1-Source.zip).
+
+          The original 1.0.0 executable needs this one-time manual download. The updater checks GitHub at startup and can install updates automatically after Melvor closes if you opt in.
+          NOTES
+            gh release edit v1.0.0 --repo 'rtzlr/Melvor-Pilot' --notes-file notes.md
+          fi
