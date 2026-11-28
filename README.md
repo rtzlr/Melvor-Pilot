@@ -7,7 +7,7 @@ Melvor Pilot is an unofficial Windows companion that automates skilling in Melvo
 - **[Download for Windows (.zip)](https://github.com/rtzlr/Melvor-Pilot/releases/download/v1.0.0/MelvorPilot-1.0.0-Updater.1.zip)**. Extract the ZIP and open `Melvor Pilot.exe`.
 - [Download the source code (.zip)](https://github.com/rtzlr/Melvor-Pilot/releases/download/v1.0.0/MelvorPilot-1.0.0-Updater.1-Source.zip) if you want to inspect or build the project.
 
-The Windows ZIP includes the updater. To update an original 1.0.0 install, download this ZIP once and run the new executable.
+The Windows ZIP includes the updater. This will automatically check for new versions on opening the program and install them from GitHub.
 
 [User guide](docs/USER_GUIDE.md) · [Quick installation](#install-and-start) · [Release notes](https://github.com/rtzlr/Melvor-Pilot/releases/tag/v1.0.0)
 
