@@ -6,7 +6,11 @@ using System.Reflection;
 using System.Windows.Forms;
 internal static class DashboardTest {
  const BindingFlags Flags=BindingFlags.Instance|BindingFlags.NonPublic;
- [STAThread] static void Main(){
+ [STAThread] static void Main(string[] args){
+    if(args.Length>0 && args[0]=="--apply-pilot-update"){
+        Environment.ExitCode=PilotUpdates.Apply(args,Console.Error.WriteLine);return;
+    }
+    if(args.Length==2 && args[1]=="--updater-test"){UpdateTest.Run(args[0]);return;}
     Application.EnableVisualStyles();
     string root=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,Guid.NewGuid().ToString("N").Substring(0,12));
     Directory.CreateDirectory(root);
@@ -164,9 +168,31 @@ internal static class DashboardTest {
         var more=AllControls(f).OfType<Button>().Single(button=>button.Text=="More");
         more.PerformClick();
         var actions=more.ContextMenuStrip;
-        Verify(actions.Visible && actions.BackColor==PilotPalette.Surface && actions.Items.Count==4,"More menu uses the dark palette");
+        Verify(actions.Visible && actions.BackColor==PilotPalette.Surface &&
+            actions.Items.Cast<ToolStripMenuItem>().Any(item=>item.Text=="Check for updates"),"More menu includes update checks");
         Capture(actions,"PilotMorePreview.png");
         actions.Close();
+        using(var check=new System.Windows.Forms.Timer{Interval=90}) {
+            bool checkedUpdate=false;
+            check.Tick+=(o,e)=>{
+                var dialog=Application.OpenForms.Cast<Form>().FirstOrDefault(form=>form.Text=="Melvor Pilot updates");
+                if(dialog==null)return;
+                check.Stop();
+                Verify(AllControls(dialog).OfType<Label>().Any(control=>control.Text=="This build is up to date."),
+                    "updater reports that the installed build is current");
+                Verify(!AllControls(dialog).OfType<Button>().Single(control=>control.Text=="Install update").Enabled,
+                    "current build cannot be installed again");
+                var automatic=AllControls(dialog).OfType<CheckBox>().Single();
+                Verify(!automatic.Checked,"automatic installation is opt-in");
+                automatic.Checked=true;
+                Verify(File.ReadAllText(Path.Combine(root,"auto-install-updates.txt")).Trim()=="1","automatic update preference saves");
+                checkedUpdate=true;
+                dialog.Close();
+            };
+            check.Start();
+            f.ShowUpdateDialog(()=>System.Threading.Tasks.Task.FromResult<PilotUpdates.Release>(null));
+            Verify(checkedUpdate,"updater panel was exercised");
+        }
         using(var check=new System.Windows.Forms.Timer{Interval=90}) {
             bool opened=false;
             check.Tick+=(o,e)=>{

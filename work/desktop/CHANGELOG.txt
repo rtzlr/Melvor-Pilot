@@ -1,5 +1,6 @@
 1.0.0 | First public skilling release | 28 Nov 2026
 
+- Added the Windows updater in build 1. Pilot checks GitHub at startup, verifies the downloaded ZIP, and restarts after installing. Automatic installation is opt-in and waits until Melvor is closed.
 - Added queue-first progression in All skills mode. Turn it off to let automatic skill unlocks and passive upgrades take precedence. Skill focus keeps the queue on hold and limits work to the chosen skill and its prerequisites.
 - Saved funding route checkpoints for direct gathering and processed batches. Continued batches reuse their targets when the saved route is still reachable.
 - Expanded quantity-based inventory protection for pending stock goals, shop costs, active inputs, and passive upkeep. Bank sales can use surplus cooking ingredients above their reserves.

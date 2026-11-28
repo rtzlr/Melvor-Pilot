@@ -13,7 +13,7 @@ This guide covers **Melvor Pilot 1.0.0** for **Melvor Idle 2 v0.11.7-alpha on Wi
 ## Install and connect
 
 1. Install the Steam version of Melvor Idle 2 and follow the [Melvor Mod Loader installation instructions](https://www.nexusmods.com/melvoridle2/mods/2).
-2. [Download the Windows ZIP](https://github.com/rtzlr/Melvor-Pilot/releases/download/v1.0.0/MelvorPilot-1.0.0.zip), extract it to a folder, and open `Melvor Pilot.exe`.
+2. [Download the Windows ZIP](https://github.com/rtzlr/Melvor-Pilot/releases/download/v1.0.0/MelvorPilot-1.0.0-Updater.1.zip), extract it to a folder, and open `Melvor Pilot.exe`.
 3. Close Melvor if it's already open. In Pilot, click **Start Melvor**. Pilot installs its matching automation mod and launches the game through Steam.
 4. If Pilot asks for a location, choose the folder containing `Melvor2.exe` and click **Start Melvor** again. Select your character in Melvor if prompted.
 5. Check the character name in Pilot before enabling automation or editing plans.
@@ -30,6 +30,7 @@ For a first session, open **More → Settings**, enable **Start Melvor with the 
 | **Pause bot / Resume bot** | Stop or resume active automation. Wait for the dashboard to confirm the pause before starting a manual action. |
 | **More → Activity log** | Shows recent actions, purchases, transitions, and messages. Use **Copy log** to share relevant entries. |
 | **More → Settings** | Choose the game folder, set a preferred character, change startup behavior, or reduce dashboard animation. |
+| **More → Check for updates** | Check GitHub for a newer build, install it, or opt into automatic installation when Melvor is closed. |
 
 Minimizing Pilot leaves automation running. Closing Pilot ends its current automation session and leaves Melvor open. When you reopen Pilot with a compatible mod already running in Melvor, click **Start bot** to begin a new session.
 
@@ -111,7 +112,11 @@ If the handoff says a manual action is running, stop that action in Melvor and t
 
 ## Update or uninstall
 
-To update Pilot, download and extract the new release, close Melvor, and launch it through **Start Melvor** in the new Pilot version. Check the release notes for supported game versions.
+The original 1.0.0 executable needs a one-time manual update. Close Pilot and Melvor, extract the [updater-enabled Windows ZIP](https://github.com/rtzlr/Melvor-Pilot/releases/download/v1.0.0/MelvorPilot-1.0.0-Updater.1.zip), and open the new executable.
+
+The updater-enabled build checks GitHub at startup. To check manually, select **More → Check for updates**. If a newer build is available, close Melvor and click **Install update**. Pilot downloads and verifies the ZIP, replaces its executable, and restarts. It restores the previous executable if the new build fails to start.
+
+For unattended installation, enable **Automatically install updates when Melvor is closed** in the update window. If Melvor is running, Pilot waits for it to close. After Pilot restarts, click **Start Melvor** to install the matching in-game mod and start the game. Profiles and queues stay in the existing local settings folder.
 
 To uninstall, close Melvor and Pilot, remove the `mods\SkillAdvisor` folder from the Melvor installation, and delete the Pilot executable. Keep Melvor Mod Loader installed if other mods use it.
 

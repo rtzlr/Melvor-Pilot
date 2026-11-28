@@ -14,7 +14,7 @@ using System.Windows.Forms;
 [assembly: AssemblyDescription("Skilling automation for Melvor Idle 2")]
 [assembly: AssemblyCompany("Erik Ritzler")]
 [assembly: AssemblyVersion("1.0.0.0")]
-[assembly: AssemblyFileVersion("1.0.0.0")]
+[assembly: AssemblyFileVersion("1.0.0.1")]
 
 internal sealed class Recipe {
     internal string Skill,Name; internal int Level; internal double Xp,Seconds;
@@ -565,13 +565,14 @@ internal sealed partial class AdvisorForm : Form {
         menu.Items.Add("Activity log",null,(o,e)=>ShowHistory());
         menu.Items.Add("Settings",null,(o,e)=>ShowSettings());
         menu.Items.Add("Copy diagnostics",null,(o,e)=>CopyDiagnostics());
+        menu.Items.Add("Check for updates",null,(o,e)=>CheckPilotUpdates(true));
         menu.Items.Add("About",null,(o,e)=>ShowWelcome(false));
         more.Click+=(o,e)=>menu.Open(more,ToolStripDropDownDirection.AboveRight);
         buttons.Controls.Add(more);
         FormClosed+=(o,e)=>menu.Dispose();
         root.Controls.Add(buttons,0,3);Controls.Add(root);
         Shown+=(o,e)=>{RefreshData();timer.Start();};
-        timer.Tick+=(o,e)=>RefreshData();
+        timer.Tick+=(o,e)=>{RefreshData();TryInstallPendingUpdate();};
         animation.Tick+=(o,e)=>{if(WindowState!=FormWindowState.Minimized&&rune.IsAnimating)rune.Invalidate();};
         animation.Start();
         FormClosed+=(o,e)=>{EndPilotSession();timer.Dispose();animation.Dispose();};
@@ -1203,6 +1204,7 @@ internal sealed partial class AdvisorForm : Form {
         }
     }
     internal void StartMelvor() {
+        if(updating) return;
         if(pilotSession!=null || DateTime.UtcNow<launchUntil) return;
         try {
             if(gameRunning()) {
@@ -1260,6 +1262,7 @@ internal sealed partial class AdvisorForm : Form {
 }
 internal static class Entry{
     [STAThread]static int Main(string[] args){
+        if(args.Length>0 && args[0]=="--apply-pilot-update") return PilotUpdates.Apply(args);
         if(args.Length>0 && args[0]=="--check"){
             try{
                 string game=GamePaths.Installs().FirstOrDefault();string file=args.Length>2?args[2]:GamePaths.Saves().FirstOrDefault();
@@ -1270,7 +1273,15 @@ internal static class Entry{
                 return 0;
             }catch(Exception e){if(args.Length>1)File.WriteAllText(args[1],e.ToString());return 1;}
         }
-        Application.EnableVisualStyles();Application.SetCompatibleTextRenderingDefault(false);Application.Run(new AdvisorForm());return 0;
+        Application.EnableVisualStyles();Application.SetCompatibleTextRenderingDefault(false);
+        using(var form=new AdvisorForm()){
+            form.Shown+=(o,e)=>{
+                if(args.Length==2 && args[0]=="--pilot-update-ready") PilotUpdates.SignalReady(args[1]);
+                else if(args.Length==0 || args[0]!="--pilot-update-rollback") form.CheckPilotUpdates(false);
+            };
+            Application.Run(form);
+        }
+        return 0;
     }
 }
 
