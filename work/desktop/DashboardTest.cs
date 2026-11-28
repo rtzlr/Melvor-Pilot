@@ -102,13 +102,13 @@ internal static class DashboardTest {
                 about=Application.OpenForms.Cast<Form>().FirstOrDefault(form=>form.Text=="About Melvor Pilot");
                 if(about==null)return;
                 credit=AllControls(about).OfType<Label>().Select(row=>row.Text)
-                    .FirstOrDefault(text=>text.Contains("Developed by Erik Ritzler"));
+                    .FirstOrDefault(text=>text=="Version "+PilotSession.Build);
                 AllControls(about).OfType<Button>().Single(button=>button.Text=="Version history").PerformClick();
                 about.Close();
             };
             check.Start();
             typeof(AdvisorForm).GetMethod("ShowWelcome",Flags).Invoke(f,new object[]{false});
-            Verify(credit!=null && credit.Contains(PilotSession.Build),"About button shows developer and release");
+            Verify(credit!=null,"About shows the release version");
             Verify(releaseHistory!=null && releaseHistory.StartsWith(PilotSession.Build) && releaseHistory.Contains("1.0.0") &&
                 releaseHistory.Contains("0.9.0-beta") && releaseHistory.Contains("0.1.0-alpha"),"version history extends back to the first alpha");
         }

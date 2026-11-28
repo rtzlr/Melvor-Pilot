@@ -12,9 +12,9 @@ using System.Windows.Forms;
 [assembly: AssemblyTitle("Melvor Pilot")]
 [assembly: AssemblyProduct("Melvor Pilot")]
 [assembly: AssemblyDescription("Skilling automation for Melvor Idle 2")]
-[assembly: AssemblyCompany("Erik Ritzler")]
+[assembly: AssemblyCompany("Melvor Pilot")]
 [assembly: AssemblyVersion("1.0.0.0")]
-[assembly: AssemblyFileVersion("1.0.0.1")]
+[assembly: AssemblyFileVersion("1.0.0.2")]
 
 internal sealed class Recipe {
     internal string Skill,Name; internal int Level; internal double Xp,Seconds;
@@ -597,7 +597,7 @@ internal sealed partial class AdvisorForm : Form {
             var content=new TableLayoutPanel {Dock=DockStyle.Top,ColumnCount=1,AutoSize=true};
             voidLabel(content,"Melvor Pilot",22,Ink);
             string version=typeof(AdvisorForm).Assembly.GetName().Version.ToString(3);
-            voidLabel(content,"Version "+version+"  |  Developed by Erik Ritzler",10,Accent);
+            voidLabel(content,"Version "+version,10,Accent);
             voidLabel(content,"Unofficial skilling automation for Melvor Idle 2 on Windows and Steam.",10,Secondary);
             voidLabel(content,"Getting started",14,Ink);
             voidLabel(content,"1. Install Melvor Mod Loader in your Melvor Idle 2 game folder. Use Settings to locate Melvor2.exe if Pilot can't find it.",10,Secondary);
