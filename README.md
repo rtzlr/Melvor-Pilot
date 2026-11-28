@@ -38,7 +38,7 @@ Minimizing Pilot keeps automation running. Closing Pilot ends the automation ses
 
 ## Goals and decisions
 
-Queue targets such as skill levels, item stock, and shop upgrades. Pilot shows which goal it's working on, which routes it considered, and what needs your attention. The [Goals and decisions walkthrough](docs/USER_GUIDE.md#goals-and-decisions) explains all eight goal types and includes a worked example.
+Queue targets such as skill levels, item stock, and shop upgrades. In 1.0.1, enable **Queue only** and click **Save queue** to run your goals in order and idle if the next goal is blocked or the list is finished. The [Goals and decisions walkthrough](docs/USER_GUIDE.md#goals-and-decisions) explains both queue modes and all eight goal types.
 
 ## Preferences and support
 

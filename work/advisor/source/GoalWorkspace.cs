@@ -6,6 +6,7 @@ using System.Linq;
 internal static class GoalWorkspace
 {
     internal const string QueueFile="goal-queue.txt", ProgressFile="goal-progress.txt";
+    const string QueueOnlyHeader="QueueOnly=1";
     internal static readonly string[] Kinds={"Purchase","Skill level","Item stock","Guild points","Guild rank","Recipe unlock","Quest preparation","Thieving loot"};
 
     internal sealed class Entry
@@ -26,7 +27,7 @@ internal static class GoalWorkspace
     {
         var result=new List<Entry>();
         var ids=new HashSet<string>(StringComparer.Ordinal);
-        foreach(string line in text.Split('\n').Take(100)) {
+        foreach(string line in text.Split('\n').Skip(QueueOnly(text)?1:0).Take(100)) {
             string[] f=line.TrimEnd('\r').Split('\t');
             int amount;
             Guid id;
@@ -39,8 +40,15 @@ internal static class GoalWorkspace
         return result;
     }
 
-    internal static string Serialize(IEnumerable<Entry> entries)
+    internal static bool QueueOnly(string text)
     {
-        return String.Join("\n",entries.Select(e=>e.Id+"\t"+e.Kind+"\t"+e.Target+"\t"+e.Quantity.ToString(CultureInfo.InvariantCulture)));
+        return text==QueueOnlyHeader || text.StartsWith(QueueOnlyHeader+"\n",StringComparison.Ordinal) ||
+            text.StartsWith(QueueOnlyHeader+"\r\n",StringComparison.Ordinal);
+    }
+
+    internal static string Serialize(IEnumerable<Entry> entries,bool queueOnly=false)
+    {
+        return (queueOnly?QueueOnlyHeader+"\n":"")+
+            String.Join("\n",entries.Select(e=>e.Id+"\t"+e.Kind+"\t"+e.Target+"\t"+e.Quantity.ToString(CultureInfo.InvariantCulture)));
     }
 }

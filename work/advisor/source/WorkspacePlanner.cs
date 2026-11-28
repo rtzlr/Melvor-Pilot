@@ -45,22 +45,22 @@ internal static class WorkspacePlanner
 
     internal enum Decision { Wait, Transaction, NeedsPlayer }
     internal sealed record Result(string Message, GoalRunner.Goal Goal=null, string Skill=null, bool Complete=false,
-        bool Background=false,int Level=0,double Seconds=double.PositiveInfinity,Decision Kind=Decision.Wait);
+        bool Background=false,int Level=0,double Seconds=double.PositiveInfinity,Decision Kind=Decision.Wait,Item PassiveProduct=null);
     static readonly IReadOnlyDictionary<string,long> noCosts=new Dictionary<string,long>();
     internal static bool Matches(string target,string id,string name)=>string.Equals(target,id,StringComparison.OrdinalIgnoreCase) ||
         string.Equals(target,id.Split(':').Last(),StringComparison.OrdinalIgnoreCase) ||
         string.Equals(target,name,StringComparison.OrdinalIgnoreCase);
 
-    internal static Result Plan(Game game,BankEntity bank,GoalWorkspace.Entry entry,bool commit,Func<string,bool> available)
+    internal static Result Plan(Game game,BankEntity bank,GoalWorkspace.Entry entry,bool commit,Func<string,bool> available,bool queueOnly=false)
     {
         var draft=new PlannedTransaction();
         Result result;
-        using(draft) result=Evaluate(game,bank,entry,false,available);
+        using(draft) result=Evaluate(game,bank,entry,false,available,queueOnly);
         if(!draft.HasAction) return result;
         return result with {Kind=Decision.Transaction, Message=draft.Select(result.Message,commit)};
     }
 
-    static Result Evaluate(Game game,BankEntity bank,GoalWorkspace.Entry entry,bool commit,Func<string,bool> available)
+    static Result Evaluate(Game game,BankEntity bank,GoalWorkspace.Entry entry,bool commit,Func<string,bool> available,bool queueOnly)
     {
         var supply=new Lazy<SupplyChain.Book>(()=>new SupplyChain.Book(game,bank));
         var currency=game.Data.GetDataRegistryOutput<Currency>();
@@ -84,17 +84,20 @@ internal static class WorkspacePlanner
                 if(projected>=count) { wait=delivery.Seconds; break; }
             }
             if(double.IsFinite(wait) && wait<=activeEstimate)
-                return new($"Expected passive delivery of {product.DisplayName.GetPluralText(2)} in {GoalRunner.Duration(wait)}.",Background:true,Seconds:wait);
+                return new($"Expected passive delivery of {product.DisplayName.GetPluralText(2)} in {GoalRunner.Duration(wait)}.",Background:true,Seconds:wait,PassiveProduct:product);
             if(phase.Step!=null)
                 return Phase(phase,$"Stock {count:N0} {product.DisplayName.GetPluralText((int)Math.Min(count,int.MaxValue))}") with {Seconds=activeEstimate};
-            if(RuntimeState.Options.Farming && entry.Kind=="Item stock" &&
+            if(RuntimeState.Options.Farming && (entry.Kind=="Item stock" || queueOnly) &&
                 game.Entities.TryGetObjectById("MelvorBase:Farming",out var grower) && grower is FarmingEntity farm &&
                 farm.Passive.ActiveCategories.Values.Any(c=>c.Recipes.Any(r=>r.Product.Item==product))) {
-                var work=PassiveSkills.PrepareFarm(game,bank,farm,book,g=>g!=null && available?.Invoke(g.RetryKey??g.Name)!=false,
-                    available,commit,null);
-                if(work.Transaction!=null) return new(work.Transaction);
-                if(work.Goal!=null) return new(work.Goal.Name,work.Goal);
-                return new("Waiting for an available plot, seed source, or harvest for "+product.DisplayName.GetPluralText(2)+".",Background:true);
+                bool Available(GoalRunner.Goal g)=>g!=null && available?.Invoke(g.RetryKey??g.Name)!=false;
+                var crop=farm.Passive.ActiveCategories.Values.SelectMany(c=>c.Recipes).First(r=>r.Product.Item==product);
+                var work=queueOnly
+                    ? PassiveSkills.PrepareFocused(game,bank,Available,available,commit,null,"Farming",requiredCrop:crop)
+                    : PassiveSkills.PrepareFarm(game,bank,farm,book,Available,available,commit,null);
+                if(work.Transaction!=null) return new(work.Transaction,PassiveProduct:product);
+                if(work.Goal!=null) return new(work.Goal.Name,work.Goal,PassiveProduct:product);
+                return new("Waiting for an available plot, seed source, or harvest for "+product.DisplayName.GetPluralText(2)+".",Background:true,PassiveProduct:product);
             }
             var projectedBook=new SupplyChain.Book(game,bank,allowTraining:true);
             if(projectedBook.PlanBatch(requirement,1,projectedBook.Stock,

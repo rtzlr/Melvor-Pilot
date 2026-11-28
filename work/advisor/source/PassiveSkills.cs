@@ -103,7 +103,7 @@ internal static partial class PassiveSkills
     public static string Poll(Game game, string focus = "All skills")
         => PollUpkeep(game,allowProjects:true,focus:focus);
 
-    internal static string PollUpkeep(Game game,bool allowProjects=false,string focus="All skills")
+    internal static string PollUpkeep(Game game,bool allowProjects=false,string focus="All skills",Item requiredProduct=null)
     {
         if (!game.Entities.TryGetObjectById("MelvorBase:Bank", out var entity) || entity is not BankEntity bank)
             return "Waiting for the bank.";
@@ -124,9 +124,9 @@ internal static partial class PassiveSkills
                     foreach (var gate in group.Conditions.OfType<FarmingRecipeHarvestedStatisticCondition>().Where(c=>!c.IsMet))
                         herbs.Add(gate.Recipe);
             }
-            results.Add(Farm(farming, bank, herbs,FarmDemand(game,bank,farming),allowProjects && RuntimeState.Options.FarmingUpgrades,herbsOnly));
+            results.Add(Farm(farming, bank, herbs,FarmDemand(game,bank,farming),allowProjects && RuntimeState.Options.FarmingUpgrades,herbsOnly,requiredProduct));
         }
-        if (RuntimeState.Options.Ranching && (allSkills || targets.Contains("Ranching")) &&
+        if (requiredProduct==null && RuntimeState.Options.Ranching && (allSkills || targets.Contains("Ranching")) &&
             Available("MelvorBase:Ranching") && game.Entities.TryGetObjectById("MelvorBase:Ranching",out var ranch) && ranch is RanchingEntity ranching)
             results.Add(Ranch(ranching.Passive,bank,allowProjects));
         return string.Join("  |  ", results);
@@ -233,7 +233,7 @@ internal static partial class PassiveSkills
 
     static bool IsHerbloreCategory(ActiveFarmingCategory category)=>category.Data.LocalId is "Herbs" or "CompostBins";
 
-    static string Farm(FarmingEntity farming, BankEntity bank, HashSet<FarmingRecipe> priority,HashSet<Item> demand,bool allowProjects,bool herbsOnly)
+    static string Farm(FarmingEntity farming, BankEntity bank, HashSet<FarmingRecipe> priority,HashSet<Item> demand,bool allowProjects,bool herbsOnly,Item requiredProduct)
     {
         var passive = farming.Passive;
         int growing = 0;
@@ -241,7 +241,8 @@ internal static partial class PassiveSkills
         bool compostAvailable=StockCompost(bank)>0;
         foreach (var category in passive.ActiveCategories.Values.OrderByDescending(c=>compostAvailable && c.Data.LocalId=="Herbs"))
         {
-            if (herbsOnly && !IsHerbloreCategory(category) || !Met(category.Data.Requirements) || !Met(category.Data.DisplayRequirements)) continue;
+            if (herbsOnly && !IsHerbloreCategory(category) || !Met(category.Data.Requirements) || !Met(category.Data.DisplayRequirements) ||
+                requiredProduct!=null && !category.Recipes.Any(r=>r.Product.Item==requiredProduct)) continue;
             foreach (var plot in category.Plots)
             {
                 if (!plot.IsPurchased)
@@ -254,11 +255,13 @@ internal static partial class PassiveSkills
                         !Met(plot.Plot.DisplayRequirements) || !Payable(bank,passive.GetCostsTransaction(plot.Plot.Costs))) continue;
                     plot.Purchase();
                 }
+                if(requiredProduct!=null && (plot.ReadyToHarvestProduct ?? plot.PlantedRecipe?.Product) is { } product &&
+                    product.Item!=requiredProduct) continue;
                 if (plot.CanHarvest) plot.Harvest();
                 if (plot.State.CanPlant)
                 {
                     var recipe=CropChoices(category,bank,priority.Contains,demand).FirstOrDefault(r=>
-                        Payable(bank,passive.GetCostsTransaction(r.Ingredients)));
+                        (requiredProduct==null || r.Product.Item==requiredProduct) && Payable(bank,passive.GetCostsTransaction(r.Ingredients)));
                     if (recipe != null)
                     {
                         if (plot.SelectedRecipe?.Recipe != recipe) plot.SelectRecipe(recipe);
@@ -273,7 +276,7 @@ internal static partial class PassiveSkills
             }
         }
         var mill = farming.GrainMill;
-        if (!herbsOnly && mill?.Data != null && Met(mill.Data.Requirements))
+        if (requiredProduct==null && !herbsOnly && mill?.Data != null && Met(mill.Data.Requirements))
         {
             if (mill.ReadyToCollect?.Quantity > 0) mill.CollectReadyItems();
             if (!mill.IsActive)

@@ -1,6 +1,6 @@
 # Melvor Pilot user guide
 
-This guide covers **Melvor Pilot 1.0.0** for **Melvor Idle 2 v0.11.7-alpha on Windows x64**. Pilot connects to Melvor through a mod and automates skilling while the game is open.
+This guide covers **Melvor Pilot 1.0.1** for **Melvor Idle 2 v0.11.7-alpha on Windows x64**. Pilot connects to Melvor through a mod and automates skilling while the game is open.
 
 - [Install and connect](#install-and-connect)
 - [Use the dashboard](#use-the-dashboard)
@@ -38,10 +38,10 @@ Minimizing Pilot leaves automation running. Closing Pilot ends its current autom
 
 ### Build a queue
 
-1. Set **Skill focus** to **All skills**, connect your character, and open **Goals and decisions**.
+1. Connect your character and open **Goals and decisions**. For a flexible queue, set **Skill focus** to **All skills**.
 2. Select a goal type. Search by name or game ID and select a result. Enter the target level, rank, or quantity where applicable.
 3. Click **Add goal** for each target. Select entries and use **Move up**, **Move down**, or **Remove**.
-4. Click **Save queue** to apply your edits. Check the character shown at the top of the window so you edit the intended queue.
+4. Enable **Queue only (run goals in order)** to follow the list from top to bottom. Click **Save queue** to apply your edits. Check the character shown at the top of the window so you edit the intended queue.
 
 ### Choose a goal type
 
@@ -60,7 +60,9 @@ Minimizing Pilot leaves automation running. Closing Pilot ends its current autom
 
 ### Understand the order and status
 
-By default, Pilot checks the queue in order and gives priority to runnable goals. A blocked entry stays in the queue while Pilot looks for other work. Use **Preferences → Goals → Run queued goals before automatic progression** to put reachable skill unlocks and passive upgrades first instead. A specific **Skill focus** puts the queue on hold until you return to **All skills**.
+With **Queue only** enabled, Pilot works on the first unfinished goal and steps needed to complete it. If that goal is blocked, Pilot waits and checks again. Move another goal up and save if you want to change the order. Pilot idles when the queue is empty or complete. Skill focus, automatic progression priorities, and offline preparation are inactive in this mode.
+
+With **Queue only** turned off, Pilot gives priority to runnable goals by default and can work around a blocked entry. Use **Preferences → Goals → Run queued goals before automatic progression** to put reachable skill unlocks and passive upgrades first. A specific **Skill focus** puts the flexible queue on hold until you return to **All skills**.
 
 | Status | What to look for |
 | --- | --- |
@@ -71,7 +73,7 @@ By default, Pilot checks the queue in order and gives priority to runnable goals
 | **Paused by focus** | Switch back to **All skills** to let Pilot work through the queue. |
 | **Done** | Pilot recorded the target as reached. |
 
-Use **Resume automation after the queue completes** in **Preferences → Goals** to choose whether Pilot returns to automatic progression when the list finishes.
+In flexible mode, use **Resume automation after the queue completes** in **Preferences → Goals** to choose whether Pilot returns to automatic progression when the list finishes.
 
 ### Read the decision panel
 
@@ -105,7 +107,7 @@ If the handoff says a manual action is running, stop that action in Melvor and t
 | **Mod update needed** | Close Melvor and use Pilot's **Start Melvor** button to install the matching mod. |
 | Pilot can't find Melvor or asks for the loader | Check **More → Settings** for the folder containing `Melvor2.exe`. Install Melvor Mod Loader in that game folder. |
 | Pilot is waiting for a character | Open or select your character in Melvor. If you pinned a character in **More → Settings**, check that the save is available. |
-| A queued target is ignored | Select **All skills**, check that you clicked **Save queue**, and read its status. Then check Dry run, pause state, and the relevant preferences. |
+| A queued target is ignored | Check that you clicked **Save queue** and read the first unfinished goal's status. For a flexible queue, select **All skills**. Then check Dry run, pause state, and the relevant preferences. |
 | An upgrade or stock goal stalls | Check the decision panel for reserved ingredients, sale approval, gold or bank limits, or an unmet requirement. A later goal may run while the blocked one stays queued. |
 | A manual action is still running | Stop the action in Melvor if you want Pilot to take over immediately. |
 | You want to report a problem | Use **More → Copy diagnostics**. Include the Pilot and game versions, the goal you queued, and what happened. Review copied text before sharing. |

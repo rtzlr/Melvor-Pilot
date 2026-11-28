@@ -213,13 +213,15 @@ internal static class DashboardTest {
                 typeof(PilotSearch).GetMethod("HandleSearchKey",Flags).Invoke(goalTargets,new object[]{new KeyEventArgs(Keys.Enter)});
                 Verify(!popup.Visible && goalTargets.SelectedItem.ToString()=="Copper Reel","Enter selects a search result");
                 AllControls(dialog).OfType<Button>().Single(button=>button.Text=="Add goal").PerformClick();
+                AllControls(dialog).OfType<CheckBox>().Single(box=>box.Text.StartsWith("Queue only")).Checked=true;
                 AllControls(dialog).OfType<Button>().Single(button=>button.Text=="Save queue").PerformClick();
-                opened=GoalWorkspace.Parse(File.ReadAllText(Path.Combine(root,GoalWorkspace.QueueFile))).Single().Target=="MelvorBase:CopperReel";
+                string saved=File.ReadAllText(Path.Combine(root,GoalWorkspace.QueueFile));
+                opened=GoalWorkspace.QueueOnly(saved) && GoalWorkspace.Parse(saved).Single().Target=="MelvorBase:CopperReel";
                 dialog.Close();
             };
             check.Start();
             AllControls(f).OfType<Button>().Single(button=>button.Text=="Goals and decisions").PerformClick();
-            Verify(opened,"workspace opens, accepts a goal, and saves the queue");
+            Verify(opened,"workspace saves the goal and Queue only mode together");
         }
         SelectMenuItem(focus,"Thieving");
         string queue=Path.Combine(root,"commands");

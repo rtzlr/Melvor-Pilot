@@ -13,8 +13,8 @@ using System.Windows.Forms;
 [assembly: AssemblyProduct("Melvor Pilot")]
 [assembly: AssemblyDescription("Skilling automation for Melvor Idle 2")]
 [assembly: AssemblyCompany("Melvor Pilot")]
-[assembly: AssemblyVersion("1.0.0.0")]
-[assembly: AssemblyFileVersion("1.0.0.2")]
+[assembly: AssemblyVersion("1.0.1.0")]
+[assembly: AssemblyFileVersion("1.0.1.0")]
 
 internal sealed class Recipe {
     internal string Skill,Name; internal int Level; internal double Xp,Seconds;
@@ -757,7 +757,8 @@ internal sealed partial class AdvisorForm : Form {
             automationState=state;
             pause.Text=state=="Stop pending"?"Retry stop":state=="Paused"?"Resume bot":"Pause bot";
             pause.Enabled=liveControl && state!="Stopping";
-            focusPicker.Enabled=liveControl;
+            bool queueOnly=Get(data,"QueueOnly")=="1";
+            focusPicker.Enabled=liveControl && !queueOnly;
             launch.Visible=false;loaderHelp.Visible=false;hint.Visible=false;metrics.Visible=expandedDetails;
             readiness.Visible=false;
             pause.Visible=focusPicker.Visible=focusLabel.Visible=true;
@@ -805,7 +806,7 @@ internal sealed partial class AdvisorForm : Form {
             if(focusPicker.Items.Contains(focus))focusPicker.SelectedItem=focus;
             updatingFocus=false;
             if(lane=="Routine work") lane=Get(data,"Priority");
-            identity.Text=String.Join("   |   ",new[]{character,lane,focus.Length>0?"Training focus: "+focus:""}.Where(s=>s.Length>0));
+            identity.Text=String.Join("   |   ",new[]{character,lane,queueOnly?"Queue only":focus.Length>0?"Training focus: "+focus:""}.Where(s=>s.Length>0));
             details.Visible=true;
             foreach(var pair in values){
                 string text=Get(data,pair.Key).Replace("\t",Environment.NewLine);pair.Value.Text=text;
@@ -943,7 +944,7 @@ internal sealed partial class AdvisorForm : Form {
                 Action wrapDescription=()=>description.MaximumSize=new Size(Math.Max(1,goalsPage.ClientSize.Width-goalsPage.Padding.Horizontal-description.Margin.Horizontal),0);
                 goalsPage.ClientSizeChanged+=(o,e)=>wrapDescription();
                 flag("Resume automation after the queue completes",config.ResumeAfterQueue,v=>config.ResumeAfterQueue=v);
-                var focusHelp=new Label {Text="Selecting one skill pauses the queue and global priorities. Pilot can gather supplies or meet requirements for that skill.",
+                var focusHelp=new Label {Text="Selecting one skill pauses a flexible queue. To run only your saved goals in order, enable Queue only in Goals and decisions.",
                     Margin=new Padding(4,4,4,8)};
                 Configure(focusHelp,10,FontStyle.Regular,Secondary);
                 form.RowStyles.Add(new RowStyle(SizeType.AutoSize));form.Controls.Add(focusHelp,0,row++);form.SetColumnSpan(focusHelp,2);
