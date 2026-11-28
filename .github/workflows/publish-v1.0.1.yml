@@ -1,0 +1,34 @@
+name: Publish Melvor Pilot v1.0.1
+on:
+  push:
+    branches: ['release/v1.0.1']
+    paths: ['.github/workflows/publish-v1.0.1.yml']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify and publish the release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          base='https://raw.githubusercontent.com/rtzlr/Melvor-Pilot/84ce497faf08bd45e893c244c2d305a0bf3c2942/downloads'
+          curl --fail --silent --show-error --location "$base/MelvorPilot-1.0.1.zip" --output 'MelvorPilot-1.0.1.zip'
+          curl --fail --silent --show-error --location "$base/MelvorPilot-1.0.1-Source.zip" --output 'MelvorPilot-1.0.1-Source.zip'
+          sha256sum --check <<'CHECKSUMS'
+          fc71b62ef74f0b3bb73f309983fa96d81545466fc9b5309dffeabbddbe650944  MelvorPilot-1.0.1.zip
+          3bd8c30d79de0406ab12f7f43620a232a846ae1192ff209cfa28a39d1117a302  MelvorPilot-1.0.1-Source.zip
+          CHECKSUMS
+          existing="$(gh api repos/rtzlr/Melvor-Pilot/git/matching-refs/tags/v1.0.1 --jq '.[] | select(.ref == "refs/tags/v1.0.1") | .object.sha')"
+          if [[ -n "$existing" && "$existing" != 'd89f0a40a3f8db552ff3474e8e4a2ba7975a7e78' ]]; then exit 1; fi
+          cat > notes.md <<'NOTES'
+          **Queue only mode** is available in **Goals and decisions**. Enable it and click **Save queue** to run your goals in order. Pilot waits if the first unfinished goal is blocked and idles after the queue ends.
+
+          Update from an updater-enabled build using **More → Check for updates**. Close Melvor before installing, then use **Start Melvor** in Pilot to load the matching mod.
+
+          [User guide](https://github.com/rtzlr/Melvor-Pilot/blob/main/docs/USER_GUIDE.md)
+          NOTES
+          gh release create v1.0.1 'MelvorPilot-1.0.1.zip' 'MelvorPilot-1.0.1-Source.zip' --repo 'rtzlr/Melvor-Pilot' --target 'd89f0a40a3f8db552ff3474e8e4a2ba7975a7e78' --latest --title 'Melvor Pilot v1.0.1' --notes-file notes.md
