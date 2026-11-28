@@ -1,0 +1,118 @@
+# Melvor Pilot user guide
+
+This guide covers **Melvor Pilot 1.0.0** for **Melvor Idle 2 v0.11.7-alpha on Windows x64**. Pilot connects to Melvor through a mod and automates skilling while the game is open.
+
+- [Install and connect](#install-and-connect)
+- [Use the dashboard](#use-the-dashboard)
+- [Goals and decisions](#goals-and-decisions)
+- [Set your preferences](#set-your-preferences)
+- [Prepare for offline play](#prepare-for-offline-play)
+- [Troubleshooting](#troubleshooting)
+- [Update or uninstall](#update-or-uninstall)
+
+## Install and connect
+
+1. Install the Steam version of Melvor Idle 2 and follow the [Melvor Mod Loader installation instructions](https://www.nexusmods.com/melvoridle2/mods/2).
+2. [Download the Windows ZIP](https://github.com/rtzlr/Melvor-Pilot/releases/download/v1.0.0/MelvorPilot-1.0.0.zip), extract it to a folder, and open `Melvor Pilot.exe`.
+3. Close Melvor if it's already open. In Pilot, click **Start Melvor**. Pilot installs its matching automation mod and launches the game through Steam.
+4. If Pilot asks for a location, choose the folder containing `Melvor2.exe` and click **Start Melvor** again. Select your character in Melvor if prompted.
+5. Check the character name in Pilot before enabling automation or editing plans.
+
+For a first session, open **More → Settings**, enable **Start Melvor with the bot paused**, and save before launching. Use **Preferences → Safety → Dry run (preview without taking actions)** to inspect plans. When you're ready, turn off Dry run, apply preferences, and resume if paused.
+
+## Use the dashboard
+
+| Control or display | What it does |
+| --- | --- |
+| **Skill focus** | **All skills** allows the goal queue and automatic progression. A specific skill limits progression to that skill and supporting work, such as getting supplies or meeting its unlock requirements. |
+| **Goal, current activity, and next step** | Explain what Pilot is working toward, what Melvor is doing now, and what Pilot expects to do next. A gathering or crafting activity may be one step in a larger plan. |
+| **Details** | Shows additional information such as progress, bank capacity, rates, and estimated time where available. Rates and times are estimates. |
+| **Pause bot / Resume bot** | Stop or resume active automation. Wait for the dashboard to confirm the pause before starting a manual action. |
+| **More → Activity log** | Shows recent actions, purchases, transitions, and messages. Use **Copy log** to share relevant entries. |
+| **More → Settings** | Choose the game folder, set a preferred character, change startup behavior, or reduce dashboard animation. |
+
+Minimizing Pilot leaves automation running. Closing Pilot ends its current automation session and leaves Melvor open. When you reopen Pilot with a compatible mod already running in Melvor, click **Start bot** to begin a new session.
+
+## Goals and decisions
+
+### Build a queue
+
+1. Set **Skill focus** to **All skills**, connect your character, and open **Goals and decisions**.
+2. Select a goal type. Search by name or game ID and select a result. Enter the target level, rank, or quantity where applicable.
+3. Click **Add goal** for each target. Select entries and use **Move up**, **Move down**, or **Remove**.
+4. Click **Save queue** to apply your edits. Check the character shown at the top of the window so you edit the intended queue.
+
+### Choose a goal type
+
+| Goal type | What to enter | What Pilot works toward |
+| --- | --- | --- |
+| **Skill level** | A skill and a level | Raise that skill to the target level. |
+| **Item stock** | An item and a quantity | Reach that total in your bank. Existing stock counts. |
+| **Purchase** | A single-purchase shop upgrade | Meet supported requirements, acquire materials, raise GP if needed, and buy the upgrade. |
+| **Recipe unlock** | The recipe's output item | Unlock a production recipe for the item. Add an **Item stock** goal if you also want a quantity made. |
+| **Guild points** | A skill and a points target | Work on supported Mastery Guild tasks toward the selected points total. |
+| **Guild rank** | A skill and a rank number | Work toward the selected Mastery Guild rank. Enter `1` for the first rank. |
+| **Thieving loot** | An item and a quantity | Reach the target quantity using eligible Thieving targets. Existing bank stock counts. |
+| **Quest preparation** | A quest | Work on supported requirements and supplies. Handle quest dialogue, turn-ins, and unsupported steps in Melvor. |
+
+**Example:** Add **Purchase → Copper Axe Head**, then **Skill level → Woodcutting → 20**. Put the purchase first and save. Pilot can gather the upgrade materials or fund the purchase before training Woodcutting. If it can't act on the purchase yet, it can work on the Woodcutting goal and revisit the purchase later.
+
+### Understand the order and status
+
+By default, Pilot checks the queue in order and gives priority to runnable goals. A blocked entry stays in the queue while Pilot looks for other work. Use **Preferences → Goals → Run queued goals before automatic progression** to put reachable skill unlocks and passive upgrades first instead. A specific **Skill focus** puts the queue on hold until you return to **All skills**.
+
+| Status | What to look for |
+| --- | --- |
+| **Queued** | The target is saved and has no current status from the planner. |
+| **Ready** | Pilot found a step it can take toward the target. |
+| **Waiting** | The planner can't take a step on this goal right now. Check the goal's status for the reason. |
+| **Needs you** | A step requires your attention, such as quest dialogue or a protected ingredient. |
+| **Paused by focus** | Switch back to **All skills** to let Pilot work through the queue. |
+| **Done** | Pilot recorded the target as reached. |
+
+Use **Resume automation after the queue completes** in **Preferences → Goals** to choose whether Pilot returns to automatic progression when the list finishes.
+
+### Read the decision panel
+
+The panel fills as the session runs. **Queue** identifies the chosen goal and current step. **Decision** can compare alternative routes. For an upgrade purchase, it can explain the GP shortfall, what eligible bank stock could cover, and the estimated time to fund it.
+
+**Forecast** shows upcoming passive deliveries. **Reservations** shows items Pilot is keeping for other work. **Retry** shows deferred routes and when Pilot will check them again. If a large hunt, gather, or crafting step looks unrelated, check the active goal and its prerequisites before changing the queue.
+
+## Set your preferences
+
+Open **Preferences** from the dashboard and click **Apply preferences** after making changes.
+
+| Tab | Main settings |
+| --- | --- |
+| **Goals** | Choose how Pilot prioritizes progression, XP, GP, shop upgrades, or passive XP. Configure queue priority, skill upgrades, Astrology detours, and passive skills. Farming and Ranching each have separate upkeep and upgrade controls. Automatic animal buying is separately opt-in. |
+| **Spending** | Set the GP you want to keep, manage bank sales, set item reserves, and configure bank expansion. Use **Require approval for bank sales** if you want to review proposed sales on the dashboard. Use **Edit item rules** for individual items. |
+| **Safety** | Choose whether Pilot can run Thieving and Agility, restock healing food, change compatible toolbelt slots, or preview work in Dry run. This tab also contains Thieving, Fishing, crafting batch size, and offline planning settings. |
+| **Profiles** | Import or export preferences for the profile shown in the window. Check the character name before applying settings. |
+
+For an item you want to protect, open **Spending → Edit item rules**. Choose a quantity to keep, **Never sell**, or **Never consume or sell**. Use **Apply item rules** and then **Apply preferences**. You can also lock valuables in the game bank. Review your sale settings before enabling sales of unclassified items.
+
+## Prepare for offline play
+
+Use **Goals and decisions → Prepare offline** to hand off to a supported, input-free gathering activity. Wait for Pilot to confirm the activity started, then leave it running when you exit Melvor. **Offline planning horizon (hours)** controls the estimate shown in Pilot. Melvor handles the offline activity and bank limits.
+
+If the handoff says a manual action is running, stop that action in Melvor and try again. On your return, start or resume Pilot to continue managing goals.
+
+## Troubleshooting
+
+| If you see this | Try this |
+| --- | --- |
+| **Mod update needed** | Close Melvor and use Pilot's **Start Melvor** button to install the matching mod. |
+| Pilot can't find Melvor or asks for the loader | Check **More → Settings** for the folder containing `Melvor2.exe`. Install Melvor Mod Loader in that game folder. |
+| Pilot is waiting for a character | Open or select your character in Melvor. If you pinned a character in **More → Settings**, check that the save is available. |
+| A queued target is ignored | Select **All skills**, check that you clicked **Save queue**, and read its status. Then check Dry run, pause state, and the relevant preferences. |
+| An upgrade or stock goal stalls | Check the decision panel for reserved ingredients, sale approval, gold or bank limits, or an unmet requirement. A later goal may run while the blocked one stays queued. |
+| A manual action is still running | Stop the action in Melvor if you want Pilot to take over immediately. |
+| You want to report a problem | Use **More → Copy diagnostics**. Include the Pilot and game versions, the goal you queued, and what happened. Review copied text before sharing. |
+
+## Update or uninstall
+
+To update Pilot, download and extract the new release, close Melvor, and launch it through **Start Melvor** in the new Pilot version. Check the release notes for supported game versions.
+
+To uninstall, close Melvor and Pilot, remove the `mods\SkillAdvisor` folder from the Melvor installation, and delete the Pilot executable. Keep Melvor Mod Loader installed if other mods use it.
+
+[Back to the README](../README.md) · [Release notes](https://github.com/rtzlr/Melvor-Pilot/releases/tag/v1.0.0)
