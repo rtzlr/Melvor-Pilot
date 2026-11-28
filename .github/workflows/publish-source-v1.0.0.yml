@@ -1,0 +1,24 @@
+name: Publish Melvor Pilot 1.0.0 source package
+on:
+  push:
+    branches: ['release/v1.0.0']
+    paths: ['.github/workflows/publish-source-v1.0.0.yml']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify and publish the source ZIP
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          name='MelvorPilot-1.0.0-Updater.2-Source.zip'
+          curl --fail --silent --show-error --location 'https://raw.githubusercontent.com/rtzlr/Melvor-Pilot/b052f5feb516059307b3c6a3da72f309b2656692/downloads/MelvorPilot-1.0.0-Updater.2-Source.zip' --output "$name"
+          printf '%s  %s\n' '123f0d836a67d42d3c4b7f0bf1e465447662113eea5406844b62327a13e5dafa' "$name" | sha256sum --check
+          existing="$(gh api repos/rtzlr/Melvor-Pilot/releases/tags/v1.0.0 | jq -r --arg name "$name" '.assets[] | select(.name == $name) | .digest')"
+          if [[ "$existing" == 'sha256:123f0d836a67d42d3c4b7f0bf1e465447662113eea5406844b62327a13e5dafa' ]]; then exit 0; fi
+          if [[ -n "$existing" ]]; then test "$existing" = 'sha256:c71b5a479c0348e080f5b441a1037644dc59a8232a46b89892ecd5bf84e5a46f'; fi
+          gh release upload v1.0.0 "$name" --repo 'rtzlr/Melvor-Pilot' --clobber
