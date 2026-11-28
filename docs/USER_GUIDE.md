@@ -13,7 +13,7 @@ This guide covers **Melvor Pilot 1.0.1** for **Melvor Idle 2 v0.11.7-alpha on Wi
 ## Install and connect
 
 1. Install the Steam version of Melvor Idle 2 and follow the [Melvor Mod Loader installation instructions](https://www.nexusmods.com/melvoridle2/mods/2).
-2. [Download the Windows ZIP](https://github.com/rtzlr/Melvor-Pilot/releases/download/v1.0.0/MelvorPilot-1.0.0-Updater.2.zip), extract it to a folder, and open `Melvor Pilot.exe`.
+2. [Download the Windows ZIP](https://github.com/rtzlr/Melvor-Pilot/releases/download/v1.0.1/MelvorPilot-1.0.1.zip), extract it to a folder, and open `Melvor Pilot.exe`.
 3. Close Melvor if it's already open. In Pilot, click **Start Melvor**. Pilot installs its matching automation mod and launches the game through Steam.
 4. If Pilot asks for a location, choose the folder containing `Melvor2.exe` and click **Start Melvor** again. Select your character in Melvor if prompted.
 5. Check the character name in Pilot before enabling automation or editing plans.
@@ -114,7 +114,7 @@ If the handoff says a manual action is running, stop that action in Melvor and t
 
 ## Update or uninstall
 
-The original 1.0.0 executable needs a one-time manual update. Close Pilot and Melvor, extract the [updater-enabled Windows ZIP](https://github.com/rtzlr/Melvor-Pilot/releases/download/v1.0.0/MelvorPilot-1.0.0-Updater.2.zip), and open the new executable.
+The original 1.0.0 executable needs a one-time manual update. Close Pilot and Melvor, extract the [updater-enabled Windows ZIP](https://github.com/rtzlr/Melvor-Pilot/releases/download/v1.0.1/MelvorPilot-1.0.1.zip), and open the new executable.
 
 The updater-enabled build checks GitHub at startup. To check manually, select **More → Check for updates**. If a newer build is available, close Melvor and click **Install update**. Pilot downloads and verifies the ZIP, replaces its executable, and restarts. It restores the previous executable if the new build fails to start.
 
@@ -122,4 +122,4 @@ For unattended installation, enable **Automatically install updates when Melvor 
 
 To uninstall, close Melvor and Pilot, remove the `mods\SkillAdvisor` folder from the Melvor installation, and delete the Pilot executable. Keep Melvor Mod Loader installed if other mods use it.
 
-[Back to the README](../README.md) · [Release notes](https://github.com/rtzlr/Melvor-Pilot/releases/tag/v1.0.0)
+[Back to the README](../README.md) · [Release notes](https://github.com/rtzlr/Melvor-Pilot/releases/tag/v1.0.1)
