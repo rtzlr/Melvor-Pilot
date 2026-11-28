@@ -1,0 +1,27 @@
+name: Publish Melvor Pilot 1.0.0
+on:
+  push:
+    branches: ['release/v1.0.0']
+    paths: ['.github/workflows/publish-v1.0.0.yml']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verify and publish the packaged release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          base='https://raw.githubusercontent.com/rtzlr/Melvor-Pilot/0c42647544b1c9f89de50286a6cc341584b60642/downloads'
+          curl --fail --silent --show-error --location "$base/MelvorPilot-1.0.0.zip" --output MelvorPilot-1.0.0.zip
+          curl --fail --silent --show-error --location "$base/MelvorPilot-1.0.0-Source.zip" --output MelvorPilot-1.0.0-Source.zip
+          sha256sum --check <<'CHECKSUMS'
+          1e791af790a2d2ce58c39685bdfcc48c658048394beec48083df04ef99a62f87  MelvorPilot-1.0.0.zip
+          d489c9bb4f485f527fce1583f84f25e225d98b7a6460660f70198c988f2d6c6f  MelvorPilot-1.0.0-Source.zip
+          CHECKSUMS
+          existing="$(gh api repos/rtzlr/Melvor-Pilot/git/ref/tags/v1.0.0 --jq '.object.sha' 2>/dev/null || true)"
+          if [[ -n "$existing" && "$existing" != "a454546016d5f4787927b44c2e740d97c16d0357" ]]; then exit 1; fi
+          gh release create v1.0.0 MelvorPilot-1.0.0.zip MelvorPilot-1.0.0-Source.zip --repo 'rtzlr/Melvor-Pilot' --target 'a454546016d5f4787927b44c2e740d97c16d0357' --title 'Melvor Pilot 1.0.0' --notes 'First public skilling release for Melvor Idle 2 v0.11.7-alpha on Windows. Download the Windows ZIP to run Melvor Pilot. The second ZIP contains the source. See the repository README for setup and the changelog for details.'
