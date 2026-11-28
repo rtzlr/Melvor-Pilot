@@ -57,6 +57,8 @@ pwsh -File ./work/compile.ps1 -GameDirectory 'D:\SteamLibrary\steamapps\common\M
 pwsh -File ./work/desktop/build.ps1 -Test
 ```
 
-The desktop build writes `work/desktop/Melvor Pilot.exe` and embeds the matching mod. The test switch runs the dashboard smoke test. Proprietary game and loader binaries are obtained from your installation.
+The desktop build writes `work/desktop/Melvor Pilot.exe` and embeds the matching mod. The test switch runs the unit tests, dashboard smoke test, and updater tests. Proprietary game and loader binaries are obtained from your installation.
+
+Run `pwsh -File ./work/test.ps1` for the unit tests alone. These use PowerShell's bundled compiler and do not require a game installation.
 
 See [Version history](work/desktop/CHANGELOG.txt) for the 0.x development milestones and the 1.0 release.
