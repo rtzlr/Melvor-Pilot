@@ -2,7 +2,7 @@
 
 Melvor Pilot is an unofficial Windows companion that automates skilling in Melvor Idle 2. It uses an in-game mod to read character state and start activities in the background, including while the dashboard is minimized.
 
-## Download Melvor Pilot 1.0.0
+## Download Melvor Pilot 1.0.1
 
 - **[Download for Windows (.zip)](https://github.com/rtzlr/Melvor-Pilot/releases/download/v1.0.0/MelvorPilot-1.0.0-Updater.2.zip)**. Extract the ZIP and open `Melvor Pilot.exe`.
 - [Download the source code (.zip)](https://github.com/rtzlr/Melvor-Pilot/releases/download/v1.0.0/MelvorPilot-1.0.0-Updater.2-Source.zip) if you want to inspect or build the project.
