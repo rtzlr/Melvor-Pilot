@@ -11,6 +11,9 @@ internal readonly record struct GoalQueuePolicy(bool QueueOnly, string Focus, bo
     internal bool WaitsWhenEmpty(bool hasSavedGoals)
         => QueueOnly || (UsesQueue && hasSavedGoals && !ResumeAfterQueue);
 
+    internal string UpkeepFocus(bool tendDuringFocus, string queuedSkill)
+        => QueueOnly ? queuedSkill : tendDuringFocus ? "All skills" : Focus;
+
     internal IEnumerable<GoalWorkspace.Entry> Candidates(IEnumerable<GoalWorkspace.Entry> pending)
     {
         if(!UsesQueue) return Enumerable.Empty<GoalWorkspace.Entry>();

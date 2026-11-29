@@ -7,7 +7,7 @@ internal static class UnitTests
     internal static void Run()
     {
         Action[] cases = {
-            QueueOnlyUsesFirstPendingGoal, FlexibleQueueHonorsFocusAndPriorities,
+            QueueOnlyUsesFirstPendingGoal, FlexibleQueueHonorsFocusAndPriorities, UpkeepRespectsFocusPreferenceAndQueueOnly, TemplatesUseFreshGoalIds,
             QueuePersistencePreservesOrderAndMode, QueuePersistenceRejectsBadRows,
             ProfilePathsAreIsolated, SettingsMigrateLegacyValues, SettingsRoundTrip,
             SnapshotsPreserveValues, SnapshotsRequireCompatibleBuild,
@@ -70,11 +70,34 @@ internal static class UnitTests
         Require(GoalWorkspace.QueueOnly(GoalWorkspace.Serialize(Array.Empty<GoalWorkspace.Entry>(),true).TrimEnd()),"Empty strict queues preserve mode.");
     }
 
+    static void UpkeepRespectsFocusPreferenceAndQueueOnly()
+    {
+        var policy=new GoalQueuePolicy(false,"Mining",true,true);
+        var defaults=AutomationOptions.Parse("",0);
+        Require(defaults.TendPassiveSkillsDuringFocus,"Existing profiles default to tending during skill focus.");
+        Require(policy.UpkeepFocus(defaults.TendPassiveSkillsDuringFocus,null)=="All skills","Focus allows Farming and Ranching upkeep.");
+        defaults.TendPassiveSkillsDuringFocus=false;
+        var saved=AutomationOptions.Parse(defaults.Serialize(),0);
+        Require(!saved.TendPassiveSkillsDuringFocus && policy.UpkeepFocus(saved.TendPassiveSkillsDuringFocus,null)=="Mining","Opting out restores focus-limited upkeep.");
+        policy=policy with {QueueOnly=true};
+        Require(policy.UpkeepFocus(true,null)==null && policy.UpkeepFocus(true,"Farming")=="Farming","Queue only limits upkeep to its first goal.");
+    }
+
     static void QueuePersistenceRejectsBadRows()
     {
         string valid=GoalWorkspace.Serialize(new[]{Goal(1,"Logs")});
         string invalid=valid.Replace("\t1","\t0");
         Require(GoalWorkspace.Parse(invalid+"\nnope\n"+valid+"\n"+valid).Count==1,"Reject malformed, zero-quantity, and duplicate entries.");
+    }
+
+    static void TemplatesUseFreshGoalIds()
+    {
+        var entries=new[]{Goal(1,"Logs",10),Goal(2,"Ore",5)};
+        var copy=GoalWorkspace.CopyTemplate(entries);
+        Require(copy.Select(e=>(e.Kind,e.Target,e.Quantity)).SequenceEqual(entries.Select(e=>(e.Kind,e.Target,e.Quantity))),
+            "A template keeps goal order and quantities.");
+        Require(!copy.Select(e=>e.Id).Intersect(entries.Select(e=>e.Id)).Any() && copy.Select(e=>e.Id).Distinct().Count()==2,
+            "Copied goals do not inherit completion records.");
     }
 
     static void ProfilePathsAreIsolated()

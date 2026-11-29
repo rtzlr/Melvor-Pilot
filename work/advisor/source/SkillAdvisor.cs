@@ -49,6 +49,7 @@ public sealed partial class SkillAdvisor : IMod
     List<GoalWorkspace.Entry> queue=new();
     HashSet<string> completedQueue=new(StringComparer.Ordinal);
     string queueStatus="", previewDecision="", offlineSummary="";
+    string blockerReason="", blockerAction="";
     readonly List<string> queueRows=new();
     bool offlineRequested;
     ActionStep offlineAction;
@@ -341,6 +342,7 @@ public sealed partial class SkillAdvisor : IMod
                     offlineRequested=false;
                     offlineAction=null;
                     queueStatus=previewDecision=offlineSummary="";
+                    blockerReason=blockerAction="";
                 }
                 if(ready && now>=next) {
                     if(planningEvents.Count==0) ConnectPlanningEvents(game);
@@ -377,6 +379,7 @@ public sealed partial class SkillAdvisor : IMod
                         queue=GoalWorkspace.Parse(queueText);
                         completedQueue=queueProgress.Split('\n',StringSplitOptions.RemoveEmptyEntries).ToHashSet(StringComparer.Ordinal);
                         if(changed) {
+                            blockerReason=blockerAction="";
                             if(runner.Active) runner.Stop("Goal queue changed.");
                             queueUpkeep=default;
                             interruptedAction=null;
@@ -462,7 +465,8 @@ public sealed partial class SkillAdvisor : IMod
                     using var upkeepStock=game.Entities.TryGetObjectById("MelvorBase:Bank",out var upkeepEntity) &&
                         upkeepEntity is BankEntity upkeepBank?new InventoryReservations(game,upkeepBank,primary,preparingTool,
                             PendingReservations(),runner.CurrentGoal):null;
-                    string upkeepFocus=queueOnly ? primary!=null && queueUpkeep.Id==primary.Id ? queueUpkeep.Skill : null : focus;
+                    string queuedUpkeepSkill=primary!=null && queueUpkeep.Id==primary.Id ? queueUpkeep.Skill : null;
+                    string upkeepFocus=QueuePolicy.UpkeepFocus(RuntimeState.Options.TendPassiveSkillsDuringFocus,queuedUpkeepSkill);
                     string passive = automatic && !previewOnly && !ctx.Tree.Paused && upkeepFocus!=null
                         ? PassiveSkills.PollUpkeep(game,focus:upkeepFocus,requiredProduct:queueOnly?queueUpkeep.Product:null) : "";
                     if (automatic && !runner.Active && (!waiting || (previewOnly && !ctx.Tree.Paused))) {
@@ -518,8 +522,8 @@ public sealed partial class SkillAdvisor : IMod
                         ["Purpose"]=runner.Stopping ? "Waiting for "+runner.StoppingAction+" to stop." : runner.Active ? purpose : waiting ? (ctx.Tree.Paused ? "Waiting for the game to resume." : "Waiting for the current game action to finish.") : automatic ? lastPlan : runner.Status,
                         ["Progress"]=runner.Progress,
                         ["FundingStock"]=runner.CurrentGoal?.FundingValue?.Invoke() is { } earned?$"{earned:N0} GP in saleable stock":"",["Next"]=automatic && afterStudy.Length>0 ? afterStudy : runner.Active ? runner.Next : automatic ? "Recheck available work" : "Resume automation",
-                        ["CurrentStep"]=runner.Activity,["Blocker"]=!runner.Active && automatic && choices.Count==0 &&
-                            !plannedTransaction && !waiting?lastPlan:"",
+                        ["CurrentStep"]=runner.Activity,["Blocker"]=automatic && !waiting?blockerReason:"",
+                        ["BlockerAction"]=automatic && !waiting?blockerAction:"",
                         ["Percent"]=runner.Percent.ToString(System.Globalization.CultureInfo.InvariantCulture),
                         ["Gold"]=gold?.ToString("N0") ?? "",["Health"]=health,
                         ["XP"]=began>0 ? Math.Max(0,TotalXp(game)-startingXp).ToString("N0") : "",

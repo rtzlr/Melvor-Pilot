@@ -166,18 +166,19 @@ internal static class SupplyChain
             return true;
         }
 
-        internal string DescribeMissing(string id,long desired,Func<string,long> stock)
+        internal (string Reason,string Action) DescribeMissing(string id,long desired,Func<string,long> stock)
         {
             if(locked.Contains(id) || RuntimeState.Options.BlocksConsumption(id))
-                return "Protected stock: "+id.Split(':').Last()+".";
-            if(currencies.Contains(id)) return "Insufficient spendable "+id.Split(':').Last()+".";
+                return ("Protected stock: "+id.Split(':').Last()+".","Review the bank lock and item protection in Preferences.");
+            if(currencies.Contains(id)) return ("Insufficient spendable "+id.Split(':').Last()+".","Add currency or review spending limits in Preferences.");
             string Name(string key)=>System.Text.RegularExpressions.Regex.Replace(key.Split(':').Last(),"(?<=[a-z])(?=[A-Z])"," ");
             var shortages=(sources.GetValueOrDefault(id)??Enumerable.Empty<Source>())
                 .SelectMany(source=>source.Costs.Where(cost=>stock(cost.Key)<cost.Value+InventoryReservations.HeldForWork(cost.Key)))
                 .Select(cost=>Name(cost.Key)).Distinct().Take(4).ToArray();
             string missing=$"{Math.Max(0,desired-stock(id)):N0} {Name(id)}";
-            return shortages.Length==0?"Waiting for a reachable source of "+missing+"."
-                :"Waiting for "+missing+". Check recipe inputs: "+string.Join(", ",shortages)+".";
+            string action=shortages.Length==0?"Unlock a source in Melvor or add the missing items to the bank."
+                :"Check these recipe inputs: "+string.Join(", ",shortages)+".";
+            return ("Need "+missing+"; no reachable supply route is available.",action);
         }
 
         bool Ensure(string id,long desired,Func<string,long> stock,HashSet<string> path,Ledger plan,ref int budget,Predicate<string> allowed=null)

@@ -199,24 +199,30 @@ internal sealed partial class AdvisorForm
         string queueFile=ProfileFile(GoalWorkspace.QueueFile);
         string progressFile=ProfileFile(GoalWorkspace.ProgressFile);
 
+        using(var actionsMenu=new PilotMenu())
         using(var dialog=new Form {Text="Goals and decisions",StartPosition=FormStartPosition.CenterParent,
             BackColor=Base,ForeColor=Ink,Font=Font,Icon=Icon,Size=new Size(825,660),MinimumSize=new Size(580,540),AutoScaleMode=AutoScaleMode.Dpi}) {
-            var root=new TableLayoutPanel {Dock=DockStyle.Fill,ColumnCount=1,RowCount=7,Padding=new Padding(16)};
+            var layout=new TableLayoutPanel {Dock=DockStyle.Fill,ColumnCount=1,RowCount=2,Padding=new Padding(16)};
+            layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            layout.RowStyles.Add(new RowStyle(SizeType.Percent,100));
+            var title=new Label {Text=ProfileCaption(),AutoSize=true,ForeColor=Ink,Font=new Font(Font.FontFamily,12,FontStyle.Bold),Margin=new Padding(3,0,3,10)};
+            layout.Controls.Add(title,0,0);
+            var tabs=new PilotTabs {AccessibleName="Goals and decisions views"};
+            var queuePage=tabs.AddPage("Queue");
+            var planPage=tabs.AddPage("Live plan");
+            layout.Controls.Add(tabs,0,1);
+            dialog.Controls.Add(layout);
+            var root=new TableLayoutPanel {Dock=DockStyle.Fill,ColumnCount=1,RowCount=5,Padding=new Padding(12)};
             root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-            root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-            root.RowStyles.Add(new RowStyle(SizeType.Percent,44));
-            root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-            root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-            root.RowStyles.Add(new RowStyle(SizeType.Percent,56));
-            root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-            var title=new Label {Text="Goal queue   |   "+ProfileCaption(),AutoSize=true,ForeColor=Ink,Font=new Font(Font.FontFamily,12,FontStyle.Bold)};
-            root.Controls.Add(title,0,0);
+            root.RowStyles.Add(new RowStyle(SizeType.Percent,100));
+            for(int row=0;row<3;row++) root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            queuePage.Controls.Add(root);
             string savedQueue=TryReadSetting(File.Exists(StateFile(queueFile))?queueFile:GoalWorkspace.QueueFile);
             var exclusive=new PilotCheck {Text="Queue only (run goals in order)",Checked=GoalWorkspace.QueueOnly(savedQueue),
                 AutoSize=true,ForeColor=Ink,Margin=new Padding(3,3,3,8)};
-            root.Controls.Add(exclusive,0,1);
+            root.Controls.Add(exclusive,0,0);
             var list=new ListBox {Dock=DockStyle.Fill,BackColor=Surface,ForeColor=Ink,IntegralHeight=false,AccessibleName="Goal queue"};
-            root.Controls.Add(list,0,2);
+            root.Controls.Add(list,0,1);
             var edits=new FlowLayoutPanel {Dock=DockStyle.Fill,AutoSize=true};
             var kind=new PilotSelect(GoalWorkspace.Kinds) {Width=146,AccessibleName="Goal type"};
             kind.SelectedIndex=0;
@@ -268,34 +274,60 @@ internal sealed partial class AdvisorForm
             edits.Controls.Add(kind);edits.Controls.Add(target);edits.Controls.Add(amount);
             var addGoal=WorkspaceButton("Add goal",()=>{
                 var selected=target.SelectedItem as GoalTarget;
-                if(selected==null || entries.Count>=100) {
-                    requirements.Text=entries.Count>=100?"The queue is full.":"Choose a matching target from the list.";
+                if(selected==null || entries.Count>=GoalWorkspace.MaxEntries) {
+                    requirements.Text=entries.Count>=GoalWorkspace.MaxEntries?"The queue is full.":"Choose a matching target from the list.";
                     return;
                 }
                 entries.Add(new GoalWorkspace.Entry(Guid.NewGuid().ToString("N"),(string)kind.SelectedItem,selected.Id,(int)amount.Value));
                 save.Enabled=true;populate(entries.Count-1);target.SelectedItem=null;
             });
             edits.Controls.Add(addGoal);
-            edits.Controls.Add(WorkspaceButton("Move up",()=>move(-1)));
-            edits.Controls.Add(WorkspaceButton("Move down",()=>move(1)));
-            edits.Controls.Add(WorkspaceButton("Remove",()=>{
+            var up=actionsMenu.Items.Add("Move up",null,(o,e)=>move(-1));
+            var down=actionsMenu.Items.Add("Move down",null,(o,e)=>move(1));
+            var remove=actionsMenu.Items.Add("Remove selected goal",null,(o,e)=>{
                 int i=list.SelectedIndex;if(i<0)return;
                 entries.RemoveAt(i);save.Enabled=true;populate(Math.Min(i,entries.Count-1));
-            }));
+            });
+            actionsMenu.Items.Add(new ToolStripSeparator());
+            actionsMenu.Items.Add("Save queue as template",null,(o,e)=>SaveQueueTemplate(dialog,entries));
+            actionsMenu.Items.Add("Add goals from template",null,(o,e)=>{
+                var loaded=ReadQueueTemplate(dialog,entries.Count,id=>{
+                    var item=catalog.FirstOrDefault(candidate=>candidate.Id==id);
+                    return item==null?id:item.Name;
+                });
+                if(loaded.Count==0)return;
+                entries.AddRange(loaded);save.Enabled=true;populate(entries.Count-loaded.Count);
+            });
+            actionsMenu.Items.Add(new ToolStripSeparator());
+            var offline=actionsMenu.Items.Add("Prepare offline",null,(o,e)=>SendCommand("OFFLINE"));
+            actionsMenu.Opening+=(o,e)=>{
+                up.Enabled=list.SelectedIndex>0;
+                down.Enabled=list.SelectedIndex>=0 && list.SelectedIndex<entries.Count-1;
+                remove.Enabled=list.SelectedIndex>=0;
+            };
+            var queueActions=new PilotButton {Text="Queue actions",AutoSize=true,ContextMenuStrip=actionsMenu};
+            StyleButton(queueActions);
+            queueActions.Click+=(o,e)=>actionsMenu.Open(queueActions,ToolStripDropDownDirection.AboveRight);
             save.Click+=(sender,args)=>{
+                if(queueFile!=ProfileFile(GoalWorkspace.QueueFile)) {
+                    MessageBox.Show(dialog,"The character changed. Reopen Goals and decisions to edit the current queue.","Save goal queue");
+                    return;
+                }
                 try {WriteSetting(queueFile,GoalWorkspace.Serialize(entries,exclusive.Checked));save.Enabled=false;}
                 catch(IOException error){MessageBox.Show(dialog,error.Message,"Save goal queue");}
                 catch(UnauthorizedAccessException error){MessageBox.Show(dialog,error.Message,"Save goal queue");}
             };
-            edits.Controls.Add(save);root.Controls.Add(edits,0,3);
-            root.Controls.Add(requirements,0,4);
+            root.Controls.Add(edits,0,2);
+            root.Controls.Add(requirements,0,3);
+            var controls=new FlowLayoutPanel {Dock=DockStyle.Fill,AutoSize=true,FlowDirection=FlowDirection.RightToLeft};
+            StyleButton(save,true);
+            controls.Controls.Add(save);
+            controls.Controls.Add(queueActions);
+            root.Controls.Add(controls,0,4);
             var decisions=new TextBox {Dock=DockStyle.Fill,Multiline=true,ReadOnly=true,ScrollBars=ScrollBars.Vertical,BackColor=Surface,
                 ForeColor=Ink,AccessibleName="Current decision and forecasts"};
-            root.Controls.Add(decisions,0,5);
-            var controls=new FlowLayoutPanel {Dock=DockStyle.Fill,AutoSize=true};
-            var offline=WorkspaceButton("Prepare offline",()=>SendCommand("OFFLINE"));
-            controls.Controls.Add(offline);
-            root.Controls.Add(controls,0,6);dialog.Controls.Add(root);
+            planPage.Padding=new Padding(12);
+            planPage.Controls.Add(decisions);
             dialog.FormClosing+=(sender,args)=>{
                 if(save.Enabled && MessageBox.Show(dialog,"Discard unsaved changes to the goal queue?","Unsaved goals",
                     MessageBoxButtons.OKCancel)!=DialogResult.OK)args.Cancel=true;
@@ -309,9 +341,14 @@ internal sealed partial class AdvisorForm
                 if(latest!=progress || rows!=oldRows) {progress=latest;oldRows=rows;populate(list.SelectedIndex);}
                 var data=same?workspaceState:new Dictionary<string,string>();
                 offline.Enabled=same && liveControl && Get(data,"State")!="Dry run" && Get(data,"QueueOnly")!="1";
-                string[] fields={"Queue","Decision","Forecast","Reservations","Offline","Retry","Ack"};
-                string view=String.Join("\r\n\r\n",fields.Where(k=>Get(data,k).Length>0).Select(k=>
-                    k+"\r\n"+Get(data,k).Replace("\t","\r\n")));
+                var sections=new[]{
+                    new[]{ "Current goal", "Queue" }, new[]{ "Waiting on", "Blocker" }, new[]{ "What to do next", "BlockerAction" },
+                    new[]{ "Route comparison", "Decision" }, new[]{ "Passive skills", "Passive" }, new[]{ "Expected deliveries", "Forecast" },
+                    new[]{ "Reserved items", "Reservations" }, new[]{ "Offline", "Offline" }, new[]{ "Retries", "Retry" },
+                    new[]{ "Game acknowledgement", "Ack" }
+                };
+                string view=String.Join("\r\n\r\n",sections.Where(section=>Get(data,section[1]).Length>0).Select(section=>
+                    section[0]+"\r\n"+Get(data,section[1]).Replace("\t","\r\n")));
                 if(!same)view="The connected character changed. Reopen this window for its goal queue.";
                 else if(view.Length==0)view="Start Pilot to see the current plan, sale requests, and passive deliveries.";
                 if(decisions.Text!=view)decisions.Text=view;
@@ -319,6 +356,42 @@ internal sealed partial class AdvisorForm
             using(var clock=new Timer {Interval=1000}) {
                 clock.Tick+=(sender,args)=>update();update();clock.Start();dialog.ShowDialog(this);
             }
+        }
+    }
+
+    static void SaveQueueTemplate(Form owner,List<GoalWorkspace.Entry> entries)
+    {
+        if(entries.Count==0) {
+            MessageBox.Show(owner,"Add a goal to the queue first.","Save queue template");
+            return;
+        }
+        using(var dialog=new SaveFileDialog {Filter="Melvor Pilot queue template (*.txt)|*.txt",FileName="Goal queue.txt"}) {
+            if(dialog.ShowDialog(owner)!=DialogResult.OK)return;
+            try { File.WriteAllText(dialog.FileName,GoalWorkspace.Serialize(entries),new UTF8Encoding(false)); }
+            catch(IOException error) { MessageBox.Show(owner,error.Message,"Save queue template"); }
+            catch(UnauthorizedAccessException error) { MessageBox.Show(owner,error.Message,"Save queue template"); }
+        }
+    }
+
+    static List<GoalWorkspace.Entry> ReadQueueTemplate(Form owner,int existing,Func<string,string> displayName)
+    {
+        using(var dialog=new OpenFileDialog {Filter="Melvor Pilot queue template (*.txt)|*.txt"}) {
+            if(dialog.ShowDialog(owner)!=DialogResult.OK)return new List<GoalWorkspace.Entry>();
+            try {
+                if(new FileInfo(dialog.FileName).Length>128*1024) throw new IOException("The template is too large.");
+                var template=GoalWorkspace.Parse(File.ReadAllText(dialog.FileName));
+                if(template.Count==0) throw new IOException("The template contains no valid goals.");
+                if(template.Count+existing>GoalWorkspace.MaxEntries) throw new IOException("This template will not fit in the queue.");
+                var preview=template.Take(8).Select(entry=>
+                    new GoalWorkspace.Entry(entry.Id,entry.Kind,displayName(entry.Target),entry.Quantity).ToString());
+                string summary=string.Join(Environment.NewLine,preview)+(template.Count>8?"\n… and "+(template.Count-8)+" more":"");
+                if(MessageBox.Show(owner,"Add "+template.Count+" goals to the end of the queue?\n\n"+summary,"Queue template",
+                    MessageBoxButtons.OKCancel)==DialogResult.OK)
+                    return GoalWorkspace.CopyTemplate(template);
+            }
+            catch(IOException error) { MessageBox.Show(owner,error.Message,"Read queue template"); }
+            catch(UnauthorizedAccessException error) { MessageBox.Show(owner,error.Message,"Read queue template"); }
+            return new List<GoalWorkspace.Entry>();
         }
     }
 
@@ -369,7 +442,7 @@ internal sealed partial class AdvisorForm
 
     void CopyDiagnostics()
     {
-        string[] keys={"State","Focus","QueueOnly","Activity","Lane","Purpose","Next","Decision","Forecast","Retry","Warning","Reservations","QueueRows"};
+        string[] keys={"State","Focus","QueueOnly","Activity","Lane","Purpose","Next","Blocker","BlockerAction","Decision","Passive","Forecast","Retry","Warning","Reservations","QueueRows"};
         string report="Melvor Pilot "+PilotSession.Build+"\r\n"+String.Join("\r\n",keys.Select(k=>k+"  "+Get(workspaceState,k)
             .Replace('\u001e','\n').Replace('\u001f',' ').Replace("\t"," | ")));
         try {Clipboard.SetText(report);}

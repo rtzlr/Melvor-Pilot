@@ -13,8 +13,8 @@ using System.Windows.Forms;
 [assembly: AssemblyProduct("Melvor Pilot")]
 [assembly: AssemblyDescription("Skilling automation for Melvor Idle 2")]
 [assembly: AssemblyCompany("Melvor Pilot")]
-[assembly: AssemblyVersion("1.0.1.0")]
-[assembly: AssemblyFileVersion("1.0.1.0")]
+[assembly: AssemblyVersion("1.0.2.0")]
+[assembly: AssemblyFileVersion("1.0.2.0")]
 
 internal sealed partial class AdvisorForm : Form {
     string game, startupMessage, savedCharacter, lastSavePath, liveCharacter, liveSaveId;
@@ -39,7 +39,6 @@ internal sealed partial class AdvisorForm : Form {
     readonly Label identity = new Label();
     readonly Label nowGoal = new Label(), nowNext = new Label(), attention = new Label();
     readonly FlowLayoutPanel saleActions = new FlowLayoutPanel{AutoSize=true,WrapContents=true};
-    readonly PilotButton detailsToggle = new PilotButton{Text="Details",AutoSize=true};
     bool expandedDetails;
     readonly PilotSelect focusPicker = new PilotSelect("All skills","Agility","Astrology","Beastcrafting","Cooking","Crafting",
         "Farming","Firemaking","Fishing","Fletching","Herblore","Hunting","Mining","Ranching","Runecrafting","Smithing",
@@ -138,7 +137,7 @@ internal sealed partial class AdvisorForm : Form {
         readiness.SizeChanged+=(o,e)=>{foreach(var row in new[]{setupGame,setupLoader,setupCharacter})row.MaximumSize=new Size(Math.Max(90,readiness.ClientSize.Width-177),0);};
         details.Dock=DockStyle.Top;details.AutoSize=true;details.ColumnCount=2;details.Padding=new Padding(14,8,9,8);details.BackColor=Surface;
         details.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute,140));details.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));
-        AddRow("Purpose","Goal");AddRow("Progress","Progress");AddRow("Next","Next action");
+        AddRow("Progress","Progress");
         AddRow("ETA","Time remaining");AddRow("Health","Health & food");AddRow("Bank","Bank capacity");
         AddRow("Priority","Bot priority");AddRow("Tools","Skill upgrade queue");AddRow("Ack","Game acknowledgement");AddRow("Warning","Settings warning");AddRow("Rates","Observed rates");AddRow("Passive","Passive skills");AddRow("Upgrade","Latest transaction");
         AddRow("Forecast","Passive deliveries");AddRow("Reservations","Reserved inventory");
@@ -164,15 +163,21 @@ internal sealed partial class AdvisorForm : Form {
         goals.Click+=(o,e)=>ShowWorkspace();
         StyleButton(automation);
         automation.Click+=(o,e)=>ShowAutomation();
-        StyleButton(detailsToggle);
-        detailsToggle.Click+=(o,e)=>{expandedDetails=!expandedDetails;detailsToggle.Text=expandedDetails?"Hide details":"Details";RefreshData();};
-        buttons.Controls.Add(goals);buttons.Controls.Add(automation);buttons.Controls.Add(detailsToggle);
+        buttons.Controls.Add(goals);buttons.Controls.Add(automation);
         var more=new PilotButton {Text="More",AutoSize=true};
         StyleButton(more);
         var menu=new PilotMenu();
         more.ContextMenuStrip=menu;
+        var detailsCommand=new ToolStripMenuItem("Show session details");
+        detailsCommand.Click+=(o,e)=>{
+            expandedDetails=!expandedDetails;
+            detailsCommand.Text=expandedDetails?"Hide session details":"Show session details";
+            RefreshData();
+        };
+        menu.Items.Add(detailsCommand);
         menu.Items.Add("Activity log",null,(o,e)=>ShowHistory());
-        menu.Items.Add("Settings",null,(o,e)=>ShowSettings());
+        menu.Items.Add("Setup and startup",null,(o,e)=>ShowSettings());
+        menu.Items.Add(new ToolStripSeparator());
         menu.Items.Add("Copy diagnostics",null,(o,e)=>CopyDiagnostics());
         menu.Items.Add("Check for updates",null,(o,e)=>CheckPilotUpdates(true));
         menu.Items.Add("About",null,(o,e)=>ShowWelcome(false));
@@ -381,16 +386,16 @@ internal sealed partial class AdvisorForm : Form {
             string goal=Get(data,"Purpose"), following=Get(data,"Next"), lane=Get(data,"Lane");
             string fundingStock=Get(data,"FundingStock");
             if(fundingStock.Length>0) following+="  |  "+fundingStock;
-            nowGoal.Text=goal.Length>0?"Goal  "+goal:"";
-            nowNext.Text=following.Length>0?"Next  "+following:"";
-            nowGoal.Visible=goal.Length>0;
-            nowNext.Visible=following.Length>0;
             saleActions.Visible=liveControl && Get(data,"SaleToken").Length>0 && state!="Paused" && state!="Dry run";
-            string blocker=Get(data,"QueueRows").Split('\u001e').Select(row=>row.Split('\u001f'))
-                .Where(row=>row.Length==3 && row[1]=="Needs you").Select(row=>row[2]).FirstOrDefault();
-            if(String.IsNullOrEmpty(blocker)) blocker=Get(data,"Blocker");
-            attention.Text=saleActions.Visible?"Needs attention  Bank sale approval":String.IsNullOrEmpty(blocker)?"":"Needs attention  "+blocker;
+            string blocker=Get(data,"Blocker"), remedy=Get(data,"BlockerAction");
+            bool showBlocker=!String.IsNullOrEmpty(blocker) && !saleActions.Visible;
+            nowGoal.Text=goal.Length>0?"Goal  "+goal:"";
+            nowGoal.Visible=goal.Length>0 && (!showBlocker || !goal.Contains(blocker));
+            attention.Text=saleActions.Visible?"Needs attention  Bank sale approval":showBlocker?blocker:"";
             attention.Visible=attention.Text.Length>0;
+            string nextText=showBlocker && remedy.Length>0?remedy:following;
+            nowNext.Text=nextText.Length>0?"Next  "+nextText:"";
+            nowNext.Visible=nextText.Length>0;
             rune.SetState(state);
             int percent;
             meter.SetPercent(Int32.TryParse(Get(data,"Percent"),out percent)?percent:-1);

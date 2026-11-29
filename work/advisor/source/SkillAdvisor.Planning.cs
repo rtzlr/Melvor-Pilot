@@ -69,6 +69,12 @@ public sealed partial class SkillAdvisor
                 return new(null,entry,plan.Skill,plan.Level);
             }
             Status(plan.Kind==WorkspacePlanner.Decision.NeedsPlayer?"Needs you":"Waiting",plan.Message);
+            if(blockerReason.Length==0 && (queueOnly || plan.Kind==WorkspacePlanner.Decision.NeedsPlayer)) {
+                blockerReason=plan.Message;
+                blockerAction=plan.NextStep??(plan.Kind==WorkspacePlanner.Decision.NeedsPlayer
+                    ?"Check the selected goal and its requirements in Melvor."
+                    :"Pilot will recheck this goal as your game state changes.");
+            }
             if(queueOnly) {
                 queueStatus=entry+"\t"+plan.Message;
                 return new("Queue waiting: "+plan.Message);
@@ -108,6 +114,9 @@ public sealed partial class SkillAdvisor
                 description=recovery.Transaction??recovery.Funding.Name;
                 proposal=emergency;
             } else if(queueOnly) {
+                int missingSlots=BankSpace.OutputSlotsNeeded(targetBank,choices[0].Train);
+                blockerReason=choices[0].Train.Name+" needs more bank space.";
+                blockerAction=$"Free {missingSlots:N0} bank slot{(missingSlots==1?"":"s")} so Pilot can resume.";
                 choices.Clear();
                 return "Queue waiting: not enough bank space for the next step.";
             }
@@ -172,6 +181,7 @@ public sealed partial class SkillAdvisor
         buyingTools=false;
         plannedTransaction=false;
         transactionPriority=0;
+        blockerReason=blockerAction="";
         string Transaction(string description,int priority=0)
         {
             plannedTransaction=true;
@@ -487,6 +497,8 @@ public sealed partial class SkillAdvisor
         if(queueOnly) {
             queueRows.Add(selectedQueueId+"\u001fWaiting\u001f"+unable);
             queueStatus+="\t"+unable;
+            blockerReason=unable;
+            blockerAction="Check the skill's unlocks and supplies in Melvor. Pilot will recheck this goal.";
             return "Queue waiting: "+unable;
         }
         return unable;
