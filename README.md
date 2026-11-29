@@ -7,7 +7,7 @@ Melvor Pilot is an unofficial Windows companion for Melvor Idle 2 skilling. Let 
 - **[Download for Windows (.zip)](https://github.com/rtzlr/Melvor-Pilot/releases/download/v1.0.3/MelvorPilot-1.0.3.zip)**. Extract the ZIP and open `Melvor Pilot.exe`.
 - [Download the source code (.zip)](https://github.com/rtzlr/Melvor-Pilot/releases/download/v1.0.3/MelvorPilot-1.0.3-Source.zip) if you want to inspect or build the project.
 
-Pilot checks GitHub Releases for updates at startup. Use **More → Check for updates** to install v1.0.3 from an updater-enabled build. Automatic installation can be enabled in the update window and waits for Melvor to close.
+Pilot checks GitHub Releases for updates at startup. Use **More → Check for updates** to check for and install new versions automatically. Updater sourcecode can be viewed at [here(]https://github.com/rtzlr/Melvor-Pilot/blob/main/work/desktop/PilotUpdates.cs)
 
 [User guide](docs/USER_GUIDE.md) · [Quick installation](#install-and-start) · [Release notes](https://github.com/rtzlr/Melvor-Pilot/releases/tag/v1.0.3)
 
