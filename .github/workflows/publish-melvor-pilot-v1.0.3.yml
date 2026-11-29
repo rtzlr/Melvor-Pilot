@@ -1,0 +1,40 @@
+name: Publish Melvor Pilot 1.0.3
+on:
+  push:
+    branches:
+      - release-publish/v1.0.3
+    paths:
+      - '.v1.0.3-packages/**'
+permissions:
+  contents: write
+concurrency: publish-melvor-pilot-v1.0.3
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    if: github.repository == 'rtzlr/Melvor-Pilot'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Verify packages and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: rtzlr/Melvor-Pilot
+          TAG: v1.0.3
+          TARGET: b72e52bec431c47d8385a3af991fa8f444f6429e
+        run: |
+          set -euo pipefail
+          mkdir -p release
+          cat .v1.0.3-packages/windows.* > release/MelvorPilot-1.0.3.zip
+          cat .v1.0.3-packages/source.* > release/MelvorPilot-1.0.3-Source.zip
+          (
+            cd release
+            printf '%s  %s\n' 9ef9dfee100fe6afbe6a4851c3a807f6b9fcdf3d24e72852210ab0c7f3635621 MelvorPilot-1.0.3.zip 19435277406bcc85b8f2b5ad892d634e4642e5de4d1f13c33bef38443e515071 MelvorPilot-1.0.3-Source.zip | sha256sum --check
+            unzip -tq MelvorPilot-1.0.3.zip
+            unzip -tq MelvorPilot-1.0.3-Source.zip
+          )
+          tag_ref="$(git ls-remote origin "refs/tags/$TAG" "refs/tags/$TAG^{}")"
+          if [ -n "$tag_ref" ] && ! printf '%s\n' "$tag_ref" | cut -f1 | grep -Fxq "$TARGET"; then
+            echo "Existing tag does not point to the tested source." >&2
+            exit 1
+          fi
+          gh release create "$TAG" --draft --target "$TARGET" --title "Melvor Pilot 1.0.3" --notes-file .v1.0.3-packages/notes.md release/*.zip
+          gh release edit "$TAG" --draft=false --latest
