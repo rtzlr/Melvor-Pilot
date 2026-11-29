@@ -1,6 +1,6 @@
 # Melvor Pilot
 
-Melvor Pilot is an unofficial Windows companion that automates skilling in Melvor Idle 2. It uses an in-game mod to read character state and start activities in the background, including while the dashboard is minimized.
+Melvor Pilot is an unofficial Windows companion for Melvor Idle 2 skilling. Let Pilot plan and run your progression, give it a list of goals to work through, or preview what it would do next. Automation runs in the background through an in-game mod, including while the dashboard is minimized.
 
 ## Download Melvor Pilot 1.0.2
 
@@ -13,6 +13,15 @@ Pilot checks GitHub Releases for updates at startup. Use **More → Check for up
 
 <img width="984" height="378" alt="image" src="https://github.com/user-attachments/assets/63c6b711-f1c0-4716-8b72-ec524b3f77ca" />
 
+
+## Choose how much to automate
+
+| How you want to play | What to set in Pilot |
+| --- | --- |
+| **Let Pilot run progression** | Select **All skills**, turn off **Queue only**, and leave the queue empty. Pilot chooses goals and works on the skills, unlocks, upgrades, and supplies needed for them according to your preferences. Pick a specific **Skill focus** to narrow training to that skill and the activities that support it. |
+| **Work through your own goals** | In **Goals and decisions > Queue**, add targets such as a skill level, an item stockpile, or a shop upgrade. Enable **Queue only** and click **Save queue**. Pilot handles prerequisites, works through your goals in order, and waits if the first unfinished goal is blocked or the list is complete. |
+| **Mix your goals with automatic progression** | Use **All skills** and leave **Queue only** off. Pilot normally prioritizes runnable queued goals and can continue with automatic progression if none are runnable. Change that priority under **Preferences > Goals**. |
+| **Preview decisions with Dry run** | Enable **Preferences > Safety > Dry run**, and apply preferences. Start or resume Pilot with your character loaded, then open **Goals and decisions > Live plan**. Inspect the goal Pilot would pick, its next step, route comparisons, and blockers where available. Dry run works with automatic progression or your own queue and previews decisions without carrying them out. |
 
 ## What it can do
 
@@ -32,13 +41,13 @@ Pilot checks GitHub Releases for updates at startup. Use **More → Check for up
 4. Close Melvor if it is already open and click **Start Melvor** in Pilot to install the matching automation mod and launch through Steam. If discovery fails, choose `Melvor2.exe` under **More > Setup and startup**.
 5. Select your character in the game if prompted. To review options before starting automation, enable **Start Melvor with the bot paused** under **More > Setup and startup**.
 
-Use **All skills** for the goal queue and autonomous progression. Runnable queued goals take precedence by default. Turn that preference off to put reachable unlocks and passive projects first. Specific skill focus limits training to that skill and supporting activities. Routine Farming and Ranching upkeep can continue during focus. Change this under **Preferences > Passive**.
+Routine Farming and Ranching upkeep can continue during skill focus. Change this under **Preferences > Passive**.
 
 Minimizing Pilot keeps automation running. Closing Pilot ends the automation session. To reconnect while Melvor is running, open Pilot and click **Start bot**. If the dashboard reports a mismatched mod, close the game and use **Start Melvor** again.
 
 ## Goals and decisions
 
-Queue targets such as skill levels, item stock, and shop upgrades. Enable **Queue only** and click **Save queue** to run your goals in order and idle if the next goal is blocked or the list is finished. Use **Live plan** to see route comparisons, blockers, and recovery steps. Save or load reusable queues under **Queue actions**. The [Goals and decisions walkthrough](docs/USER_GUIDE.md#goals-and-decisions) explains both queue modes and all eight goal types.
+Use **Queue** to add, reorder, or remove your targets. Save or load reusable queues under **Queue actions**. Open **Live plan** to see what Pilot is working toward, compare routes, or find out how to resolve a blocker. The [Goals and decisions walkthrough](docs/USER_GUIDE.md#goals-and-decisions) explains both queue modes and all eight goal types.
 
 ## Preferences and support
 
