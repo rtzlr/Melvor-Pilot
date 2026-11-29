@@ -18,8 +18,12 @@ internal static class FoodSkills
     {
         internal Func<long> Observe { get; init; }
     }
-    sealed record Option(string Skill, ExperienceComponent Experience, ActionStep Step,
-        double Xp, double Seconds, Dictionary<string,long> Costs, double XpMultiplier);
+    internal sealed record Option(string Skill, ExperienceComponent Experience, ActionStep Step,
+        double Xp, double Seconds, Dictionary<string,long> Costs, double XpMultiplier)
+    {
+        internal object Recipe { get; init; }
+        internal GamesByMalcs.Melvor2.Conditions.ConditionGroup[] Gates { get; init; }
+    }
 
     static bool Open(Game game,string id) =>
         game.Data.GetDataRegistryOutput<SkillNavigationOption>().TryGetObjectById(id,out var page)
@@ -201,23 +205,24 @@ internal static class FoodSkills
         return null;
     }
 
-    static IEnumerable<Option> Actions(Game game,BankEntity bank)
+    internal static IEnumerable<Option> Actions(Game game,BankEntity bank,bool includeLocked=false)
     {
-        if (game.Entities.TryGetObjectById("MelvorBase:Fishing",out var entity) && entity is FishingEntity fish && Open(game,fish.Id))
+        if (game.Entities.TryGetObjectById("MelvorBase:Fishing",out var entity) && entity is FishingEntity fish && (includeLocked || Open(game,fish.Id)))
         {
             foreach(var spot in fish.Action.Recipes.Values)
             {
                 var step=FishingStep(fish,spot,bank);
-                if (step.CanStart()) yield return new("Fishing",fish.Experience,step,spot.Stats.Experience.XpToAdd.Value,FishingSeconds(spot),new(),1+spot.Stats.Experience.PercentXPGained.Total.Value);
+                if (includeLocked || step.CanStart()) yield return new("Fishing",fish.Experience,step,spot.Stats.Experience.XpToAdd.Value,FishingSeconds(spot),new(),1+spot.Stats.Experience.PercentXPGained.Total.Value) {
+                    Recipe=spot.Recipe,Gates=new[]{spot.Recipe.Requirements,spot.Recipe.DisplayRequirements,spot.Recipe.Location.Requirements,spot.Recipe.Location.DisplayRequirements} };
             }
         }
-        if (game.Entities.TryGetObjectById("MelvorBase:Cooking",out entity) && entity is CookingEntity cooking && Open(game,cooking.Id))
+        if (game.Entities.TryGetObjectById("MelvorBase:Cooking",out entity) && entity is CookingEntity cooking && (includeLocked || Open(game,cooking.Id)))
         {
             var action=cooking.Action;
             foreach(var r in action.ActiveRecipes.Values)
             {
                 bool Unlocked()=>(r.Requirements?.AreMet != false) && (r.DisplayRequirements?.AreMet != false) && (r.Category.Requirements?.AreMet != false) && (r.Category.DisplayRequirements?.AreMet != false);
-                if (!Unlocked()) continue;
+                if (!includeLocked && !Unlocked()) continue;
                 bool Safe()=>r.Stats.ItemCost.Values.All(n=>!RuntimeState.Options.BlocksConsumption(n.Value.Item.Id) &&
                     !bank.Inventory.Stacks.Any(s=>s.Item==n.Value.Item && s.IsLocked));
                 bool Ready()=>Unlocked() && Safe() && action.CanCreateRecipe(r);
@@ -228,10 +233,11 @@ internal static class FoodSkills
                     Outputs=r.Stats.Products.Values.Where(n=>n.Value.Chance>0).Select(n=>n.Value.Item).Distinct().ToArray() };
                 var s=r.Stats;
                 yield return new("Cooking",cooking.Experience,step,s.Experience.XpToAdd.Value*Math.Clamp(s.SuccessChance.Value,0,1),
-                    s.Interval.Value/1000,Costs(s.ItemCost.Values.Select(v=>v.Value),s.CurrencyCost.Values.Select(v=>v.Value)),1+s.Experience.PercentXPGained.Total.Value);
+                    s.Interval.Value/1000,Costs(s.ItemCost.Values.Select(v=>v.Value),s.CurrencyCost.Values.Select(v=>v.Value)),1+s.Experience.PercentXPGained.Total.Value) {
+                    Recipe=r.Recipe,Gates=new[]{r.Requirements,r.DisplayRequirements,r.Category.Requirements,r.Category.DisplayRequirements} };
             }
         }
-        if (game.Entities.TryGetObjectById("MelvorBase:Herblore",out entity) && entity is HerbloreEntity herbs && Open(game,herbs.Id))
+        if (game.Entities.TryGetObjectById("MelvorBase:Herblore",out entity) && entity is HerbloreEntity herbs && (includeLocked || Open(game,herbs.Id)))
         {
             var action=herbs.Action;
             foreach(var r in action.ActiveRecipes.Values)
@@ -239,7 +245,7 @@ internal static class FoodSkills
                 var group=r.Recipe.PotionGroup;
                 bool Unlocked()=>(r.Requirements?.AreMet != false) && (r.DisplayRequirements?.AreMet != false) && (r.Category.Requirements?.AreMet != false)
                     && (r.Category.DisplayRequirements?.AreMet != false) && (group.Requirements?.AreMet != false) && (group.DisplayRequirements?.AreMet != false);
-                if(!Unlocked())continue;
+                if(!includeLocked && !Unlocked())continue;
                 bool Safe()=>r.Stats.ItemCost.Values.All(n=>!RuntimeState.Options.BlocksConsumption(n.Value.Item.Id) &&
                     !bank.Inventory.Stacks.Any(s=>s.Item==n.Value.Item && s.IsLocked)) &&
                     r.Stats.CurrencyCost.Values.All(n=>RuntimeState.Spendable(bank.Wallet.GetQuantity(n.Value.Currency),
@@ -253,7 +259,8 @@ internal static class FoodSkills
                 var s=r.Stats;
                 yield return new("Herblore",herbs.Experience,step,s.Experience.XpToAdd.Value,
                     (s.PreparingInterval.Value+s.HeatingInterval.Value+s.StirringInterval.Value+s.BottlingInterval.Value)/1000,
-                    Costs(s.ItemCost.Values.Select(v=>v.Value),s.CurrencyCost.Values.Select(v=>v.Value)),1+s.Experience.PercentXPGained.Total.Value);
+                    Costs(s.ItemCost.Values.Select(v=>v.Value),s.CurrencyCost.Values.Select(v=>v.Value)),1+s.Experience.PercentXPGained.Total.Value) {
+                    Recipe=r.Recipe,Gates=new[]{r.Requirements,r.DisplayRequirements,r.Category.Requirements,r.Category.DisplayRequirements,group.Requirements,group.DisplayRequirements} };
             }
         }
     }

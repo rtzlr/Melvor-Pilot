@@ -19,7 +19,7 @@ internal static class ThievingTools
         _ => 0
     };
 
-    static ConditionGroup[] Gates(ThievingRecipe recipe) => new[]{
+    internal static ConditionGroup[] Gates(ThievingRecipe recipe) => new[]{
         recipe.Requirements,recipe.AccessRequirements,recipe.DisplayRequirements,
         recipe.Category?.Requirements,recipe.Category?.DisplayRequirements
     };

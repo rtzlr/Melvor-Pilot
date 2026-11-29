@@ -1,3 +1,9 @@
+1.0.3 | Mastery mode | 29 Nov 2026
+
+- Added Mastery mode for a selected skill or all supported skilling guilds. Pilot plans from native Guild tasks, trains prerequisites, and gathers or crafts cross-skill supplies.
+- Moved the automation mode selector to the main window. Queue only takes precedence, while Mastery pauses flexible queues.
+- Added Mastery plans and blockers to Live plan and Dry run. Guild points and rank goals use the same task planner.
+
 1.0.2 | Dashboard, goal blockers, and passive upkeep | 29 Nov 2026
 
 - Simplified the dashboard and grouped preferences by purpose. Session details are available under More.

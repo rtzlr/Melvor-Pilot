@@ -1,15 +1,15 @@
 # Melvor Pilot
 
-Melvor Pilot is an unofficial Windows companion for Melvor Idle 2 skilling. Let Pilot plan and run your progression, give it a list of goals to work through, or preview what it would do next. Automation runs in the background through an in-game mod, including while the dashboard is minimized.
+Melvor Pilot is an unofficial Windows companion for Melvor Idle 2 skilling. Let Pilot plan and run your progression, give it a list of goals, work through Mastery Guild tasks, or preview its next decision. Automation runs in the background through an in-game mod, including while the dashboard is minimized.
 
-## Download Melvor Pilot 1.0.2
+## Download Melvor Pilot 1.0.3
 
-- **[Download for Windows (.zip)](https://github.com/rtzlr/Melvor-Pilot/releases/download/v1.0.2/MelvorPilot-1.0.2.zip)**. Extract the ZIP and open `Melvor Pilot.exe`.
-- [Download the source code (.zip)](https://github.com/rtzlr/Melvor-Pilot/releases/download/v1.0.2/MelvorPilot-1.0.2-Source.zip) if you want to inspect or build the project.
+- **[Download for Windows (.zip)](https://github.com/rtzlr/Melvor-Pilot/releases/download/v1.0.3/MelvorPilot-1.0.3.zip)**. Extract the ZIP and open `Melvor Pilot.exe`.
+- [Download the source code (.zip)](https://github.com/rtzlr/Melvor-Pilot/releases/download/v1.0.3/MelvorPilot-1.0.3-Source.zip) if you want to inspect or build the project.
 
-Pilot checks GitHub Releases for updates at startup. Use **More → Check for updates** to install v1.0.2 from an updater-enabled build. Automatic installation can be enabled in the update window and waits for Melvor to close.
+Pilot checks GitHub Releases for updates at startup. Use **More → Check for updates** to install v1.0.3 from an updater-enabled build. Automatic installation can be enabled in the update window and waits for Melvor to close.
 
-[User guide](docs/USER_GUIDE.md) · [Quick installation](#install-and-start) · [Release notes](https://github.com/rtzlr/Melvor-Pilot/releases/tag/v1.0.2)
+[User guide](docs/USER_GUIDE.md) · [Quick installation](#install-and-start) · [Release notes](https://github.com/rtzlr/Melvor-Pilot/releases/tag/v1.0.3)
 
 <img width="984" height="378" alt="image" src="https://github.com/user-attachments/assets/63c6b711-f1c0-4716-8b72-ec524b3f77ca" />
 
@@ -21,7 +21,10 @@ Pilot checks GitHub Releases for updates at startup. Use **More → Check for up
 | **Let Pilot run progression** | Select **All skills**, turn off **Queue only**, and leave the queue empty. Pilot chooses goals and works on the skills, unlocks, upgrades, and supplies needed for them according to your preferences. Pick a specific **Skill focus** to narrow training to that skill and the activities that support it. |
 | **Work through your own goals** | In **Goals and decisions > Queue**, add targets such as a skill level, an item stockpile, or a shop upgrade. Enable **Queue only** and click **Save queue**. Pilot handles prerequisites, works through your goals in order, and waits if the first unfinished goal is blocked or the list is complete. |
 | **Mix your goals with automatic progression** | Use **All skills** and leave **Queue only** off. Pilot normally prioritizes runnable queued goals and can continue with automatic progression if none are runnable. Change that priority under **Preferences > Goals**. |
-| **Preview decisions with Dry run** | Enable **Preferences > Safety > Dry run**, and apply preferences. Start or resume Pilot with your character loaded, then open **Goals and decisions > Live plan**. Inspect the goal Pilot would pick, its next step, route comparisons, and blockers where available. Dry run works with automatic progression or your own queue and previews decisions without carrying them out. |
+| **Work on Mastery Guild tasks** | Choose **Mode > Mastery** on the dashboard and select a skill or **All skills**. Pilot works on the Guild's tasks and can train, gather, or craft in other skills to prepare. |
+| **Preview decisions with Dry run** | Enable **Preferences > Safety > Dry run** and apply preferences. Start or resume Pilot with your character loaded, then open **Goals and decisions > Live plan**. Inspect the goal Pilot would pick, its next step, route comparisons, and blockers where available. Dry run works with automatic progression, Mastery, or your own queue and previews decisions without carrying them out. |
+
+[Mastery mode walkthrough](docs/USER_GUIDE.md#use-mastery-mode)
 
 ## What it can do
 
@@ -51,7 +54,7 @@ Use **Queue** to add, reorder, or remove your targets. Save or load reusable que
 
 ## Preferences and support
 
-Review bank sale and item protection settings before enabling sale automation. Use the in-game bank lock for items you want to protect. Settings and progress are stored locally. Combat is outside the scope of this release.
+Review bank sale and item protection settings before enabling sale automation. Use the in-game bank lock for items you want to protect. Settings and progress are stored locally. Combat prerequisites such as the Fletching and Runecrafting unlocks are completed in Melvor.
 
 For a bug report, copy **More > Copy diagnostics** and include the Pilot version, game version, skill focus, and what you expected to happen. Review the copied text before posting it.
 

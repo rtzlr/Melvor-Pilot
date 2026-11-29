@@ -6,6 +6,7 @@ using GamesByMalcs.Melvor2;
 using GamesByMalcs.Melvor2.Components.Experience;
 using GamesByMalcs.Melvor2.Data.Currencies;
 using GamesByMalcs.Melvor2.Entities.Bank;
+using GamesByMalcs.Melvor2.Entities.Farming;
 using GamesByMalcs.Melvor2.Entities.Combat.Statistics;
 
 public sealed partial class SkillAdvisor
@@ -83,6 +84,69 @@ public sealed partial class SkillAdvisor
         return default;
     }
 
+    FarmingRecipe masteryCrop;
+    string masteryTask;
+
+    bool MasteryMode=>!queueOnly && RuntimeState.Options.Priority==AutomationOptions.MasteryMode;
+
+    string PlanMastery(Game game,BankEntity bank,Lazy<List<SkillCandidate>> training,bool commit,
+        string activeFunding,Func<string,int,string> transaction)
+    {
+        const int priority=1;
+        var entry=new GoalWorkspace.Entry("mastery","Mastery",focus,0);
+        var plan=WorkspacePlanner.Plan(game,bank,entry,commit,AvailableRoute,preferredMasteryTask:masteryTask);
+        masteryTask=plan.MasteryTaskId;
+        purpose=plan.Message;
+        masteryCrop=plan.PassiveCrop;
+        if(plan.Kind==WorkspacePlanner.Decision.Transaction) return transaction(plan.Message,priority);
+        if(AvailableGoal(plan.Goal)) {
+            choices.Add(plan.Goal with {Priority=priority});
+            return purpose;
+        }
+        if(plan.Skill!=null) {
+            var work=UnlockSkills.Prepare(game,bank,()=>training.Value,AvailableGoal,AvailableRoute,commit,activeFunding,plan.Skill);
+            if(work.Transaction!=null) return transaction(work.Transaction,priority);
+            if(AvailableGoal(work.Goal)) {
+                QueueIntermediate(work.Goal with {Priority=priority});
+                return purpose;
+            }
+            if(plan.Skill is "Farming" or "Ranching" or "Herblore") {
+                var upkeep=PassiveSkills.PrepareFocused(game,bank,AvailableGoal,AvailableRoute,commit,activeFunding,plan.Skill);
+                if(upkeep.Transaction!=null) return transaction(upkeep.Transaction,priority);
+                if(AvailableGoal(upkeep.Goal)) {
+                    QueueIntermediate(upkeep.Goal with {Priority=priority});
+                    return purpose;
+                }
+            }
+            var prerequisite=training.Value.Where(c=>c.Skill==plan.Skill && AvailableGoal(c.Goal))
+                .OrderBy(c=>c.EstimatedSeconds+c.SupplySeconds).FirstOrDefault();
+            if(prerequisite!=null) {
+                var experience=game.LeveledEntities.FirstOrDefault(s=>s.LocalId==plan.Skill)?.Experience;
+                var goal=prerequisite.Goal;
+                if(plan.Level>0 && experience!=null && !goal.IsIntermediate) {
+                    // Honor the prerequisite even if the route was sized for a later milestone.
+                    var oldComplete=goal.Complete;
+                    goal=goal with {Complete=()=>experience.Level>=plan.Level || oldComplete()};
+                }
+                QueueIntermediate(goal with {Priority=priority,TrainingSkill=prerequisite.Skill,
+                    NextAction="Recheck the Mastery Guild task"});
+                return purpose;
+            }
+            if(plan.Skill=="Hunting" && SpecialSkills.HuntSupplyLevel(game,bank) is { } level) {
+                var preparation=training.Value.FirstOrDefault(c=>c.Skill==level.Component.Entity.LocalId && AvailableGoal(c.Goal));
+                if(preparation!=null) {
+                    QueueIntermediate(preparation.Goal with {Priority=priority,NextAction="Craft the required Hunting traps"});
+                    return purpose;
+                }
+            }
+        }
+        if(!plan.Complete) {
+            blockerReason=purpose;
+            blockerAction=plan.NextStep??"Pilot will recheck the Mastery Guild task when requirements change.";
+        }
+        return purpose;
+    }
+
     string CompleteQueueGoal(GoalWorkspace.Entry entry)
     {
         completedQueue.Add(entry.Id);
@@ -141,7 +205,7 @@ public sealed partial class SkillAdvisor
         {
             var planner=new SkillAdvisor {
                 focus=focus, preparingTool=preparingTool, preparedTarget=preparedTarget, fundingRouteFilter=filter,
-                queue=queue, completedQueue=completedQueue,queueOnly=queueOnly,interruptedAction=runner.CurrentAction??interruptedAction
+                queue=queue, completedQueue=completedQueue,queueOnly=queueOnly,masteryTask=masteryTask,interruptedAction=runner.CurrentAction??interruptedAction
             };
             foreach(var pair in deferred) planner.deferred.Add(pair.Key,pair.Value);
             return planner;
@@ -202,7 +266,7 @@ public sealed partial class SkillAdvisor
         bool allSkills=queuePolicy.UsesQueue;
         if(!allSkills)
             queueRows.AddRange(queue.Where(e=>!completedQueue.Contains(e.Id))
-                .Select(e=>e.Id+"\u001fPaused by focus\u001fSelect All skills to resume the queue."));
+                .Select(e=>e.Id+(MasteryMode?"\u001fPaused by Mastery\u001fChange mode to resume the queue.":"\u001fPaused by focus\u001fSelect All skills to resume the queue.")));
         var training=new Lazy<List<SkillCandidate>>(()=>CollectTraining(game,bank));
         if((!queueOnly && BankSpace.Free(bank)<=0) || !BankSpace.OutputsFit(bank,interruptedAction)) {
             var recovery=BankSpace.Recover(game,bank,AvailableRoute,commit,activeFunding);
@@ -213,6 +277,7 @@ public sealed partial class SkillAdvisor
             }
         }
         if(BankSpace.OutputsFit(bank,interruptedAction)) interruptedAction=null;
+        if(MasteryMode) return PlanMastery(game,bank,training,commit,activeFunding,Transaction);
         string Schedule((GoalRunner.Goal Goal,string Transaction) work,int priority)
         {
             if(work.Transaction!=null) return Transaction(lastTool=work.Transaction,priority);

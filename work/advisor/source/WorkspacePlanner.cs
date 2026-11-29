@@ -4,8 +4,8 @@ using System.Linq;
 using GamesByMalcs.Melvor2;
 using GamesByMalcs.Melvor2.Components.Actions.Conditions;
 using GamesByMalcs.Melvor2.Components.Experience;
-using GamesByMalcs.Melvor2.Components.MasteryGuild;
 using GamesByMalcs.Melvor2.Components.Statistics;
+using GamesByMalcs.Melvor2.Components.Toolbelt.Conditions;
 using GamesByMalcs.Melvor2.Conditions;
 using GamesByMalcs.Melvor2.Data.Currencies;
 using GamesByMalcs.Melvor2.Data.Items;
@@ -46,22 +46,22 @@ internal static class WorkspacePlanner
     internal enum Decision { Wait, Transaction, NeedsPlayer }
     internal sealed record Result(string Message, GoalRunner.Goal Goal=null, string Skill=null, bool Complete=false,
         bool Background=false,int Level=0,double Seconds=double.PositiveInfinity,Decision Kind=Decision.Wait,Item PassiveProduct=null,
-        string NextStep=null);
+        string NextStep=null,FarmingRecipe PassiveCrop=null,string MasteryTaskId=null);
     static readonly IReadOnlyDictionary<string,long> noCosts=new Dictionary<string,long>();
     internal static bool Matches(string target,string id,string name)=>string.Equals(target,id,StringComparison.OrdinalIgnoreCase) ||
         string.Equals(target,id.Split(':').Last(),StringComparison.OrdinalIgnoreCase) ||
         string.Equals(target,name,StringComparison.OrdinalIgnoreCase);
 
-    internal static Result Plan(Game game,BankEntity bank,GoalWorkspace.Entry entry,bool commit,Func<string,bool> available,bool queueOnly=false)
+    internal static Result Plan(Game game,BankEntity bank,GoalWorkspace.Entry entry,bool commit,Func<string,bool> available,bool queueOnly=false,string preferredMasteryTask=null)
     {
         var draft=new PlannedTransaction();
         Result result;
-        using(draft) result=Evaluate(game,bank,entry,false,available,queueOnly);
+        using(draft) result=Evaluate(game,bank,entry,false,available,queueOnly,preferredMasteryTask);
         if(!draft.HasAction) return result;
         return result with {Kind=Decision.Transaction, Message=draft.Select(result.Message,commit)};
     }
 
-    static Result Evaluate(Game game,BankEntity bank,GoalWorkspace.Entry entry,bool commit,Func<string,bool> available,bool queueOnly)
+    static Result Evaluate(Game game,BankEntity bank,GoalWorkspace.Entry entry,bool commit,Func<string,bool> available,bool queueOnly,string preferredMasteryTask)
     {
         var supply=new Lazy<SupplyChain.Book>(()=>new SupplyChain.Book(game,bank));
         var currency=game.Data.GetDataRegistryOutput<Currency>();
@@ -89,18 +89,18 @@ internal static class WorkspacePlanner
                     NextStep:"Pilot will check again as the delivery becomes available.");
             if(phase.Step!=null)
                 return Phase(phase,$"Stock {count:N0} {product.DisplayName.GetPluralText((int)Math.Min(count,int.MaxValue))}") with {Seconds=activeEstimate};
-            if(RuntimeState.Options.Farming && (entry.Kind=="Item stock" || queueOnly) &&
+            if(RuntimeState.Options.Farming && (entry.Kind is "Item stock" or "Mastery" or "Guild points" or "Guild rank" || queueOnly) &&
                 game.Entities.TryGetObjectById("MelvorBase:Farming",out var grower) && grower is FarmingEntity farm &&
                 farm.Passive.ActiveCategories.Values.Any(c=>c.Recipes.Any(r=>r.Product.Item==product))) {
                 bool Available(GoalRunner.Goal g)=>g!=null && available?.Invoke(g.RetryKey??g.Name)!=false;
                 var crop=farm.Passive.ActiveCategories.Values.SelectMany(c=>c.Recipes).First(r=>r.Product.Item==product);
-                var work=queueOnly
+                var work=queueOnly || entry.Kind is "Mastery" or "Guild points" or "Guild rank"
                     ? PassiveSkills.PrepareFocused(game,bank,Available,available,commit,null,"Farming",requiredCrop:crop)
                     : PassiveSkills.PrepareFarm(game,bank,farm,book,Available,available,commit,null);
-                if(work.Transaction!=null) return new(work.Transaction,PassiveProduct:product);
-                if(work.Goal!=null) return new(work.Goal.Name,work.Goal,PassiveProduct:product);
+                if(work.Transaction!=null) return new(work.Transaction,PassiveProduct:product,PassiveCrop:crop);
+                if(work.Goal!=null) return new(work.Goal.Name,work.Goal,PassiveProduct:product,PassiveCrop:crop);
                 return new("Waiting for an available plot, seed source, or harvest for "+product.DisplayName.GetPluralText(2)+".",Background:true,PassiveProduct:product,
-                    NextStep:"Check Farming for a usable plot or add the required seeds to the bank.");
+                    NextStep:"Check Farming for a usable plot or add the required seeds to the bank.",PassiveCrop:crop);
             }
             var projectedBook=new SupplyChain.Book(game,bank,allowTraining:true);
             if(projectedBook.PlanBatch(requirement,1,projectedBook.Stock,
@@ -130,13 +130,20 @@ internal static class WorkspacePlanner
             if(needed.Experience.Level>=target) return new("Level target reached.",Complete:true);
             if(target>needed.Experience.LevelCap) return new($"Target exceeds the current level cap ({needed.Experience.LevelCap}).",Kind:Decision.NeedsPlayer,
                 NextStep:"Raise the level cap in Melvor or replace this goal with a lower target.");
-            return new($"Train {id.Split(':').Last()} to level {target}.",Skill:id.Split(':').Last(),Level:target);
+            double seconds=double.PositiveInfinity;
+            if(entry.Kind is "Mastery" or "Guild points" or "Guild rank") {
+                double xp=needed.Experience.Table.GetXpForLevel(target)-needed.Experience.Xp;
+                seconds=Math.Max(30,xp/Math.Max(1,needed.Experience.Level*.20));
+            }
+            return new($"Train {id.Split(':').Last()} to level {target}.",Skill:id.Split(':').Last(),Level:target,Seconds:seconds);
         }
 
         Result Condition(ICondition condition)
         {
             if(condition.IsMet) return new("Requirement met.",Complete:true);
             if(condition is LevelCondition level) return Train(level.Component.Entity.Id,level.Level);
+            if(condition is ToolbeltItemEquippedCondition tool && entry.Kind is "Mastery" or "Guild points" or "Guild rank")
+                return MasteryPlanner.PlanTool(bank,tool.Component,tool.Item,tool.Quantity,Stock,groups=>Gate(groups));
             if(condition is ItemOwnedCondition own) return Stock(own.Item,own.Quantity);
             if(condition is ItemStatisticCondition stat && stat.Statistic.LocalId.EndsWith("ItemGained",StringComparison.Ordinal)) {
                 var book=supply.Value;
@@ -217,29 +224,11 @@ internal static class WorkspacePlanner
                     NextStep:RuntimeState.Options.Thieving
                         ? "Check unlocked Thieving targets, food, and tool requirements."
                         : "Enable Thieving in Preferences → Safety to let Pilot attempt this goal."):new(loot.Name,loot);
+            case "Mastery":
             case "Guild points":
             case "Guild rank":
-                if(skill is not GameEntity guildOwner) return new("Skill not found: "+entry.Target,Kind:Decision.NeedsPlayer);
-                var guild=guildOwner.Components.Values.OfType<MasteryGuildComponent>().FirstOrDefault();
-                if(guild==null) return new("No Mastery Guild data for "+entry.Target);
-                int points=entry.Quantity;
-                if(entry.Kind=="Guild rank") {
-                    var rank=guild.GetRankForPoints(0);
-                    for(int index=1;index<entry.Quantity && rank!=null;index++) rank=guild.GetNextRank(rank);
-                    if(rank==null) return new("Guild rank is outside the game's rank range.");
-                    points=guild.GetPointsForRank(rank);
-                }
-                if(guild.CurrentPoints>=points) return new("Guild target reached.",Complete:true);
-                if(points>guild.TotalTaskPoints) return new($"Guild has {guild.TotalTaskPoints:N0} total task points.");
-                var taskRoutes=guild.ActiveTasks.Values.Where(t=>!t.IsComplete && t.ConditionGoal!=null)
-                    .Select(t=>(t,route:Condition(t.ConditionGoal))).Where(t=>t.route.Goal!=null || t.route.Skill!=null)
-                    .OrderByDescending(t=>t.t.Category.BasePoints/Math.Max(1,t.route.Seconds))
-                    .ThenByDescending(t=>t.t.Category.BasePoints).ToArray();
-                if(taskRoutes.Length>0) {
-                    var route=taskRoutes[0].route;
-                    return route with {Message=$"{guild.CurrentPoints}/{points} guild points. "+route.Message};
-                }
-                return new($"Guild progress {guild.CurrentPoints}/{points}. Remaining tasks need manual play.",Kind:Decision.NeedsPlayer);
+                return new MasteryPlanner(game,bank,available,groups=>Gate(groups),Train,Stock,Funding)
+                    .Plan(entry.Target,entry.Kind=="Mastery"?0:entry.Quantity,entry.Kind=="Guild rank",preferredMasteryTask);
             case "Quest preparation":
                 var quest=game.Entities.GetAllObjects().OfType<QuestsEntity>().SelectMany(q=>q.Quests.ActiveQuests.Values)
                     .FirstOrDefault(q=>Matches(entry.Target,q.Data.Id,q.DisplayName.Text));

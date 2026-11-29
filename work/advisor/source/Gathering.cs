@@ -76,7 +76,7 @@ internal static class Gathering
             (existing.Count>0 || bank.Inventory.StackCount<bank.Inventory.MaxStacks);
     }
 
-    static IEnumerable<BankSales.Activity> Sources(Game game,string itemId,bool includeExtras=false)
+    internal static IEnumerable<BankSales.Activity> Sources(Game game,string itemId,bool includeExtras=false,bool includeLocked=false)
     {
         if (!game.Entities.TryGetObjectById("MelvorBase:Bank", out var entity) || entity is not BankEntity bank)
             yield break;
@@ -90,7 +90,7 @@ internal static class Gathering
         if (itemId!=null && !HasRoom(bank,itemId)) yield break;
 
         if (game.Entities.TryGetObjectById("MelvorBase:Woodcutting", out var woodEntity) &&
-            woodEntity is WoodcuttingEntity wood && SkillAvailable(wood.Id))
+            woodEntity is WoodcuttingEntity wood && (includeLocked || SkillAvailable(wood.Id)))
         {
             var action = wood.Action;
             foreach (var tree in action.Trees.Values)
@@ -101,7 +101,7 @@ internal static class Gathering
                 bool Eligible() => !tree.IsHidden && (recipe.Requirements?.AreMet != false) && (recipe.DisplayRequirements?.AreMet != false)
                     && (recipe.Category.Requirements?.AreMet != false) && (recipe.Category.DisplayRequirements?.AreMet != false)
                     && SkillAvailable(wood.Id) && HasRoom(bank,product.Id);
-                if (!Eligible()) continue;
+                if (!includeLocked && !Eligible()) continue;
                 bool Running() => action.IsStarted && ReferenceEquals(action.CuttingTree, tree);
                 var stats=tree.Stats;
                 double hits=HarvestSkills.TreeHits(stats.MaxHealth.Value,stats.InstantCutChance.Total.Value,
@@ -125,7 +125,7 @@ internal static class Gathering
         }
 
         if (game.Entities.TryGetObjectById("MelvorBase:Mining", out var mineEntity) &&
-            mineEntity is MiningEntity mining && SkillAvailable(mining.Id))
+            mineEntity is MiningEntity mining && (includeLocked || SkillAvailable(mining.Id)))
         {
             var action = mining.Action;
             foreach (var rock in action.Rocks.Values)
@@ -136,7 +136,7 @@ internal static class Gathering
                 bool Eligible() => !rock.IsHidden && (recipe.Requirements?.AreMet != false) && (recipe.DisplayRequirements?.AreMet != false)
                     && (recipe.Category.Requirements?.AreMet != false) && (recipe.Category.DisplayRequirements?.AreMet != false)
                     && SkillAvailable(mining.Id) && HasRoom(bank,product.Id);
-                if (!Eligible()) continue;
+                if (!includeLocked && !Eligible()) continue;
                 bool Running() => action.IsStarted && ReferenceEquals(action.CurrentRock, rock);
                 var stats=rock.Stats;
                 double chance=Math.Clamp(stats.RockBreakChance.Value,0,1);

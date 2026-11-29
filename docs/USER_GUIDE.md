@@ -1,10 +1,11 @@
 # Melvor Pilot user guide
 
-This guide covers **Melvor Pilot 1.0.2** for **Melvor Idle 2 v0.11.7-alpha on Windows x64**. Pilot connects to Melvor through a mod and automates skilling while the game is open.
+This guide covers **Melvor Pilot 1.0.3** for **Melvor Idle 2 v0.11.7-alpha on Windows x64**. Pilot connects to Melvor through a mod and automates skilling while the game is open.
 
 - [Install and connect](#install-and-connect)
 - [Use the dashboard](#use-the-dashboard)
 - [Goals and decisions](#goals-and-decisions)
+- [Use Mastery mode](#use-mastery-mode)
 - [Set your preferences](#set-your-preferences)
 - [Prepare for offline play](#prepare-for-offline-play)
 - [Troubleshooting](#troubleshooting)
@@ -13,7 +14,7 @@ This guide covers **Melvor Pilot 1.0.2** for **Melvor Idle 2 v0.11.7-alpha on Wi
 ## Install and connect
 
 1. Install the Steam version of Melvor Idle 2 and follow the [Melvor Mod Loader installation instructions](https://www.nexusmods.com/melvoridle2/mods/2).
-2. [Download the Windows ZIP](https://github.com/rtzlr/Melvor-Pilot/releases/download/v1.0.2/MelvorPilot-1.0.2.zip), extract it to a folder, and open `Melvor Pilot.exe`.
+2. [Download the Windows ZIP](https://github.com/rtzlr/Melvor-Pilot/releases/download/v1.0.3/MelvorPilot-1.0.3.zip), extract it to a folder, and open `Melvor Pilot.exe`.
 3. Close Melvor if it's already open. In Pilot, click **Start Melvor**. Pilot installs its matching automation mod and launches the game through Steam.
 4. If Pilot asks for a location, choose the folder containing `Melvor2.exe` and click **Start Melvor** again. Select your character in Melvor if prompted.
 5. Check the character name in Pilot before enabling automation or editing plans.
@@ -24,6 +25,7 @@ For a first session, open **More → Setup and startup**, enable **Start Melvor 
 
 | Control or display | What it does |
 | --- | --- |
+| **Mode** | Choose Progression, Mastery, XP per hour, GP per hour, Skill upgrades, or Passive XP. Queue only takes precedence over this setting. |
 | **Skill focus** | **All skills** allows the goal queue and automatic progression. A specific skill limits progression to that skill and supporting work, such as getting supplies or meeting its unlock requirements. |
 | **Goal, current activity, and next step** | Explain what Pilot is working toward, what Melvor is doing now, and what Pilot expects to do next. A gathering or crafting activity may be one step in a larger plan. |
 | **More → Show session details** | Shows additional information such as progress, bank capacity, rates, and estimated time where available. Rates and times are estimates. |
@@ -35,6 +37,12 @@ For a first session, open **More → Setup and startup**, enable **Start Melvor 
 Minimizing Pilot leaves automation running. Closing Pilot ends its current automation session and leaves Melvor open. When you reopen Pilot with a compatible mod already running in Melvor, click **Start bot** to begin a new session.
 
 ## Goals and decisions
+
+### Use Mastery mode
+
+Choose **Mode > Mastery** on the dashboard, then pick a skill in **Skill focus**. Choose **All skills** to let Pilot compare tasks across the supported skilling guilds. Pilot reads tasks from Melvor's Mastery Guild, checks prerequisites, and works on the activity the task requires. It can switch to another skill to train, gather, or craft supplies for the selected task.
+
+Use **Goals and decisions > Live plan** to inspect the current task or blocker. Turn on **Preferences > Safety > Dry run** to preview the plan. Mastery pauses a flexible queue. If **Queue only** is enabled, saved goals take precedence and the dashboard mode selector is disabled. Combat unlocks for Fletching and Runecrafting must be completed in Melvor. Ranching animal purchases still require the corresponding preference.
 
 ### Build a queue
 
@@ -122,7 +130,7 @@ If the handoff says a manual action is running, stop that action in Melvor and t
 
 ## Update or uninstall
 
-The original 1.0.0 executable needs a one-time manual update. Close Pilot and Melvor, extract the [updater-enabled Windows ZIP](https://github.com/rtzlr/Melvor-Pilot/releases/download/v1.0.2/MelvorPilot-1.0.2.zip), and open the new executable.
+The original 1.0.0 executable needs a one-time manual update. Close Pilot and Melvor, extract the [updater-enabled Windows ZIP](https://github.com/rtzlr/Melvor-Pilot/releases/download/v1.0.3/MelvorPilot-1.0.3.zip), and open the new executable.
 
 The updater-enabled build checks GitHub at startup. To check manually, select **More → Check for updates**. If a newer build is available, close Melvor and click **Install update**. Pilot downloads and verifies the ZIP, replaces its executable, and restarts. It restores the previous executable if the new build fails to start.
 
@@ -130,4 +138,4 @@ For unattended installation, enable **Automatically install updates when Melvor 
 
 To uninstall, close Melvor and Pilot, remove the `mods\SkillAdvisor` folder from the Melvor installation, and delete the Pilot executable. Keep Melvor Mod Loader installed if other mods use it.
 
-[Back to the README](../README.md) · [Release notes](https://github.com/rtzlr/Melvor-Pilot/releases/tag/v1.0.2)
+[Back to the README](../README.md) · [Release notes](https://github.com/rtzlr/Melvor-Pilot/releases/tag/v1.0.3)

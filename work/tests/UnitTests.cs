@@ -7,7 +7,7 @@ internal static class UnitTests
     internal static void Run()
     {
         Action[] cases = {
-            QueueOnlyUsesFirstPendingGoal, FlexibleQueueHonorsFocusAndPriorities, UpkeepRespectsFocusPreferenceAndQueueOnly, TemplatesUseFreshGoalIds,
+            QueueOnlyUsesFirstPendingGoal, FlexibleQueueHonorsFocusAndPriorities, UpkeepRespectsFocusPreferenceAndQueueOnly, TemplatesUseFreshGoalIds,MasteryModeRespectsQueueOnly,
             QueuePersistencePreservesOrderAndMode, QueuePersistenceRejectsBadRows,
             ProfilePathsAreIsolated, SettingsMigrateLegacyValues, SettingsRoundTrip,
             SnapshotsPreserveValues, SnapshotsRequireCompatibleBuild,
@@ -88,6 +88,18 @@ internal static class UnitTests
         string valid=GoalWorkspace.Serialize(new[]{Goal(1,"Logs")});
         string invalid=valid.Replace("\t1","\t0");
         Require(GoalWorkspace.Parse(invalid+"\nnope\n"+valid+"\n"+valid).Count==1,"Reject malformed, zero-quantity, and duplicate entries.");
+    }
+
+    static void MasteryModeRespectsQueueOnly()
+    {
+        var mode=AutomationOptions.Parse("Priority=Mastery",0);
+        Require(mode.Priority==AutomationOptions.MasteryMode && AutomationOptions.Parse(mode.Serialize(),0).Priority==mode.Priority,
+            "Preserve Mastery when writing and reading character options.");
+        var flexible=new GoalQueuePolicy(false,"All skills",true,true,MasteryMode:true);
+        var exclusive=flexible with {QueueOnly=true};
+        var entry=new GoalWorkspace.Entry("test","Guild points","Smithing",10);
+        Require(!flexible.Candidates(new[]{entry}).Any(),"Mastery pauses flexible goals even in All skills.");
+        Require(exclusive.Candidates(new[]{entry}).Single()==entry,"Queue only takes precedence over Mastery.");
     }
 
     static void TemplatesUseFreshGoalIds()

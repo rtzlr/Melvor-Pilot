@@ -170,6 +170,7 @@ public sealed partial class SkillAdvisor : IMod
                 if(requested!=focus) {
                     FundingBatch.Clear();
                     focus=requested;
+                    masteryTask=null;masteryCrop=null;
                     preparingTool=null;
                     runner.Stop("Focus changed to "+focus);
                     preparedTarget=null;
@@ -336,6 +337,7 @@ public sealed partial class SkillAdvisor : IMod
                     queueText=queueProgress=null;
                     queueOnly=false;
                     queueUpkeep=default;
+                    masteryTask=null;masteryCrop=null;
                     completedQueue.Clear();
                     queue.Clear();
                     BankSales.ResetApproval();
@@ -358,6 +360,8 @@ public sealed partial class SkillAdvisor : IMod
                         offlineSummary="";
                     }
                     if(RuntimeState.ReloadOptions()) {
+                        masteryTask=null;masteryCrop=null;
+                        next=0;
                         if(runner.Active) FundingBatch.Clear();
                         runner.MaxBatchRuns=RuntimeState.Options.CraftBatch;
                         if(runner.Active) runner.Stop("Replanning with updated automation settings.");
@@ -461,14 +465,15 @@ public sealed partial class SkillAdvisor : IMod
                     bool waiting=runner.Stopping || ctx.Tree.Paused || (automatic && game.ActionManager.ActiveActions.Any());
                     bool previewOnly=RuntimeState.Options.DryRun;
                     var primary=FirstPending();
-                    PassiveSkills.RequestedCrop=queueOnly?queueUpkeep.Product?.Id:primary is { Kind:"Item stock" }?primary.Target:null;
+                    PassiveSkills.RequestedCrop=MasteryMode?masteryCrop?.Product.Item.Id:queueOnly?queueUpkeep.Product?.Id:primary is { Kind:"Item stock" }?primary.Target:null;
                     using var upkeepStock=game.Entities.TryGetObjectById("MelvorBase:Bank",out var upkeepEntity) &&
                         upkeepEntity is BankEntity upkeepBank?new InventoryReservations(game,upkeepBank,primary,preparingTool,
                             PendingReservations(),runner.CurrentGoal):null;
                     string queuedUpkeepSkill=primary!=null && queueUpkeep.Id==primary.Id ? queueUpkeep.Skill : null;
                     string upkeepFocus=QueuePolicy.UpkeepFocus(RuntimeState.Options.TendPassiveSkillsDuringFocus,queuedUpkeepSkill);
+                    if(MasteryMode && masteryCrop!=null && upkeepFocus!="All skills") upkeepFocus="Farming";
                     string passive = automatic && !previewOnly && !ctx.Tree.Paused && upkeepFocus!=null
-                        ? PassiveSkills.PollUpkeep(game,focus:upkeepFocus,requiredProduct:queueOnly?queueUpkeep.Product:null) : "";
+                        ? PassiveSkills.PollUpkeep(game,focus:upkeepFocus,requiredProduct:MasteryMode?masteryCrop?.Product.Item:queueOnly?queueUpkeep.Product:null,mastery:MasteryMode) : "";
                     if (automatic && !runner.Active && (!waiting || (previewOnly && !ctx.Tree.Paused))) {
                         if(previewOnly) lastPlan=PlanCore(game,false);
                         else {
@@ -515,7 +520,7 @@ public sealed partial class SkillAdvisor : IMod
                         ["QueueRows"]=string.Join("\u001e",queueRows),
                         ["Reservations"]=reservations,
                         ["Lane"]=runner.CurrentGoal?.Priority switch { 3=>"Bank recovery",
-                            _ when runner.CurrentGoal?.QueueId!=null=>"Queued goal",2=>"Skill unlock",1=>"Passive upgrade",_=>"Routine work" },
+                            _ when runner.CurrentGoal?.QueueId!=null=>"Queued goal",_ when MasteryMode=>"Mastery",2=>"Skill unlock",1=>"Passive upgrade",_=>"Routine work" },
                         ["Sale"]=requestedSale,["SaleToken"]=BankSales.SaleToken,["Forecast"]=string.Join("\t",forecasts),["Offline"]=offlineSummary,
                         ["Retry"]=string.Join("\t",deferred.Where(p=>p.Value>now).OrderBy(p=>p.Value).Take(4)
                             .Select(p=>p.Key+" in "+GoalRunner.Duration((p.Value-now)/1000d))),
@@ -570,7 +575,7 @@ public sealed partial class SkillAdvisor : IMod
     IEnumerable<GoalWorkspace.Entry> PendingReservations()
         => queue.Where(e=>!completedQueue.Contains(e.Id)).Take(queueOnly?1:queue.Count);
 
-    GoalQueuePolicy QueuePolicy => new(queueOnly,focus,RuntimeState.Options.QueueFirst,RuntimeState.Options.ResumeAfterQueue);
+    GoalQueuePolicy QueuePolicy => new(queueOnly,focus,RuntimeState.Options.QueueFirst,RuntimeState.Options.ResumeAfterQueue,MasteryMode);
 
     GoalWorkspace.Entry FirstPending()=>QueuePolicy.Current(PendingReservations(),runner.CurrentGoal?.QueueId);
     int reviewState;

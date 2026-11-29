@@ -4,7 +4,8 @@ using System.Globalization;
 
 internal sealed class AutomationOptions
 {
-    internal static readonly string[] Priorities = { "Progression", "XP per hour", "GP per hour", "Skill upgrades", "Passive XP" };
+    internal const string MasteryMode = "Mastery";
+    internal static readonly string[] Priorities = { "Progression", "XP per hour", "GP per hour", "Skill upgrades", "Passive XP", MasteryMode };
     internal static readonly string FileName = "automation-options.txt";
     internal string Priority = "Progression";
     internal long GoldFloor, GoldTarget;

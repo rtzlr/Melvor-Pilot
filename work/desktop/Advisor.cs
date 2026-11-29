@@ -13,8 +13,8 @@ using System.Windows.Forms;
 [assembly: AssemblyProduct("Melvor Pilot")]
 [assembly: AssemblyDescription("Skilling automation for Melvor Idle 2")]
 [assembly: AssemblyCompany("Melvor Pilot")]
-[assembly: AssemblyVersion("1.0.2.0")]
-[assembly: AssemblyFileVersion("1.0.2.0")]
+[assembly: AssemblyVersion("1.0.3.0")]
+[assembly: AssemblyFileVersion("1.0.3.0")]
 
 internal sealed partial class AdvisorForm : Form {
     string game, startupMessage, savedCharacter, lastSavePath, liveCharacter, liveSaveId;
@@ -43,7 +43,13 @@ internal sealed partial class AdvisorForm : Form {
     readonly PilotSelect focusPicker = new PilotSelect("All skills","Agility","Astrology","Beastcrafting","Cooking","Crafting",
         "Farming","Firemaking","Fishing","Fletching","Herblore","Hunting","Mining","Ranching","Runecrafting","Smithing",
         "Thieving","Woodcutting") {Width=155};
+    readonly PilotSelect modePicker = new PilotSelect(AutomationOptions.Priorities) {Width=146,AccessibleName="Automation mode"};
     readonly ActivityRune rune = new ActivityRune();
+    long LegacyGoldFloor()
+    {
+        long value;
+        return long.TryParse(TryReadSetting("gold-floor.txt"),out value)?value:0;
+    }
     readonly ActionMeter meter = new ActionMeter();
     readonly TableLayoutPanel metrics = new TableLayoutPanel();
     readonly Dictionary<string,Label> metricsValues = new Dictionary<string,Label>();
@@ -157,6 +163,10 @@ internal sealed partial class AdvisorForm : Form {
         focusPicker.SelectionChangeCommitted+=(o,e)=>{if(!updatingFocus && focusPicker.SelectedItem!=null)SendCommand("FOCUS="+focusPicker.SelectedItem);};
         focusLabel.Text="Skill focus";focusLabel.AutoSize=true;focusLabel.ForeColor=Secondary;focusLabel.Margin=new Padding(12,13,0,0);
         buttons.Controls.Add(pause);buttons.Controls.Add(focusLabel);buttons.Controls.Add(focusPicker);
+        var modeLabel=new Label {Text="Mode",AutoSize=true,ForeColor=Secondary,Margin=new Padding(12,13,0,0)};
+        modePicker.Margin=new Padding(5,7,8,0);
+        modePicker.SelectionChangeCommitted+=(o,e)=>SaveMode();
+        buttons.Controls.Add(modeLabel);buttons.Controls.Add(modePicker);
         var automation=new PilotButton {Text="Preferences",AutoSize=true};
         var goals=new PilotButton {Text="Goals and decisions",AutoSize=true};
         StyleButton(goals);
@@ -216,7 +226,7 @@ internal sealed partial class AdvisorForm : Form {
             voidLabel(content,"Getting started",14,Ink);
             voidLabel(content,"1. Install Melvor Mod Loader in your Melvor Idle 2 game folder. Use Settings to locate Melvor2.exe if Pilot can't find it.",10,Secondary);
             voidLabel(content,"2. Close the game, then click Start Melvor in Pilot. Pilot installs its mod and connects to a loaded character. Select a character in-game if prompted.",10,Secondary);
-            voidLabel(content,"3. Open Preferences to choose your priorities and sales limits. Automation starts after the character loads unless Start paused is enabled in Settings.",10,Secondary);
+            voidLabel(content,"3. Choose a mode on the dashboard and review your sales limits in Preferences. Automation starts after the character loads unless Start paused is enabled.",10,Secondary);
             voidLabel(content,"Pause or close Pilot to stop automation. If Melvor is already open, use Start bot to begin a new session. Use Activity log for recent decisions.",10,Secondary);
             scroll.SizeChanged+=(o,e)=>{
                 foreach(Control row in content.Controls) row.MaximumSize=new Size(Math.Max(150,scroll.ClientSize.Width-22),0);
@@ -320,6 +330,27 @@ internal sealed partial class AdvisorForm : Form {
         caption.Margin=value.Margin=new Padding(3,5,3,5);captions.Add(key,caption);values.Add(key,value);
         details.RowStyles.Add(new RowStyle(SizeType.AutoSize));details.Controls.Add(caption,0,row);details.Controls.Add(value,1,row);
     }
+    void RefreshMode()
+    {
+        modePicker.SelectedItem=ReadProfileOptions(ProfileFile(AutomationOptions.FileName),LegacyGoldFloor()).Priority;
+        modePicker.Enabled=Get(workspaceState,"QueueOnly")!="1";
+    }
+
+    void SaveMode()
+    {
+        string mode=modePicker.SelectedItem as string;
+        if(mode==null)return;
+        string file=ProfileFile(AutomationOptions.FileName);
+        var config=ReadProfileOptions(file,LegacyGoldFloor());
+        if(config.Priority==mode)return;
+        config.Priority=mode;
+        try { WriteSetting(file,config.Serialize()); }
+        catch(Exception error) {
+            MessageBox.Show(this,error.Message,"Save automation mode");
+            RefreshMode();
+        }
+    }
+
     internal void RefreshData() {
         try {
             gameOpen=gameRunning();
@@ -355,6 +386,7 @@ internal sealed partial class AdvisorForm : Form {
             if(pilotSession==null) {
                 Waiting("Ready","Bot ready to start",startupMessage??"Melvor is open. Click Start bot to begin a new session.");
                 workspaceState=data;
+                RefreshMode();
                 identity.Text=Get(data,"Character");
                 return;
             }
@@ -373,6 +405,7 @@ internal sealed partial class AdvisorForm : Form {
             pause.Enabled=liveControl && state!="Stopping";
             bool queueOnly=Get(data,"QueueOnly")=="1";
             focusPicker.Enabled=liveControl && !queueOnly;
+            RefreshMode();
             launch.Visible=false;loaderHelp.Visible=false;hint.Visible=false;metrics.Visible=expandedDetails;
             readiness.Visible=false;
             pause.Visible=focusPicker.Visible=focusLabel.Visible=true;
@@ -434,6 +467,7 @@ internal sealed partial class AdvisorForm : Form {
     void Waiting(string state,string headline,string message) {
         workspaceState.Clear();
         nowGoal.Visible=nowNext.Visible=attention.Visible=saleActions.Visible=false;
+        RefreshMode();
         liveControl=false;pause.Enabled=focusPicker.Enabled=false;
         pause.Visible=focusPicker.Visible=focusLabel.Visible=false;
         launch.Visible=!gameOpen||canStartBot;

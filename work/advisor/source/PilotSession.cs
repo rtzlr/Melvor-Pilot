@@ -5,7 +5,7 @@ using System.Text;
 internal sealed class PilotSession : IDisposable
 {
     internal const string Protocol = "MELVOR-AUTO/3";
-    internal const string Build = "1.0.2";
+    internal const string Build = "1.0.3";
     internal static readonly string PairId = typeof(PilotSession).Assembly.GetName().Name=="SkillAdvisor"
         ?typeof(PilotSession).Module.ModuleVersionId.ToString("N"):ReadEmbeddedPairId();
     internal static readonly string SnapshotHeader = Protocol+"\nModBuild="+Build+"\nPairId="+PairId+"\n";

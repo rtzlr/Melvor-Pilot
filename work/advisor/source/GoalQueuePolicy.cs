@@ -1,9 +1,9 @@
 using System.Collections.Generic;
 using System.Linq;
 
-internal readonly record struct GoalQueuePolicy(bool QueueOnly, string Focus, bool QueueFirst, bool ResumeAfterQueue)
+internal readonly record struct GoalQueuePolicy(bool QueueOnly, string Focus, bool QueueFirst, bool ResumeAfterQueue, bool MasteryMode=false)
 {
-    internal bool UsesQueue => QueueOnly || Focus=="All skills";
+    internal bool UsesQueue => QueueOnly || (!MasteryMode && Focus=="All skills");
     internal bool AutomaticBeforeQueue => !QueueOnly && !QueueFirst;
     internal bool AutomaticAfterQueue => !QueueOnly && QueueFirst;
     internal bool MayPrepareQueuedUnlock => QueueOnly || QueueFirst;

@@ -31,6 +31,8 @@ internal static class UnlockSkills
             foreach(var condition in new[]{page.Requirements,page.DisplayRequirements}.Where(g=>g?.AreMet==false)
                 .SelectMany(g=>g.Conditions).Where(c=>!c.IsMet)) {
                 if(condition is LevelCondition level) Add(level.Component.Entity.LocalId);
+                if(condition is ItemStatisticCondition item && item.Statistic.LocalId.EndsWith("ItemGained",StringComparison.Ordinal))
+                    Add(item.Statistic.LocalId[..^"ItemGained".Length]);
                 if(condition is FarmingRecipeHarvestedStatisticCondition) Add("Farming");
                 if(condition is HuntingAnimalStatisticCondition) Add("Hunting");
             }

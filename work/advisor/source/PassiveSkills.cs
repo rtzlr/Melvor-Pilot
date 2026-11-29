@@ -103,7 +103,7 @@ internal static partial class PassiveSkills
     public static string Poll(Game game, string focus = "All skills")
         => PollUpkeep(game,allowProjects:true,focus:focus);
 
-    internal static string PollUpkeep(Game game,bool allowProjects=false,string focus="All skills",Item requiredProduct=null)
+    internal static string PollUpkeep(Game game,bool allowProjects=false,string focus="All skills",Item requiredProduct=null,bool mastery=false)
     {
         if (!game.Entities.TryGetObjectById("MelvorBase:Bank", out var entity) || entity is not BankEntity bank)
             return "Waiting for the bank.";
@@ -124,9 +124,9 @@ internal static partial class PassiveSkills
                     foreach (var gate in group.Conditions.OfType<FarmingRecipeHarvestedStatisticCondition>().Where(c=>!c.IsMet))
                         herbs.Add(gate.Recipe);
             }
-            results.Add(Farm(farming, bank, herbs,FarmDemand(game,bank,farming),allowProjects && RuntimeState.Options.FarmingUpgrades,herbsOnly,requiredProduct));
+            results.Add(Farm(farming, bank, herbs,FarmDemand(game,bank,farming),allowProjects && RuntimeState.Options.FarmingUpgrades,herbsOnly,requiredProduct,mastery));
         }
-        if (requiredProduct==null && RuntimeState.Options.Ranching && (allSkills || targets.Contains("Ranching")) &&
+        if ((requiredProduct==null || mastery) && RuntimeState.Options.Ranching && (allSkills || targets.Contains("Ranching")) &&
             Available("MelvorBase:Ranching") && game.Entities.TryGetObjectById("MelvorBase:Ranching",out var ranch) && ranch is RanchingEntity ranching)
             results.Add(Ranch(ranching.Passive,bank,allowProjects));
         return string.Join("  |  ", results);
@@ -147,7 +147,8 @@ internal static partial class PassiveSkills
         => PrepareFocused(game,bank,available,routeAvailable,commit,activeFunding,null);
 
     internal static (GoalRunner.Goal Goal,string Transaction) PrepareFocused(Game game,BankEntity bank,Func<GoalRunner.Goal,bool> available,
-        Func<string,bool> routeAvailable,bool commit,string activeFunding,string focus,bool projectsOnly=false,FarmingRecipe requiredCrop=null)
+        Func<string,bool> routeAvailable,bool commit,string activeFunding,string focus,bool projectsOnly=false,FarmingRecipe requiredCrop=null,
+        RanchingAnimal requiredAnimal=null,Item requiredAnimalProduct=null,int requiredAnimalCount=1,bool requireSameEnclosure=true)
     {
         bool allSkills=focus==null || focus=="All skills";
         bool herbsOnly=focus=="Herblore";
@@ -198,7 +199,7 @@ internal static partial class PassiveSkills
             if((projectsOnly && !RuntimeState.Options.RanchingUpgrades || !RuntimeState.Options.Ranching && !RuntimeState.Options.RanchingUpgrades && !RuntimeState.Options.BuyRanchAnimals) || !Open("MelvorBase:Ranching") ||
                 !game.Entities.TryGetObjectById("MelvorBase:Ranching",out var ranch) || ranch is not RanchingEntity ranching)
                 return default;
-            foreach(var job in RanchJobs(ranching.Passive,bank,expand:true, projectsOnly:projectsOnly)) {
+            foreach(var job in RanchJobs(ranching.Passive,bank,expand:true, projectsOnly:projectsOnly,requiredAnimal:requiredAnimal,requiredProduct:requiredAnimalProduct,requiredCount:requiredAnimalCount,sameEnclosure:requireSameEnclosure)) {
                 var goal=For(job.Name,job.Costs,job.Feed,job.Execute);
                 if(goal!=null || sale!=null)return (goal,sale);
             }
@@ -233,7 +234,7 @@ internal static partial class PassiveSkills
 
     static bool IsHerbloreCategory(ActiveFarmingCategory category)=>category.Data.LocalId is "Herbs" or "CompostBins";
 
-    static string Farm(FarmingEntity farming, BankEntity bank, HashSet<FarmingRecipe> priority,HashSet<Item> demand,bool allowProjects,bool herbsOnly,Item requiredProduct)
+    static string Farm(FarmingEntity farming, BankEntity bank, HashSet<FarmingRecipe> priority,HashSet<Item> demand,bool allowProjects,bool herbsOnly,Item requiredProduct,bool mastery)
     {
         var passive = farming.Passive;
         int growing = 0;

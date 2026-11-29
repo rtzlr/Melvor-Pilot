@@ -70,21 +70,13 @@ internal sealed partial class AdvisorForm
                 };
                 tab("Goals");
                 section("All skills progression");
-                var priority=new PilotSelect(AutomationOptions.Priorities) {Width=178,AccessibleName="Bot priority"};
-                priority.SelectedItem=config.Priority;
-                add("Priority after unlocks and passive upgrades",priority);
-                var description=new Label {AutoSize=true,Margin=new Padding(4,6,4,8)};
-                Configure(description,10,FontStyle.Regular,Secondary);
-                form.RowStyles.Add(new RowStyle(SizeType.AutoSize));form.Controls.Add(description,0,row++);form.SetColumnSpan(description,2);
                 var goalsPage=form;
-                Action wrapDescription=()=>description.MaximumSize=new Size(Math.Max(1,goalsPage.ClientSize.Width-goalsPage.Padding.Horizontal-description.Margin.Horizontal),0);
-                goalsPage.ClientSizeChanged+=(o,e)=>wrapDescription();
                 flag("Resume automation after the queue completes",config.ResumeAfterQueue,v=>config.ResumeAfterQueue=v);
-                var focusHelp=new Label {Text="Selecting one skill pauses a flexible queue. To run only your saved goals in order, enable Queue only in Goals and decisions.",
+                var focusHelp=new Label {Text="Choose a mode on the dashboard. Selecting one skill or using Mastery pauses a flexible queue. Enable Queue only in Goals and decisions to run your saved goals in order.",
                     Margin=new Padding(4,4,4,8)};
                 Configure(focusHelp,10,FontStyle.Regular,Secondary);
                 form.RowStyles.Add(new RowStyle(SizeType.AutoSize));form.Controls.Add(focusHelp,0,row++);form.SetColumnSpan(focusHelp,2);
-                goalsPage.ClientSizeChanged+=(o,e)=>focusHelp.MaximumSize=description.MaximumSize;
+                goalsPage.ClientSizeChanged+=(o,e)=>focusHelp.MaximumSize=new Size(Math.Max(1,goalsPage.ClientSize.Width-goalsPage.Padding.Horizontal-focusHelp.Margin.Horizontal),0);
                 flag("Run queued goals before automatic progression",config.QueueFirst,v=>config.QueueFirst=v);
                 section("Active planning");
                 flag("Buy and prepare skill upgrades",config.Tools,v=>config.Tools=v);
@@ -105,17 +97,6 @@ internal sealed partial class AdvisorForm
                 var floor=number("Gold to keep",config.GoldFloor,0,1000000000000L);
                 var target=number("GP mode wallet target (0 = no target)",config.GoldTarget,0,1000000000000L);
                 var reserve=number("Base item reserve when selling",config.ItemReserve,0,100000);
-                Action describe=()=>{
-                    target.Enabled=Equals(priority.SelectedItem,"GP per hour");
-                    switch(priority.SelectedIndex){
-                        case 1: description.Text="Train for the highest estimated XP per hour within your skill focus.";break;
-                        case 2: description.Text="Work toward the wallet target using the highest estimated GP per hour. Bank-space protection can still take priority.";break;
-                        case 3: description.Text="After skill unlocks and passive upgrades, prioritize remaining shop upgrades.";break;
-                        case 4: description.Text="After skill unlocks and passive upgrades, prioritize passive setup and supplies.";break;
-                        default: description.Text="Unlock skills first, upgrade Farming and Ranching second, then pursue other progression.";break;
-                    }
-                };
-                priority.SelectedIndexChanged+=(o,e)=>describe();describe();
                 var sell=flag("Sell eligible bank surplus",config.Sales,v=>config.Sales=v);
                 var sellOther=flag("Include unclassified items (lock valuables first)",config.SellOtherSurplus,v=>config.SellOtherSurplus=v);
                 sellOther.Enabled=sell.Checked;
@@ -168,7 +149,6 @@ internal sealed partial class AdvisorForm
                 StyleButton(save,true);StyleButton(cancel);
                 save.Click+=(o,e)=>{
                     if(buy.Value>prepare.Value){MessageBox.Show(dialog,"Prepare for an expansion at the same or a higher number of free slots than the purchase threshold.","Bank expansion");return;}
-                    config.Priority=(string)priority.SelectedItem;
                     config.GoldFloor=(long)floor.Value;config.GoldTarget=(long)target.Value;config.ItemReserve=(int)reserve.Value;
                     config.BankPrepareAt=(int)prepare.Value;config.BankBuyAt=(int)buy.Value;config.CraftBatch=(int)batch.Value;
                     config.OfflineHours=(int)offline.Value;config.ThievingToolLimit=(int)limit.Value;

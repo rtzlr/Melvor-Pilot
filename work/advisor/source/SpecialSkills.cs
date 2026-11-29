@@ -17,7 +17,7 @@ using GamesByMalcs.Melvor2.GameMenus.Pages;
 
 internal static class SpecialSkills
 {
-    sealed record Option(ActionStep Step, double Xp, double CycleMs, double XpMultiplier, double MaxTrackingShare=0)
+    internal sealed record Option(ActionStep Step, double Xp, double CycleMs, double XpMultiplier, double MaxTrackingShare=0)
     {
         internal BankSales.Activity Income { get; init; }
         internal int Priority { get; init; }
@@ -26,6 +26,7 @@ internal static class SpecialSkills
         internal Func<bool> NeedsResupply { get; init; }
         internal Func<double> Observe { get; init; }
         internal Func<int> Runs { get; init; }
+        internal object Target { get; init; }
         internal ActiveThievingRecipe Theft { get; init; }
         internal double Success { get; init; }
     }
@@ -193,7 +194,7 @@ internal static class SpecialSkills
         return new SkillCandidate(skill,level,phase.Step.Name,seconds,goal) {NeedsSupplies=true,Detail=purpose};
     }
 
-    static IEnumerable<Option> Astrology(AstrologyEntity entity)
+    internal static IEnumerable<Option> Astrology(AstrologyEntity entity)
     {
         var action=entity.Action;
         foreach(var constellation in action.ActiveConstellations.Values)
@@ -203,7 +204,7 @@ internal static class SpecialSkills
                 data.Category?.Requirements,data.Category?.DisplayRequirements);
             var step=Step(data.DisplayName.Text,action,Available,()=>action.StudyConstellation(constellation),
                 ()=>action.StudiedConstellation==constellation,Available);
-            yield return new(step,constellation.Stats.Experience.XpToAdd.Value,constellation.Stats.Interval.Value,1+constellation.Stats.Experience.PercentXPGained.Total.Value);
+            yield return new(step,constellation.Stats.Experience.XpToAdd.Value,constellation.Stats.Interval.Value,1+constellation.Stats.Experience.PercentXPGained.Total.Value) {Target=constellation};
         }
     }
 
@@ -222,14 +223,14 @@ internal static class SpecialSkills
     }
     static readonly ConditionalWeakTable<ThievingActionComponent,ThievingProgress> thievingProgress=new();
 
-    static IEnumerable<Option> Thieving(ThievingEntity entity,BankEntity bank)
+    internal static IEnumerable<Option> Thieving(ThievingEntity entity,BankEntity bank,bool includeLocked=false)
     {
         var action=entity.Action;
         foreach(var recipe in action.ActiveRecipes.Values)
         {
             var data=recipe.Recipe;
             int priority=ThievingTools.Priority(data);
-            if(!ThievingTools.Plan(entity,bank,recipe,out var loadout)) continue;
+            if(recipe.IsComplete || !ThievingTools.Plan(entity,bank,recipe,out var loadout) && !includeLocked) continue;
             ThievingProgress progress=null;
             long successfulAtStart=0, completedAtStart=0;
             bool Safe()=>action.GetSuccessChance(recipe)>=1 || EmergencyFood.Maintain(entity.Food,action.Health,data.Damage);
@@ -261,7 +262,7 @@ internal static class SpecialSkills
                 new[]{data.CommonDropTable,data.RareDropTable,data.CompletionDropTable}.Where(t=>t!=null)
                     .SelectMany(t=>t.Items).Select(d=>d.Item)),
                 p*Math.Max(priority>0?1:0,recipe.Stats.Experience.XpToAdd.Value),cycle,1+recipe.Stats.Experience.PercentXPGained.Total.Value) {
-                    Priority=priority,RetryKey=id,Complete=Complete,Theft=recipe,Success=p,
+                    Priority=priority,RetryKey=id,Complete=Complete,Theft=recipe,Target=recipe,Success=p,
                     Runs=finite?()=>Math.Max(1,recipe.Stats.MaxStages.Value-recipe.CurrentStage):
                         capped?()=>Math.Max(0,20-(int)Successes()):null,
                     Observe=priority>0?()=>Successes():()=>entity.Experience.Xp
@@ -369,10 +370,10 @@ internal static class SpecialSkills
         }
     }
 
-    static IEnumerable<Option> Agility(AgilityEntity entity,BankEntity bank,Currency gold=null)
+    internal static IEnumerable<Option> Agility(AgilityEntity entity,BankEntity bank,Currency gold=null,AgilityCourse only=null)
     {
         var action=entity.Action;
-        foreach(var course in action.Courses.Values)
+        foreach(var course in action.Courses.Values.Where(c=>only==null || c.Course==only))
         foreach(var path in course.ActivePaths.Values)
         {
             var data=course.Course;
@@ -389,7 +390,7 @@ internal static class SpecialSkills
                 ()=>path.GetMaxDamageOnFail()>0 && (p<1 || action.Health.Current<=path.GetMaxDamageOnFail()) && reserve.Low(action.IsStarted),
                 ()=>reserve.Target,()=>EmergencyFood.HasFood(entity.Food),outputs:path.Stats.ItemRewards.Values.Select(n=>n.Value.Item));
             double cycle=path.GetTotalInterval();
-            var option=new Option(step,p*path.Stats.Experience.XpToAdd.Value,cycle,1+path.Stats.Experience.PercentXPGained.Total.Value);
+            var option=new Option(step,p*path.Stats.Experience.XpToAdd.Value,cycle,1+path.Stats.Experience.PercentXPGained.Total.Value) {Target=path,Success=p};
             if(gold!=null && cycle>0 && p>0)
             {
                 double seconds=cycle/1000;
@@ -412,26 +413,28 @@ internal static class SpecialSkills
     internal static ActionStep HuntFor(HuntingEntity hunting,BankEntity bank,string animalId) =>
         Hunting(hunting,bank,animalId).Where(opt=>opt.Step.CanStart()).Select(opt=>opt.Step).FirstOrDefault();
 
-    static IEnumerable<Option> Hunting(HuntingEntity entity,BankEntity bank,string only=null,Currency gold=null)
+    internal static IEnumerable<Option> Hunting(HuntingEntity entity,BankEntity bank,string only=null,Currency gold=null,bool withBait=false)
     {
         var action=entity.Action;
         foreach(var animal in action.Animals.Values)
         {
             var data=animal.Animal;
             if (only!=null && data.Id!=only) continue;
+            if(withBait && (data.PreferredBait==null || RuntimeState.Options.LockLoadout && !animal.UseBait)) continue;
             bool AvailableTrap(Item item)=>item!=null && !Locked(bank,item) && bank.Inventory.GetQuantity(item)>0;
             Item Trap()=>AvailableTrap(animal.SelectedTrap)?animal.SelectedTrap:animal.CompatibleTraps.FirstOrDefault(AvailableTrap);
             bool CanGoTrapless()=>data.EnableTrapless && Met(data.TraplessRequirements);
-            bool Consumables()=> (!animal.UseBait || !Locked(bank,data.PreferredBait)) &&
+            bool Consumables()=> (!(withBait || animal.UseBait) || !Locked(bank,data.PreferredBait)) &&
                 (!action.AutoSwapToNextTrap || !animal.CompatibleTraps.Any(t=>Locked(bank,t)));
             bool Eligible()=> Met(data.Requirements,data.DisplayRequirements,data.Location?.Requirements,
-                data.Location?.DisplayRequirements) && Consumables() && (animal.TraplessEnabled || CanGoTrapless() || Trap()!=null);
+                data.Location?.DisplayRequirements) && Consumables() && (!withBait || bank.Inventory.GetQuantity(data.PreferredBait)>0) && (animal.TraplessEnabled || CanGoTrapless() || Trap()!=null);
             void Start()
             {
                 if(!animal.TraplessEnabled && !AvailableTrap(animal.SelectedTrap)){
                     var trap=Trap();
                     if(trap!=null) animal.SelectTrap(trap); else if(CanGoTrapless()) animal.EnableTrapless();
                 }
+                if(withBait && !animal.UseBait) animal.ToggleBaitUsage(true);
                 if(!action.CanTrackAnimal(animal)) return;
                 action.SelectLocation(animal.Location);
                 action.SelectAnimal(animal);
@@ -451,7 +454,7 @@ internal static class SpecialSkills
                 outputs:stats.Products.Values.Select(n=>n.Value.Item).Concat(data.SurveyingProducts.Select(p=>p.Item)));
             double maxTrackingShare=(minSteps+maxSteps)*0.5*maxTrack*0.5/trackSuccess/cycle;
             var option=new Option(step,stats.Experience.XpToAdd.Value*success,cycle,1+stats.Experience.PercentXPGained.Total.Value,maxTrackingShare) {
-                RetryKey="hunt:"+data.Id,
+                RetryKey="hunt:"+data.Id,Target=animal,Success=success,
                 NeedsResupply=()=>!animal.TraplessEnabled && !AvailableTrap(animal.SelectedTrap)
             };
             if(gold!=null && cycle>0)

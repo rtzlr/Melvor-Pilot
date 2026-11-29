@@ -112,9 +112,18 @@ internal static class DashboardTest {
             Verify(releaseHistory!=null && releaseHistory.StartsWith(PilotSession.Build) && releaseHistory.Contains("1.0.0") &&
                 releaseHistory.Contains("0.9.0-beta") && releaseHistory.Contains("0.1.0-alpha"),"version history extends back to the first alpha");
         }
+        var mode=AllControls(f).OfType<PilotSelect>().Single(picker=>picker.AccessibleName=="Automation mode");
+        Verify(mode.Visible && mode.CanSelect,"mode selector is accessible on the dashboard");
+        mode.PerformClick();
+        var modeMenu=MenuFor(mode);
+        Verify(modeMenu.Visible && modeMenu.BackColor==PilotPalette.Surface,"mode menu opens in the dark palette");
+        modeMenu.Close(ToolStripDropDownCloseReason.Keyboard);
+        SelectMenuItem(mode,"Mastery");
+        f.RefreshData();
+        Verify((string)mode.SelectedItem=="Mastery","Mastery is saved and restored on refresh");
+        SelectMenuItem(mode,"GP per hour");
         using(var dialogCheck=new System.Windows.Forms.Timer{Interval=90}){
             Form checkedForm=null;
-            ContextMenuStrip priorityMenu=null;
             dialogCheck.Tick+=(o,e)=>{
                 checkedForm=Application.OpenForms.Cast<Form>().FirstOrDefault(form=>form.Text=="Automation preferences");
                 if(checkedForm==null)return;
@@ -145,18 +154,8 @@ internal static class DashboardTest {
                 var heading=AllControls(checkedForm).OfType<Label>().Single(control=>control.Text=="Character: Test");
                 Verify(Within(checkedForm,apply) && Within(checkedForm,tabs) && Within(checkedForm,heading),"preferences fit at their minimum size");
                 AllControls(tabs).OfType<Button>().Single(button=>button.Text=="Goals").PerformClick();
-                var priority=AllControls(checkedForm).OfType<PilotSelect>().Single(picker=>picker.AccessibleName=="Bot priority");
-                priorityMenu=MenuFor(priority);
-                priority.PerformClick();
-                Verify(priorityMenu.Visible,"priority menu opens");
-                Verify(priorityMenu.BackColor==PilotPalette.Surface &&
-                    priorityMenu.Items.Cast<ToolStripMenuItem>().Any(item=>item.ForeColor==PilotPalette.Accent),
-                    "priority menu uses the dark palette and marks the selection");
-                Capture(priorityMenu,"PilotPriorityPreview.png");
-                priorityMenu.Close(ToolStripDropDownCloseReason.Keyboard);
-                Verify(!priorityMenu.Visible && !priorityMenu.IsDisposed,"dismissing leaves priority menu reusable");
-                SelectMenuItem(priority,"GP per hour");
-                Verify((string)priority.SelectedItem=="GP per hour","priority selection updates control");
+                Verify(!AllControls(checkedForm).OfType<PilotSelect>().Any(picker=>picker.AccessibleName=="Automation mode"),
+                    "mode is no longer in Preferences");
                 var risky=AllControls(checkedForm).OfType<PilotSelect>().Single(picker=>picker.AccessibleName=="Activities that can cost HP");
                 AllControls(tabs).OfType<Button>().Single(button=>button.Text=="Safety").PerformClick();
                 Verify(tabs.SelectedIndex==3 && risky.Visible,"Safety tab shows its preferences");
@@ -165,7 +164,7 @@ internal static class DashboardTest {
             };
             dialogCheck.Start();
             AllControls(f).OfType<Button>().Single(button=>button.Text=="Preferences").PerformClick();
-            Verify(checkedForm!=null && priorityMenu!=null && priorityMenu.IsDisposed,"closing preferences disposes its dropdown");
+            Verify(checkedForm!=null && checkedForm.IsDisposed,"closing preferences disposes the dialog");
             var saved=AutomationOptions.Parse(File.ReadAllText(Path.Combine(root,AutomationOptions.FileName)),0);
             Verify(saved.Priority=="GP per hour" && !saved.Thieving && saved.Agility && saved.BuyRanchAnimals && !saved.Ranching && saved.RanchingUpgrades &&
                 saved.Farming && !saved.FarmingUpgrades && !saved.TendPassiveSkillsDuringFocus,

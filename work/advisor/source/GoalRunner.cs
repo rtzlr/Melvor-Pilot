@@ -11,6 +11,7 @@ internal sealed class GoalRunner
         Func<bool> Idle)
     {
         internal double SecondsPerRun { get; init; }
+        internal double ExpectedProgressSeconds { get; init; }
         internal Func<int,(ActionStep Step,string Item,long Target)> PlanSupply { get; init; }
         internal Func<FoodSkills.RestockPhase> FindFood { get; init; }
         internal Func<bool> NeedsResupply { get; init; }
@@ -298,7 +299,8 @@ internal sealed class GoalRunner
                     double progress=Observed();
                     long now=Environment.TickCount64;
                     if(progress>lastObserved) { lastObserved=progress; lastProgress=now; }
-                    double limit=1000*Math.Clamp(goal.SecondsPerRun*12,120,600);
+                    double expected=gathering!=null?Math.Max(owned.SecondsPerItem,goal.SecondsPerRun):Math.Max(goal.SecondsPerRun,goal.ExpectedProgressSeconds);
+                    double limit=1000*Math.Clamp(expected*12,120,goal.ExpectedProgressSeconds>0 && gathering==null?3600:600);
                     if(now-lastProgress>limit) Block("No measurable progress on "+owned.Name+".");
                 }
                 return;
