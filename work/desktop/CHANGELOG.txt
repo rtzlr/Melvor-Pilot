@@ -1,3 +1,10 @@
+1.0.2 | Dashboard, goal blockers, and passive upkeep | 29 Nov 2026
+
+- Simplified the dashboard and grouped preferences by purpose. Session details are available under More.
+- Split queue editing and the live plan into separate tabs, added reusable queue templates, and show what is blocking a goal and how to resume.
+- Farming and Ranching can handle routine upkeep during skill focus. Turn it off in Preferences. Upgrading each skill has its own setting.
+- Split planner and desktop responsibilities into smaller components and expanded automated tests.
+
 1.0.1 | Queue only mode | 28 Nov 2026
 
 - Added Queue only in Goals and decisions. Pilot works through saved goals in order, waits for a blocked goal, and stops when the queue finishes. Automatic progression and skill focus apply again when Queue only is turned off.

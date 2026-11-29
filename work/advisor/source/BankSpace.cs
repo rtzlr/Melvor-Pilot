@@ -12,8 +12,9 @@ internal static class BankSpace
 
     internal static int Free(BankEntity bank)=>bank.Inventory.MaxStacks-bank.Inventory.StackCount;
     internal static int Pressure(BankEntity bank)=> !RuntimeState.Options.BankSpace ? 0 : Free(bank)<=BuyAt ? 2 : Free(bank)<=PrepareAt ? 1 : 0;
-    internal static bool OutputsFit(BankEntity bank,ActionStep step) => step==null || step.Outputs
-        .Count(item=>!bank.Inventory.Stacks.Any(stack=>stack.Item==item))<=Free(bank);
+    internal static int OutputSlotsNeeded(BankEntity bank,ActionStep step) => step==null?0:Math.Max(0,
+        step.Outputs.Count(item=>!bank.Inventory.Stacks.Any(stack=>stack.Item==item))-Free(bank));
+    internal static bool OutputsFit(BankEntity bank,ActionStep step) => OutputSlotsNeeded(bank,step)==0;
 
     static double Slots(ShopPurchase purchase)
     {

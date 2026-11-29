@@ -238,6 +238,7 @@ internal static partial class PassiveSkills
         var passive = farming.Passive;
         int growing = 0;
         int empty = 0;
+        string plantingHelp="";
         bool compostAvailable=StockCompost(bank)>0;
         foreach (var category in passive.ActiveCategories.Values.OrderByDescending(c=>compostAvailable && c.Data.LocalId=="Herbs"))
         {
@@ -260,14 +261,19 @@ internal static partial class PassiveSkills
                 if (plot.CanHarvest) plot.Harvest();
                 if (plot.State.CanPlant)
                 {
-                    var recipe=CropChoices(category,bank,priority.Contains,demand).FirstOrDefault(r=>
-                        (requiredProduct==null || r.Product.Item==requiredProduct) && Payable(bank,passive.GetCostsTransaction(r.Ingredients)));
+                    var choices=CropChoices(category,bank,priority.Contains,demand)
+                        .Where(r=>requiredProduct==null || r.Product.Item==requiredProduct);
+                    var recipe=choices.FirstOrDefault(r=>Payable(bank,passive.GetCostsTransaction(r.Ingredients)));
                     if (recipe != null)
                     {
                         if (plot.SelectedRecipe?.Recipe != recipe) plot.SelectRecipe(recipe);
                         ApplyCompost(passive,plot,bank);
                         if (plot.SelectedRecipe?.Recipe == recipe && plot.CanPlantSelectedRecipe() &&
                             Payable(bank,passive.GetRecipeCostsTransaction(plot.SelectedRecipe.Stats))) plot.Plant();
+                    }
+                    else if(plantingHelp.Length==0 && choices.FirstOrDefault() is { } candidate) {
+                        string missing=MissingUpkeepItems(bank,candidate.Ingredients.Items);
+                        if(missing.Length>0) plantingHelp=", planting needs "+missing;
                     }
                 }
                 if(!plot.State.CanPlant) ApplyCompost(passive,plot,bank);
@@ -305,7 +311,18 @@ internal static partial class PassiveSkills
             ? $", herbs {herbs.Plots.Count(p=>p.IsPurchased&&!p.State.CanPlant)}/{herbs.Plots.Count(p=>p.IsPurchased)}" : "";
         string compostStatus=compost?.Plots.Any(p=>p.IsPurchased)==true
             ? $", compost {StockCompost(bank):N0} in bank"+(compost.Plots.Any(p=>p.PlantedRecipe!=null)?" + processing":"") : "";
-        return $"Farming: {growing} planted, {empty} empty" + herbsStatus + compostStatus + prerequisite;
+        return $"Farming: {growing} planted, {empty} empty" + herbsStatus + compostStatus + prerequisite + plantingHelp;
+    }
+
+    static string MissingUpkeepItems(BankEntity bank,IEnumerable<ItemQuantity> costs)
+    {
+        return string.Join(", ",costs.GroupBy(cost=>cost.Item).Select(group=>{
+            var item=group.Key;
+            long needed=group.Sum(cost=>(long)cost.Quantity);
+            if(Locked(bank,item)) return item.DisplayName.GetPluralText(2)+" (protected)";
+            long missing=needed-Math.Max(0,bank.Inventory.GetQuantity(item)-InventoryReservations.StockTarget(item.Id));
+            return missing>0?$"{missing:N0} {item.DisplayName.GetPluralText((int)Math.Min(missing,int.MaxValue))}":null;
+        }).Where(message=>message!=null).Take(3));
     }
 
     static string Ranch(RanchingPassiveComponent ranch, BankEntity bank,bool allowProjects)
@@ -318,7 +335,11 @@ internal static partial class PassiveSkills
             RuntimeState.Log(completed);
         }
         var pens=ranch.ActiveLand.Values.Select(l=>l.ActiveEnclosure).Where(p=>p?.CurrentEnclosure!=null).ToArray();
-        return $"Ranching: {pens.Sum(p=>p.ActiveAnimals.Count)} animals, {pens.Length} enclosures, {pens.Sum(p=>p.ActiveUpgrades.Count)} upgrades";
+        string feed=MissingUpkeepItems(bank,Herd(ranch).SelectMany(animal=>animal.Stats.Eats.Values).Select(value=>value.Value));
+        int repairs=pens.Count(pen=>pen.Maintenance<.75);
+        string pendingFeed=feed.Length>0?", feed needed: "+feed:"";
+        string pendingRepairs=repairs>0?$", {repairs} awaiting repair":"";
+        return $"Ranching: {pens.Sum(p=>p.ActiveAnimals.Count)} animals, {pens.Length} enclosures, {pens.Sum(p=>p.ActiveUpgrades.Count)} upgrades"+pendingFeed+pendingRepairs;
     }
 }
 

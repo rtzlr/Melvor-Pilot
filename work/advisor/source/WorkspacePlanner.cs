@@ -45,7 +45,8 @@ internal static class WorkspacePlanner
 
     internal enum Decision { Wait, Transaction, NeedsPlayer }
     internal sealed record Result(string Message, GoalRunner.Goal Goal=null, string Skill=null, bool Complete=false,
-        bool Background=false,int Level=0,double Seconds=double.PositiveInfinity,Decision Kind=Decision.Wait,Item PassiveProduct=null);
+        bool Background=false,int Level=0,double Seconds=double.PositiveInfinity,Decision Kind=Decision.Wait,Item PassiveProduct=null,
+        string NextStep=null);
     static readonly IReadOnlyDictionary<string,long> noCosts=new Dictionary<string,long>();
     internal static bool Matches(string target,string id,string name)=>string.Equals(target,id,StringComparison.OrdinalIgnoreCase) ||
         string.Equals(target,id.Split(':').Last(),StringComparison.OrdinalIgnoreCase) ||
@@ -84,7 +85,8 @@ internal static class WorkspacePlanner
                 if(projected>=count) { wait=delivery.Seconds; break; }
             }
             if(double.IsFinite(wait) && wait<=activeEstimate)
-                return new($"Expected passive delivery of {product.DisplayName.GetPluralText(2)} in {GoalRunner.Duration(wait)}.",Background:true,Seconds:wait,PassiveProduct:product);
+                return new($"Expected passive delivery of {product.DisplayName.GetPluralText(2)} in {GoalRunner.Duration(wait)}.",Background:true,Seconds:wait,PassiveProduct:product,
+                    NextStep:"Pilot will check again as the delivery becomes available.");
             if(phase.Step!=null)
                 return Phase(phase,$"Stock {count:N0} {product.DisplayName.GetPluralText((int)Math.Min(count,int.MaxValue))}") with {Seconds=activeEstimate};
             if(RuntimeState.Options.Farming && (entry.Kind=="Item stock" || queueOnly) &&
@@ -97,20 +99,22 @@ internal static class WorkspacePlanner
                     : PassiveSkills.PrepareFarm(game,bank,farm,book,Available,available,commit,null);
                 if(work.Transaction!=null) return new(work.Transaction,PassiveProduct:product);
                 if(work.Goal!=null) return new(work.Goal.Name,work.Goal,PassiveProduct:product);
-                return new("Waiting for an available plot, seed source, or harvest for "+product.DisplayName.GetPluralText(2)+".",Background:true,PassiveProduct:product);
+                return new("Waiting for an available plot, seed source, or harvest for "+product.DisplayName.GetPluralText(2)+".",Background:true,PassiveProduct:product,
+                    NextStep:"Check Farming for a usable plot or add the required seeds to the bank.");
             }
             var projectedBook=new SupplyChain.Book(game,bank,allowTraining:true);
             if(projectedBook.PlanBatch(requirement,1,projectedBook.Stock,
                 out _,out var gates) && gates.FirstOrDefault() is { } level)
                 return Train(level.Component.Entity.Id,level.Level);
-            return new(book.DescribeMissing(product.Id,count,book.Stock));
+            var missing=book.DescribeMissing(product.Id,count,book.Stock);
+            return new(missing.Reason,NextStep:missing.Action);
         }
 
         Result Phase((ActionStep Step,string Item,long Target) phase,string name)
         {
             string key="workspace:"+entry.Id+":"+phase.Step.Name;
             var book=supply.Value;
-            if(available?.Invoke(key)==false) return new("Supply route temporarily deferred: "+phase.Step.Name);
+            if(available?.Invoke(key)==false) return new("Supply route temporarily deferred: "+phase.Step.Name,NextStep:"Pilot will retry when the route cooldown ends.");
             int Left()=>(int)Math.Clamp(phase.Target-book.Stock(phase.Item),0,int.MaxValue);
             var goal=new GoalRunner.Goal(name,()=>Left()==0,Left,noCosts,book.Stock,_=>false,_=>null,phase.Step,
                 ()=>!game.ActionManager.ActiveActions.Any()) {Observe=()=>book.Stock(phase.Item),RetryKey=key,
@@ -121,9 +125,11 @@ internal static class WorkspacePlanner
         Result Train(string id,int target)
         {
             var needed=game.LeveledEntities.FirstOrDefault(s=>s.Id==id);
-            if(needed==null || !SkillAdvisor.SkillNames.Contains(id.Split(':').Last())) return new("This prerequisite needs manual play.",Kind:Decision.NeedsPlayer);
+            if(needed==null || !SkillAdvisor.SkillNames.Contains(id.Split(':').Last())) return new("This prerequisite needs manual play.",Kind:Decision.NeedsPlayer,
+                NextStep:"Complete the "+id.Split(':').Last()+" prerequisite in Melvor.");
             if(needed.Experience.Level>=target) return new("Level target reached.",Complete:true);
-            if(target>needed.Experience.LevelCap) return new($"Target exceeds the current level cap ({needed.Experience.LevelCap}).");
+            if(target>needed.Experience.LevelCap) return new($"Target exceeds the current level cap ({needed.Experience.LevelCap}).",Kind:Decision.NeedsPlayer,
+                NextStep:"Raise the level cap in Melvor or replace this goal with a lower target.");
             return new($"Train {id.Split(':').Last()} to level {target}.",Skill:id.Split(':').Last(),Level:target);
         }
 
@@ -138,7 +144,8 @@ internal static class WorkspacePlanner
                 var phase=book.Next(stat.Item.Id,book.Stock(stat.Item.Id)+missing,book.Stock);
                 if(phase.Step!=null) return Phase(phase,"Work toward "+stat.Item.DisplayName.GetPluralText(1)+" requirement");
             }
-            return new("Manual requirement: "+condition.GetTaskDescription(false,false),Kind:Decision.NeedsPlayer);
+            return new("Manual requirement: "+condition.GetTaskDescription(false,false),Kind:Decision.NeedsPlayer,
+                NextStep:"Complete this requirement in Melvor. Pilot will recheck it.");
         }
 
         Result Gate(params ConditionGroup[] groups)
@@ -180,7 +187,11 @@ internal static class WorkspacePlanner
                 :BankSales.Earn(game,bank,gp,missing,purpose,reserved,available);
             if(earning!=null) return new(earning.Name,earning with {IsIntermediate=true});
             var startup=upgrade?null:BankSales.FundStartup(game,bank,gp,missing,purpose,reserved,commit,available);
-            return new(startup??$"Waiting for {missing:N0} GP. Check earning, sale rules and bank capacity.");
+            if(startup!=null) return new(startup);
+            string nextStep=!RuntimeState.Options.EarnGold
+                ? "Enable gold earning in Preferences or add GP to the bank."
+                : "Free bank space, review protected stock, or add GP to the bank.";
+            return new($"Need {missing:N0} more GP before Pilot can continue.",NextStep:nextStep);
         }
         switch(entry.Kind) {
             case "Skill level":
@@ -196,13 +207,16 @@ internal static class WorkspacePlanner
                 if(projectedBook.PlanBatch(new Dictionary<string,long>{{output.Id,1}},1,id=>id==output.Id?0:projectedBook.Stock(id),
                     out _,out var recipeGates) && recipeGates.FirstOrDefault() is { } recipeLevel)
                     return Train(recipeLevel.Component.Entity.Id,recipeLevel.Level);
-                return new("No supported recipe unlock path was found for this item.");
+                return new("No supported recipe unlock path was found for this item.",NextStep:"Open the recipe in Melvor to check its unlock requirements.");
             case "Thieving loot":
                 item=FindItem();
                 if(item==null) return new("Loot item not found: "+entry.Target,Kind:Decision.NeedsPlayer);
                 if(bank.Inventory.GetQuantity(item)>=entry.Quantity) return new("Loot target reached.",Complete:true);
                 var loot=SpecialSkills.LootGoal(game,bank,item,entry.Quantity,available);
-                return loot==null?new("No safe Thieving target currently offers this item."):new(loot.Name,loot);
+                return loot==null?new("No safe Thieving route is currently available for this item.",
+                    NextStep:RuntimeState.Options.Thieving
+                        ? "Check unlocked Thieving targets, food, and tool requirements."
+                        : "Enable Thieving in Preferences → Safety to let Pilot attempt this goal."):new(loot.Name,loot);
             case "Guild points":
             case "Guild rank":
                 if(skill is not GameEntity guildOwner) return new("Skill not found: "+entry.Target,Kind:Decision.NeedsPlayer);
@@ -234,7 +248,7 @@ internal static class WorkspacePlanner
                 if(Gate(quest.Requirements,quest.DisplayRequirements) is { } questGate) return questGate;
                 var task=quest.ActiveSteps.Where(s=>s.StepVisible).SelectMany(s=>s.ActiveTasks)
                     .FirstOrDefault(t=>t.TaskVisible && (!t.CostsMet || !t.ConditionGoalsConfirmed || t.CompletedGoals<t.ActiveGoals.Count));
-                if(task==null) return new("Use the in-game quest dialogue to advance this quest.",Kind:Decision.NeedsPlayer);
+                if(task==null) return new("Waiting for quest dialogue.",Kind:Decision.NeedsPlayer,NextStep:"Advance the quest dialogue in Melvor.");
                 if(Gate(task.ConditionGoals) is { } taskGate) return taskGate;
                 foreach(var cost in task.Costs?.Items??Enumerable.Empty<ItemQuantity>())
                     if(bank.Inventory.GetQuantity(cost.Item)<cost.Quantity) return Stock(cost.Item,cost.Quantity);
@@ -254,14 +268,16 @@ internal static class WorkspacePlanner
                 var needs=purchase.Costs.Items.GroupBy(c=>c.Item).Select(g=>(Item:g.Key,Count:g.Sum(c=>(long)c.Quantity))).ToArray();
                 foreach(var need in needs) {
                     if(RuntimeState.Options.BlocksConsumption(need.Item.Id) || bank.Inventory.Stacks.Any(s=>s.Item==need.Item && s.IsLocked))
-                        return new("Protected ingredient: "+need.Item.DisplayName.GetPluralText(1),Kind:Decision.NeedsPlayer);
+                        return new($"Protected ingredient: {need.Item.DisplayName.GetPluralText(1)}. This purchase needs {need.Count:N0}.",Kind:Decision.NeedsPlayer,
+                            NextStep:"If you want this purchase to use that item, unlock it in the bank or adjust its protection in Preferences.");
                     long target=need.Count+InventoryReservations.StockTarget(need.Item.Id);
                     if(supply.Value.Stock(need.Item.Id)<target) return Stock(need.Item,target);
                 }
                 foreach(var cost in purchase.Costs.Currencies.GroupBy(c=>c.Currency)) {
                     long missing=cost.Sum(c=>(long)c.Quantity)-RuntimeState.Spendable(bank.Wallet.GetQuantity(cost.Key),cost.Key.LocalId);
                     if(missing<=0) continue;
-                    if(cost.Key!=gp) return new("Purchase needs "+cost.Key.DisplayName.Text);
+                    if(cost.Key!=gp) return new($"Purchase needs {missing:N0} more {cost.Key.DisplayName.Text}.",
+                        NextStep:"Earn the missing currency in Melvor. Pilot will recheck the purchase.");
                     return Funding(missing,purchase.DisplayName.Text,needs.Select(n=>n.Item.Id));
                 }
                 var purchaseResult=PlannedTransaction.Propose("Buy "+purchase.DisplayName.Text,()=>{

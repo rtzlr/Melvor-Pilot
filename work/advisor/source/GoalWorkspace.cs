@@ -6,6 +6,7 @@ using System.Linq;
 internal static class GoalWorkspace
 {
     internal const string QueueFile="goal-queue.txt", ProgressFile="goal-progress.txt";
+    internal const int MaxEntries=100;
     const string QueueOnlyHeader="QueueOnly=1";
     internal static readonly string[] Kinds={"Purchase","Skill level","Item stock","Guild points","Guild rank","Recipe unlock","Quest preparation","Thieving loot"};
 
@@ -27,7 +28,7 @@ internal static class GoalWorkspace
     {
         var result=new List<Entry>();
         var ids=new HashSet<string>(StringComparer.Ordinal);
-        foreach(string line in text.Split('\n').Skip(QueueOnly(text)?1:0).Take(100)) {
+        foreach(string line in text.Split('\n').Skip(QueueOnly(text)?1:0).Take(MaxEntries)) {
             string[] f=line.TrimEnd('\r').Split('\t');
             int amount;
             Guid id;
@@ -50,5 +51,10 @@ internal static class GoalWorkspace
     {
         return (queueOnly?QueueOnlyHeader+"\n":"")+
             String.Join("\n",entries.Select(e=>e.Id+"\t"+e.Kind+"\t"+e.Target+"\t"+e.Quantity.ToString(CultureInfo.InvariantCulture)));
+    }
+
+    internal static List<Entry> CopyTemplate(IEnumerable<Entry> entries)
+    {
+        return entries.Select(entry=>new Entry(Guid.NewGuid().ToString("N"),entry.Kind,entry.Target,entry.Quantity)).ToList();
     }
 }

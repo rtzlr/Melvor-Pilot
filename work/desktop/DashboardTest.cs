@@ -71,7 +71,7 @@ internal static class DashboardTest {
         File.WriteAllText(temp,snapshot+"State=Connecting\nActivity=Pinned character not found.");f.RefreshData();
         Verify(label("hint").Text.Contains("Pinned character not found")&&!launch.Visible,"pinned save status");
         File.WriteAllText(temp,snapshot+"Character=Test\nConnectionId=mock-game\nState=Running\nActivity=Mining Copper Ore\nPurpose=Smithing 9\nNext=Smelt Copper Bars\nETA=2 min\nProgress=8 / 10\nFocus=Mining\nXP=120\nGoals=2\nGold=8,513\nUptime=22m\nSessionStartedTick=1000\nPercent=80\nHealth=98 / 100 HP | 12 meals\nBank=127 / 130 slots used\nRates=500 XP/h | 40 net GP/h\nTools=Copper Pickaxe Head needs 12 Copper Bars\nUpgrade=Bought Copper Pickaxe Head");f.RefreshData();
-        Verify(label("activity").Text=="Mining Copper Ore"&&values["Next"].Text=="Smelt Copper Bars"&&values["Progress"].Visible&&!values["Passive"].Visible,"live");
+        Verify(label("activity").Text=="Mining Copper Ore"&&label("nowNext").Text.Contains("Smelt Copper Bars")&&values["Progress"].Visible&&!values["Passive"].Visible,"live");
         var metrics=(Dictionary<string,Label>)typeof(AdvisorForm).GetField("metricsValues",Flags).GetValue(f);
         var focus=(PilotSelect)typeof(AdvisorForm).GetField("focusPicker",Flags).GetValue(f);
         Verify(metrics["Gold"].Text=="8,513" && focus.SelectedItem.ToString()=="Mining" && values["Health"].Visible && values["Bank"].Text.StartsWith("127") && values["Tools"].Text.Contains("12 Copper Bars"),"new telemetry");
@@ -121,6 +121,7 @@ internal static class DashboardTest {
                 dialogCheck.Stop();
                 var tabs=AllControls(checkedForm).OfType<PilotTabs>().Single();
                 var apply=AllControls(checkedForm).OfType<Button>().Single(button=>button.Text=="Apply preferences");
+                AllControls(tabs).OfType<Button>().Single(button=>button.Text=="Passive").PerformClick();
                 var ranching=AllControls(checkedForm).OfType<CheckBox>().Single(check=>check.Text=="Maintain Ranching animals and enclosures");
                 var animalPurchases=AllControls(checkedForm).OfType<CheckBox>().Single(check=>check.Text=="Buy Ranching animals automatically");
                 Verify(ranching.Checked && animalPurchases.Enabled && !animalPurchases.Checked &&
@@ -128,6 +129,10 @@ internal static class DashboardTest {
                 ranching.Checked=false;
                 var ranchUpgrade=AllControls(checkedForm).OfType<CheckBox>().Single(c=>c.Text=="Build and upgrade Ranching facilities");
                 var farmUpkeep=AllControls(checkedForm).OfType<CheckBox>().Single(c=>c.Text=="Maintain Farming plots and crops");
+                var backgroundUpkeep=AllControls(checkedForm).OfType<CheckBox>()
+                    .Single(c=>c.Text=="Tend passive skills while another skill is focused");
+                Verify(backgroundUpkeep.Checked,"background passive upkeep defaults to enabled");
+                backgroundUpkeep.Checked=false;
                 var farmUpgrade=AllControls(checkedForm).OfType<CheckBox>().Single(c=>c.Text=="Build and upgrade Farming plots");
                 Verify(ranchUpgrade.Checked && animalPurchases.Enabled && farmUpkeep.Checked && farmUpgrade.Checked,
                     "maintenance, upgrades, and animal purchases have independent controls");
@@ -139,6 +144,7 @@ internal static class DashboardTest {
                 checkedForm.PerformLayout();
                 var heading=AllControls(checkedForm).OfType<Label>().Single(control=>control.Text=="Character: Test");
                 Verify(Within(checkedForm,apply) && Within(checkedForm,tabs) && Within(checkedForm,heading),"preferences fit at their minimum size");
+                AllControls(tabs).OfType<Button>().Single(button=>button.Text=="Goals").PerformClick();
                 var priority=AllControls(checkedForm).OfType<PilotSelect>().Single(picker=>picker.AccessibleName=="Bot priority");
                 priorityMenu=MenuFor(priority);
                 priority.PerformClick();
@@ -153,7 +159,7 @@ internal static class DashboardTest {
                 Verify((string)priority.SelectedItem=="GP per hour","priority selection updates control");
                 var risky=AllControls(checkedForm).OfType<PilotSelect>().Single(picker=>picker.AccessibleName=="Activities that can cost HP");
                 AllControls(tabs).OfType<Button>().Single(button=>button.Text=="Safety").PerformClick();
-                Verify(tabs.SelectedIndex==2 && risky.Visible,"Safety tab shows its preferences");
+                Verify(tabs.SelectedIndex==3 && risky.Visible,"Safety tab shows its preferences");
                 SelectMenuItem(risky,"Agility only");
                 apply.PerformClick();
             };
@@ -162,14 +168,14 @@ internal static class DashboardTest {
             Verify(checkedForm!=null && priorityMenu!=null && priorityMenu.IsDisposed,"closing preferences disposes its dropdown");
             var saved=AutomationOptions.Parse(File.ReadAllText(Path.Combine(root,AutomationOptions.FileName)),0);
             Verify(saved.Priority=="GP per hour" && !saved.Thieving && saved.Agility && saved.BuyRanchAnimals && !saved.Ranching && saved.RanchingUpgrades &&
-                saved.Farming && !saved.FarmingUpgrades,
+                saved.Farming && !saved.FarmingUpgrades && !saved.TendPassiveSkillsDuringFocus,
                 "selected priority, HP activities, and animal purchases save");
         }
         var more=AllControls(f).OfType<Button>().Single(button=>button.Text=="More");
         more.PerformClick();
         var actions=more.ContextMenuStrip;
         Verify(actions.Visible && actions.BackColor==PilotPalette.Surface &&
-            actions.Items.Cast<ToolStripMenuItem>().Any(item=>item.Text=="Check for updates"),"More menu includes update checks");
+            actions.Items.OfType<ToolStripMenuItem>().Any(item=>item.Text=="Check for updates"),"More menu includes update checks");
         Capture(actions,"PilotMorePreview.png");
         actions.Close();
         using(var check=new System.Windows.Forms.Timer{Interval=90}) {
@@ -199,6 +205,17 @@ internal static class DashboardTest {
                 var dialog=Application.OpenForms.Cast<Form>().FirstOrDefault(form=>form.Text=="Goals and decisions");
                 if(dialog==null)return;
                 check.Stop();
+                AllControls(dialog).OfType<Button>().Single(button=>button.Text=="Live plan").PerformClick();
+                Verify(AllControls(dialog).OfType<TextBox>().Single(box=>box.AccessibleName=="Current decision and forecasts").Visible,
+                    "live plan has a dedicated tab");
+                Capture(dialog,"LivePlanPreview.png");
+                AllControls(dialog).OfType<Button>().Single(button=>button.Text=="Queue").PerformClick();
+                Capture(dialog,"GoalQueuePreview.png");
+                var queueActions=AllControls(dialog).OfType<Button>().Single(button=>button.Text=="Queue actions");
+                queueActions.PerformClick();
+                Verify(queueActions.ContextMenuStrip.Visible && queueActions.ContextMenuStrip.Items.OfType<ToolStripMenuItem>()
+                    .Any(item=>item.Text=="Add goals from template"),"queue actions include templates");
+                queueActions.ContextMenuStrip.Close();
                 var goalTargets=AllControls(dialog).OfType<PilotSearch>().Single(box=>box.AccessibleName=="Goal name or ID");
                 goalTargets.PerformClick();
                 var popup=(ToolStripDropDown)typeof(PilotSearch).GetField("popup",Flags).GetValue(goalTargets);
@@ -255,10 +272,14 @@ internal static class DashboardTest {
             }
         }
         f.ClientSize=originalSize;
+        File.WriteAllText(temp,snapshot+"State=Waiting\nActivity=Waiting\nConnectionId=mock-game\nPurpose=Queue waiting: Mining needs more bank space.\nBlocker=Mining needs more bank space.\nBlockerAction=Free 2 bank slots so Pilot can resume.");
+        f.RefreshData();
+        Verify(label("attention").Visible && label("attention").Text=="Mining needs more bank space." &&
+            label("nowNext").Text.Contains("Free 2 bank slots") && !label("nowGoal").Visible,"actionable blockers appear once with a recovery step");
         File.WriteAllText(temp,snapshot+"State=Paused\nActivity=Stopped by you\nConnectionId=mock-game");f.RefreshData();
         Verify(values["ETA"].Text==""&&!values["ETA"].Visible&&label("connection").Text.StartsWith("Paused"),"pause");
         File.SetLastWriteTimeUtc(temp,DateTime.UtcNow.AddSeconds(-12));f.RefreshData();
-        Verify(label("connection").Text=="Disconnected"&&values["Purpose"].Text=="","stale");
+        Verify(label("connection").Text=="Disconnected"&&!label("nowGoal").Visible&&!label("attention").Visible,"stale");
         f.SendCommand("PAUSE"); Verify(Directory.GetFiles(queue,"*.cmd").Length==3,"stale command ignored");
         f.Close();
         Verify(PilotSession.Read(sessionPath,out startsPaused)=="","closing Pilot releases its session");

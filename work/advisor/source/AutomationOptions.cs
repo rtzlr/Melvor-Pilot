@@ -13,6 +13,7 @@ internal sealed class AutomationOptions
         Sales = true, EarnGold = true, Restock = true, Thieving = true, Agility = true;
     internal bool SellOtherSurplus, BuyRanchAnimals;
     internal bool FarmingUpgrades=true, RanchingUpgrades=true, QueueFirst=true;
+    internal bool TendPassiveSkillsDuringFocus=true;
     internal bool DryRun, ApproveSales, LockLoadout, AutoToolbelt;
     internal bool ResumeAfterQueue=true;
     internal int OfflineHours=8, ThievingToolLimit=200;
@@ -52,6 +53,7 @@ internal sealed class AutomationOptions
         options.FarmingUpgrades=values.ContainsKey("FarmingUpgrades")?Flag(values,"FarmingUpgrades"):options.Farming;
         options.RanchingUpgrades=values.ContainsKey("RanchingUpgrades")?Flag(values,"RanchingUpgrades"):options.Ranching;
         options.QueueFirst=Flag(values,"QueueFirst");
+        options.TendPassiveSkillsDuringFocus=Flag(values,"TendPassiveSkillsDuringFocus");
         options.EarnGold=Flag(values,"EarnGold"); options.Restock=Flag(values,"Restock"); options.Thieving=Flag(values,"Thieving");
         options.Agility=Flag(values,"Agility");
         options.SellOtherSurplus=values.TryGetValue("SellOtherSurplus",out priority) && priority=="1";
@@ -100,6 +102,7 @@ internal sealed class AutomationOptions
             Pair("DryRun",DryRun),Pair("ApproveSales",ApproveSales),Pair("LockLoadout",LockLoadout),Pair("AutoToolbelt",AutoToolbelt),
             Pair("ResumeAfterQueue",ResumeAfterQueue),Pair("QueueFirst",QueueFirst),
             Pair("FarmingUpgrades",FarmingUpgrades),Pair("RanchingUpgrades",RanchingUpgrades),
+            Pair("TendPassiveSkillsDuringFocus",TendPassiveSkillsDuringFocus),
             "FishingBait="+FishingBait,
             Pair("OfflineHours",OfflineHours),Pair("ThievingToolLimit",ThievingToolLimit),
             "ThievingPriority="+ThievingPriority,"ThievingTarget="+ThievingTarget
