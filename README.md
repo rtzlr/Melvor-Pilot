@@ -71,4 +71,4 @@ The desktop build writes `work/desktop/Melvor Pilot.exe` and embeds the matching
 
 Run `pwsh -File ./work/test.ps1` for the unit tests alone. These use PowerShell's bundled compiler and do not require a game installation.
 
-See [Version history](work/desktop/CHANGELOG.txt) for the 0.x development milestones and the 1.0 release.
+See [Version history](work/desktop/CHANGELOG.txt) for the 0.x development milestones and the 1.0.x releases.
