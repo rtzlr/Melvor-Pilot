@@ -1,4 +1,4 @@
-# Melvor Pilot
+4# Melvor Pilot
 
 Melvor Pilot is an unofficial Windows companion for Melvor Idle 2 skilling. Let Pilot plan and run your progression, give it a list of goals, work through Mastery Guild tasks, or preview its next decision. Automation runs in the background through an in-game mod, including while the dashboard is minimized.
 
@@ -36,7 +36,7 @@ Melvor Pilot is an unofficial Windows companion for Melvor Idle 2 skilling. Let 
 
 ## Install and start
 
-1. Use Windows x64 and the Steam version of Melvor Idle 2. Pilot 1.0 targets game version **v0.11.7-alpha**.
+1. Use Windows x64 and the Steam version of Melvor Idle 2. Pilot targets game version **v0.11.7-alpha**.
 2. Install [Melvor Mod Loader](https://www.nexusmods.com/melvoridle2/mods/2) in the game directory.
 3. Extract the release ZIP and open **Melvor Pilot.exe**. The dashboard opens idle.
 4. Close Melvor if it is already open and click **Start Melvor** in Pilot to install the matching automation mod and launch through Steam. If discovery fails, choose `Melvor2.exe` under **More > Setup and startup**.
