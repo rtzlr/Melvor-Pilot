@@ -142,7 +142,15 @@ internal sealed partial class AdvisorForm
     sealed class GoalTarget
     {
         internal string Kind,Id,Name,Details;
-        public override string ToString(){return Name;}
+        public override string ToString(){
+            if(Kind=="Action" && Details!=null) {
+                string skill=Details.Split('|')[0].Trim();
+                return skill+" | "+Name+(Details.Contains("| Locked")?" (locked)":"");
+            }
+            if((Kind=="Skill" || Kind=="Guild skill") && !String.IsNullOrEmpty(Details))
+                return Name+" | "+Details.Split('|')[0].Trim()+(Details.Contains("| Locked")?" (locked)":"");
+            return Name;
+        }
     }
     GoalTarget[] GoalCatalog()
     {
@@ -200,55 +208,106 @@ internal sealed partial class AdvisorForm
         string progressFile=ProfileFile(GoalWorkspace.ProgressFile);
 
         using(var actionsMenu=new PilotMenu())
-        using(var dialog=new Form {Text="Goals and decisions",StartPosition=FormStartPosition.CenterParent,
+        using(var rowMenu=new PilotMenu())
+        using(var dialog=new Form {Text="Action queue",StartPosition=FormStartPosition.CenterParent,
             BackColor=Base,ForeColor=Ink,Font=Font,Icon=Icon,Size=new Size(825,660),MinimumSize=new Size(580,540),AutoScaleMode=AutoScaleMode.Dpi}) {
             var layout=new TableLayoutPanel {Dock=DockStyle.Fill,ColumnCount=1,RowCount=2,Padding=new Padding(16)};
             layout.RowStyles.Add(new RowStyle(SizeType.AutoSize));
             layout.RowStyles.Add(new RowStyle(SizeType.Percent,100));
             var title=new Label {Text=ProfileCaption(),AutoSize=true,ForeColor=Ink,Font=new Font(Font.FontFamily,12,FontStyle.Bold),Margin=new Padding(3,0,3,10)};
             layout.Controls.Add(title,0,0);
-            var tabs=new PilotTabs {AccessibleName="Goals and decisions views"};
+            var tabs=new PilotTabs {AccessibleName="Action queue views"};
             var queuePage=tabs.AddPage("Queue");
             var planPage=tabs.AddPage("Live plan");
+            var previewPage=tabs.AddPage("Plan preview");
             layout.Controls.Add(tabs,0,1);
             dialog.Controls.Add(layout);
-            var root=new TableLayoutPanel {Dock=DockStyle.Fill,ColumnCount=1,RowCount=5,Padding=new Padding(12)};
+            var root=new TableLayoutPanel {Dock=DockStyle.Fill,ColumnCount=1,RowCount=7,Padding=new Padding(12)};
             root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
             root.RowStyles.Add(new RowStyle(SizeType.Percent,100));
-            for(int row=0;row<3;row++) root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            for(int row=0;row<5;row++) root.RowStyles.Add(new RowStyle(SizeType.AutoSize));
             queuePage.Controls.Add(root);
-            string savedQueue=TryReadSetting(File.Exists(StateFile(queueFile))?queueFile:GoalWorkspace.QueueFile);
+            string queueAtOpen=TryReadSetting(File.Exists(StateFile(queueFile))?queueFile:GoalWorkspace.QueueFile);
+            string savedQueue=queueAtOpen;
             var exclusive=new PilotCheck {Text="Queue only (run goals in order)",Checked=GoalWorkspace.QueueOnly(savedQueue),
                 AutoSize=true,ForeColor=Ink,Margin=new Padding(3,3,3,8)};
             root.Controls.Add(exclusive,0,0);
             var list=new ListBox {Dock=DockStyle.Fill,BackColor=Surface,ForeColor=Ink,IntegralHeight=false,AccessibleName="Goal queue"};
             root.Controls.Add(list,0,1);
             var edits=new FlowLayoutPanel {Dock=DockStyle.Fill,AutoSize=true};
-            var kind=new PilotSelect(GoalWorkspace.Kinds) {Width=146,AccessibleName="Goal type"};
+            var kind=new PilotSelect(GoalWorkspace.Kinds.Select(k=>(object)new GoalType(k)).ToArray())
+                {Width=160,AccessibleName="Goal type"};
+            Func<string> goalKind=()=>((GoalType)kind.SelectedItem).Id;
+            Action<string> selectKind=id=>kind.SelectedItem=kind.Items.Cast<GoalType>().FirstOrDefault(option=>option.Id==id);
             kind.SelectedIndex=0;
             var catalog=GoalCatalog();
             var target=TargetPicker("Goal name or ID");
+            var activity=new PilotSearch("Any suitable activity",item=>((GoalTarget)item).Id)
+                {Width=240,AccessibleName="Exact activity"};
+            var optionsRow=new FlowLayoutPanel {AutoSize=true,Dock=DockStyle.Fill,Margin=Padding.Empty};
+            var current=WorkspaceButton("Use current activity",()=>{});
+            var rules=WorkspaceButton("Goal rules",()=>{});
+            optionsRow.Controls.AddRange(new Control[]{activity,current,rules});
+            var draftRules=new GoalWorkspace.Entry("","","",1);
+            var settings=GoalWorkspace.ReadSettings(savedQueue);
+            string previewId="";
+            var preview=new TextBox {Dock=DockStyle.Fill,Multiline=true,ReadOnly=true,ScrollBars=ScrollBars.Vertical,
+                BackColor=Surface,ForeColor=Ink,AccessibleName="Draft queue preview"};
+            previewPage.Padding=new Padding(12);previewPage.Controls.Add(preview);
+            preview.Text="Select Preview plan in the Queue tab to model the draft against the connected character.";
             var amount=new NumericUpDown {Minimum=1,Maximum=Int32.MaxValue,Width=97,BackColor=Surface,ForeColor=Ink,AccessibleName="Target quantity"};
-            var requirements=new Label {AutoSize=true,ForeColor=Secondary,MaximumSize=new Size(730,0)};
+            var requirements=new Label {AutoSize=true,ForeColor=Secondary};
+            root.ClientSizeChanged+=(o,e)=>requirements.MaximumSize=new Size(Math.Max(100,root.ClientSize.Width-root.Padding.Horizontal-6),0);
+            GoalTarget editingTarget=null;
             Action filter=()=>{
-                string selected=(string)kind.SelectedItem;
-                string category=selected=="Purchase"?"Purchase":selected=="Quest preparation"?"Quest":
-                    selected=="Skill level" || selected.StartsWith("Guild ",StringComparison.Ordinal)?"Skill":"Item";
-                target.SetItems(catalog.Where(c=>c.Kind==category));
-                amount.Enabled=category!="Purchase" && category!="Quest";
+                string selected=goalKind();
+                string category=selected=="Purchase"?"Purchase":selected=="Action count"?"Action":selected=="Upgrade materials"?"Upgrade group":selected=="Quest preparation"?"Quest":
+                    selected=="Skill level"?"Skill":selected.StartsWith("Guild ",StringComparison.Ordinal)?"Guild skill":"Item";
+                bool legacyGuild=category=="Guild skill" && !catalog.Any(c=>c.Kind=="Guild skill");
+                var options=catalog.Where(c=>c.Kind==category || legacyGuild && c.Kind=="Skill" ||
+                    selected=="Upgrade materials" && (c.Kind=="Purchase" || c.Kind=="Upgrade group"));
+                if(editingTarget!=null && selected==editingTarget.Kind && !options.Any(c=>c.Id==editingTarget.Id))
+                    options=options.Concat(new[]{editingTarget});
+                target.SetItems(options);
+                amount.Visible=amount.Enabled=category!="Purchase" && category!="Quest" && category!="Upgrade group" && selected!="Recipe unlock";
+                activity.Visible=selected=="Skill level";
                 requirements.Text="Search by name or ID and select a "+category.ToLowerInvariant()+".";
             };
             kind.SelectedIndexChanged+=(sender,args)=>filter();
+            Action describe=()=>{
+                var selected=target.SelectedItem as GoalTarget;
+                if(selected==null){requirements.Text="Select a target to see its known requirements.";return;}
+                var pinned=activity.SelectedItem as GoalTarget;
+                var text=new GoalWorkspace.Entry("",goalKind(),selected.Name,(int)amount.Value);
+                text.Activity=pinned==null?"":pinned.Name;
+                requirements.Text=text+(selected.Details.Length>0?" | "+selected.Details:"");
+            };
             target.SelectedIndexChanged+=(sender,args)=>{
                 var selected=target.SelectedItem as GoalTarget;
-                requirements.Text=selected!=null && selected.Details.Length>0?selected.Details:"Select a target to see its known requirements.";
+                activity.SetItems(catalog.Where(c=>c.Kind=="Action" && selected!=null &&
+                    c.Id.StartsWith(selected.Id+"|",StringComparison.Ordinal)));
+                describe();
             };
+            amount.ValueChanged+=(o,e)=>describe();
+            activity.SelectedIndexChanged+=(o,e)=>describe();
+            current.Click+=(o,e)=>{
+                string id=Get(workspaceState,"ActivitySource");
+                string name=Get(workspaceState,"Activity");
+                string skill=Get(workspaceState,"ActivitySkill");
+                var matched=catalog.Where(c=>c.Kind=="Action" && (skill.Length==0 ||
+                    c.Id.StartsWith("MelvorBase:"+skill+"|",StringComparison.Ordinal))).Where(c=>
+                    id.Length>0 && c.Id.EndsWith("|"+id,StringComparison.Ordinal) || c.Name==name).ToArray();
+                if(matched.Length!=1){requirements.Text="No unique supported activity matches what Melvor is running.";return;}
+                selectKind("Action count");
+                target.SelectedItem=matched[0];
+            };
+            rules.Click+=(o,e)=>ChooseGoalRules(dialog,catalog,draftRules);
             filter();
             var entries=GoalWorkspace.Parse(savedQueue);
             var save=WorkspaceButton("Save queue",()=>{});
             save.Enabled=false;
             exclusive.CheckedChanged+=(sender,args)=>save.Enabled=true;
-            string oldRows="";
+            string oldRows="",oldActive="";
             Action<int> populate=index=>{
                 var done=new HashSet<string>(TryReadSetting(progressFile).Split('\n').Select(s=>s.Trim()),StringComparer.Ordinal);
                 var statuses=Get(workspaceState,"QueueRows").Split('\u001e').Select(r=>r.Split('\u001f'))
@@ -258,9 +317,12 @@ internal sealed partial class AdvisorForm
                 foreach(var entry in entries) {
                     string[] status;
                     string state=done.Contains(entry.Id)?"Done":statuses.TryGetValue(entry.Id,out status)?status[1]:"Queued";
-                    var known=catalog.FirstOrDefault(c=>c.Id==entry.Target);
-                    var label=known==null?entry:new GoalWorkspace.Entry(entry.Id,entry.Kind,known.Name,entry.Quantity);
-                    list.Items.Add(state+"  |  "+label);
+                    if(!done.Contains(entry.Id) && entry.Id==Get(workspaceState,"QueueActiveId"))state="Running";
+                    else if(entry.Id==settings.Fallback && !done.Contains(entry.Id))state="Fallback";
+                    string[] detail;
+                    string why=statuses.TryGetValue(entry.Id,out detail)?detail[2]:"";
+                    if(state=="Running" && why.Length==0)why=Get(workspaceState,"Activity");
+                    list.Items.Add(state+"  |  "+DescribeGoal(entry,catalog)+(why.Length>0?"  |  "+why:""));
                 }
                 if(index>=0 && index<entries.Count) list.SelectedIndex=index;
                 list.EndUpdate();
@@ -272,23 +334,176 @@ internal sealed partial class AdvisorForm
                 save.Enabled=true;populate(to);
             };
             edits.Controls.Add(kind);edits.Controls.Add(target);edits.Controls.Add(amount);
-            var addGoal=WorkspaceButton("Add goal",()=>{
+            string editingId=null;
+            var addGoal=new PilotButton {Text="Add goal",AutoSize=true};
+            StyleButton(addGoal);
+            var cancelEdit=new PilotButton {Text="Cancel edit",AutoSize=true,Visible=false};
+            StyleButton(cancelEdit);
+            Action resetEditor=()=>{
+                editingId=null;
+                editingTarget=null;
+                draftRules=new GoalWorkspace.Entry("","","",1);
+                addGoal.Text="Add goal";
+                StyleButton(addGoal);
+                StyleButton(save,true);
+                cancelEdit.Visible=false;
+                filter();
+                amount.Value=1;
+            };
+            cancelEdit.Click+=(o,e)=>resetEditor();
+            Func<string,GoalWorkspace.Entry> formEntry=id=>{
                 var selected=target.SelectedItem as GoalTarget;
-                if(selected==null || entries.Count>=GoalWorkspace.MaxEntries) {
-                    requirements.Text=entries.Count>=GoalWorkspace.MaxEntries?"The queue is full.":"Choose a matching target from the list.";
+                var pinned=activity.SelectedItem as GoalTarget;
+                if(selected==null)return null;
+                return new GoalWorkspace.Entry(id,goalKind(),selected.Id,amount.Enabled?(int)amount.Value:1) {
+                    Activity=activity.Visible && pinned!=null?pinned.Id:"",
+                    Condition=draftRules.Condition,ConditionTarget=draftRules.ConditionTarget,ConditionAmount=draftRules.ConditionAmount,
+                    SkipIfFalse=draftRules.SkipIfFalse,Stop=draftRules.Stop,StopTarget=draftRules.StopTarget,StopAmount=draftRules.StopAmount
+                };
+            };
+            addGoal.Click+=(o,e)=>{
+                var candidate=formEntry(editingId??Guid.NewGuid().ToString("N"));
+                if(candidate==null || editingId==null && entries.Count>=GoalWorkspace.MaxEntries) {
+                    requirements.Text=candidate==null?"Choose a matching target from the list.":"The queue is full.";
                     return;
                 }
-                entries.Add(new GoalWorkspace.Entry(Guid.NewGuid().ToString("N"),(string)kind.SelectedItem,selected.Id,(int)amount.Value));
-                save.Enabled=true;populate(entries.Count-1);target.SelectedItem=null;
-            });
+                int index=editingId==null?-1:entries.FindIndex(entry=>entry.Id==editingId);
+                if(index>=0) {
+                    var existing=entries[index];
+                    if(GoalWorkspace.SerializeEntry(existing)!=GoalWorkspace.SerializeEntry(candidate)) {
+                        var replacement=candidate.Copy(Guid.NewGuid().ToString("N"));
+                        entries[index]=replacement;
+                        if(settings.Start==existing.Id)settings.Start=replacement.Id;
+                        if(settings.Fallback==existing.Id)settings.Fallback=replacement.Id;
+                        save.Enabled=true;
+                    }
+                } else {
+                    entries.Add(candidate);
+                    index=entries.Count-1;
+                    save.Enabled=true;
+                }
+                resetEditor();
+                populate(index);
+            };
             edits.Controls.Add(addGoal);
-            var up=actionsMenu.Items.Add("Move up",null,(o,e)=>move(-1));
-            var down=actionsMenu.Items.Add("Move down",null,(o,e)=>move(1));
-            var remove=actionsMenu.Items.Add("Remove selected goal",null,(o,e)=>{
-                int i=list.SelectedIndex;if(i<0)return;
-                entries.RemoveAt(i);save.Enabled=true;populate(Math.Min(i,entries.Count-1));
+            edits.Controls.Add(cancelEdit);
+            Action editSelected=()=>{
+                int index=list.SelectedIndex;
+                if(index<0 || editingId!=null)return;
+                var entry=entries[index];
+                editingId=entry.Id;
+                draftRules=entry.Copy(entry.Id);
+                editingTarget=new GoalTarget {Kind=entry.Kind,Id=entry.Target,Name=entry.Target,Details=""};
+                selectKind(entry.Kind);
+                filter();
+                target.SelectedItem=target.Items.Cast<GoalTarget>().FirstOrDefault(c=>c.Id==entry.Target);
+                activity.SelectedItem=activity.Items.Cast<GoalTarget>().FirstOrDefault(c=>c.Id==entry.Activity);
+                amount.Value=entry.Quantity;
+                addGoal.Text="Apply goal edit";
+                StyleButton(addGoal,true);
+                StyleButton(save);
+                cancelEdit.Visible=true;
+                if(amount.Enabled) amount.Focus();
+                else target.Focus();
+            };
+            Action removeSelected=()=>{
+                int index=list.SelectedIndex;
+                if(index<0 || editingId!=null)return;
+                entries.RemoveAt(index);save.Enabled=true;populate(entries.Count==0?-1:Math.Min(index,entries.Count-1));
+            };
+            Action clearCompleted=()=>{
+                if(editingId!=null)return;
+                var completed=new HashSet<string>(TryReadSetting(progressFile).Split('\n').Select(id=>id.Trim()),StringComparer.Ordinal);
+                if(entries.RemoveAll(entry=>completed.Contains(entry.Id))==0)return;
+                save.Enabled=true;populate(Math.Min(list.SelectedIndex,entries.Count-1));
+            };
+            var rowActions=new FlowLayoutPanel {Dock=DockStyle.Fill,AutoSize=true,Margin=Padding.Empty};
+            var edit=WorkspaceButton("Edit",editSelected);
+            var remove=WorkspaceButton("Remove",removeSelected);
+            var up=WorkspaceButton("Move up",()=>move(-1));
+            var down=WorkspaceButton("Move down",()=>move(1));
+            var clear=WorkspaceButton("Clear completed",clearCompleted);
+            rowActions.Controls.AddRange(new Control[]{edit,remove,up,down,clear});
+            Action syncRowActions=()=>{
+                int index=list.SelectedIndex;
+                edit.Enabled=remove.Enabled=editingId==null && index>=0;
+                up.Enabled=index>0;
+                down.Enabled=index>=0 && index<entries.Count-1;
+                clear.Enabled=editingId==null && list.Items.Cast<string>().Any(row=>row.StartsWith("Done  |",StringComparison.Ordinal));
+            };
+            list.SelectedIndexChanged+=(o,e)=>syncRowActions();
+            cancelEdit.Click+=(o,e)=>syncRowActions();
+            edit.Click+=(o,e)=>syncRowActions();
+            list.MouseDoubleClick+=(o,e)=>{
+                if(list.IndexFromPoint(e.Location)>=0) {editSelected();syncRowActions();}
+            };
+            list.KeyDown+=(o,e)=>{
+                if(e.KeyCode==Keys.Delete && remove.Enabled)removeSelected();
+                else if(e.KeyCode==Keys.F2 && edit.Enabled)editSelected();
+                else return;
+                e.SuppressKeyPress=true;
+                syncRowActions();
+            };
+            var editedMenu=rowMenu.Items.Add("Edit selected goal",null,(o,e)=>edit.PerformClick());
+            var removeMenu=rowMenu.Items.Add("Remove selected goal",null,(o,e)=>remove.PerformClick());
+            list.ContextMenuStrip=rowMenu;
+            list.MouseDown+=(o,e)=>{
+                if(e.Button==MouseButtons.Right) list.SelectedIndex=list.IndexFromPoint(e.Location);
+            };
+            rowMenu.Opening+=(o,e)=>{
+                editedMenu.Enabled=edit.Enabled;
+                removeMenu.Enabled=remove.Enabled;
+                e.Cancel=!edit.Enabled && !remove.Enabled;
+            };
+            actionsMenu.Items.Add("Queue behavior",null,(o,e)=>{
+                if(ChooseQueueSettings(dialog,catalog,entries,settings)){save.Enabled=true;populate(list.SelectedIndex);}
             });
-            actionsMenu.Items.Add(new ToolStripSeparator());
+            actionsMenu.Items.Add("Run from selected goal",null,(o,e)=>{
+                if(list.SelectedIndex<0 || editingId!=null || !liveControl)return;
+                string completed=TryReadSetting(progressFile);
+                var entry=entries[list.SelectedIndex];
+                if(entry.Id==settings.Fallback || completed.Split('\n').Any(id=>id.Trim()==entry.Id)){
+                    requirements.Text="Choose an unfinished goal outside the fallback.";
+                    return;
+                }
+                settings.Start=entry.Id;
+                exclusive.Checked=true;
+                save.Enabled=true;
+                save.PerformClick();
+                if(!save.Enabled && automationState=="Paused")SendCommand("RESUME");
+            });
+            actionsMenu.Items.Add("Reset starting point",null,(o,e)=>{settings.Start="";save.Enabled=true;});
+            actionsMenu.Items.Add("Save named queue",null,(o,e)=>SaveNamedQueue(dialog,entries,exclusive.Checked,settings));
+            actionsMenu.Items.Add("Load named queue",null,(o,e)=>{
+                if(editingId!=null || save.Enabled && MessageBox.Show(dialog,"Replace the current unsaved draft?",
+                    "Load named queue",MessageBoxButtons.OKCancel)!=DialogResult.OK)return;
+                var stored=ChooseNamedQueue(dialog);
+                if(stored==null)return;
+                settings=GoalWorkspace.ReadSettings(stored.Content);
+                entries=GoalWorkspace.CopyQueue(GoalWorkspace.Parse(stored.Content),settings);
+                exclusive.Checked=GoalWorkspace.QueueOnly(stored.Content);
+                save.Enabled=true;populate(0);
+            });
+            actionsMenu.Items.Add("Copy queue code",null,(o,e)=>{
+                if(entries.Count==0)return;
+                try {Clipboard.SetText(GoalWorkspace.ShareCode(entries,exclusive.Checked,settings));requirements.Text="Queue code copied.";}
+                catch(System.Runtime.InteropServices.ExternalException){requirements.Text="The clipboard is busy. Try again.";}
+            });
+            actionsMenu.Items.Add("Import queue code",null,(o,e)=>{
+                var imported=ReadQueueCode(dialog,catalog);
+                if(imported==null)return;
+                var importedEntries=GoalWorkspace.Parse(imported);
+                if(entries.Count+importedEntries.Count>GoalWorkspace.MaxEntries){
+                    requirements.Text="This code has too many goals to append.";return;
+                }
+                if(entries.Count==0) {
+                    settings=GoalWorkspace.ReadSettings(imported);
+                    settings.Next="";
+                    exclusive.Checked=GoalWorkspace.QueueOnly(imported);
+                    importedEntries=GoalWorkspace.CopyQueue(importedEntries,settings);
+                } else importedEntries=GoalWorkspace.CopyTemplate(importedEntries);
+                entries.AddRange(importedEntries);save.Enabled=true;populate(entries.Count-importedEntries.Count);
+            });
             actionsMenu.Items.Add("Save queue as template",null,(o,e)=>SaveQueueTemplate(dialog,entries));
             actionsMenu.Items.Add("Add goals from template",null,(o,e)=>{
                 var loaded=ReadQueueTemplate(dialog,entries.Count,id=>{
@@ -300,46 +515,92 @@ internal sealed partial class AdvisorForm
             });
             actionsMenu.Items.Add(new ToolStripSeparator());
             var offline=actionsMenu.Items.Add("Prepare offline",null,(o,e)=>SendCommand("OFFLINE"));
-            actionsMenu.Opening+=(o,e)=>{
-                up.Enabled=list.SelectedIndex>0;
-                down.Enabled=list.SelectedIndex>=0 && list.SelectedIndex<entries.Count-1;
-                remove.Enabled=list.SelectedIndex>=0;
-            };
             var queueActions=new PilotButton {Text="Queue actions",AutoSize=true,ContextMenuStrip=actionsMenu};
             StyleButton(queueActions);
             queueActions.Click+=(o,e)=>actionsMenu.Open(queueActions,ToolStripDropDownDirection.AboveRight);
             save.Click+=(sender,args)=>{
-                if(queueFile!=ProfileFile(GoalWorkspace.QueueFile)) {
-                    MessageBox.Show(dialog,"The character changed. Reopen Goals and decisions to edit the current queue.","Save goal queue");
+                if(editingId!=null) {
+                    requirements.Text="Apply or cancel the goal edit before saving the queue.";
                     return;
                 }
-                try {WriteSetting(queueFile,GoalWorkspace.Serialize(entries,exclusive.Checked));save.Enabled=false;}
+                if(queueFile!=ProfileFile(GoalWorkspace.QueueFile)) {
+                    MessageBox.Show(dialog,"The character changed. Reopen Action queue to edit the current queue.","Save goal queue");
+                    return;
+                }
+                try {
+                    if(!entries.Any(e=>e.Id==settings.Start))settings.Start="";
+                    if(!entries.Any(e=>e.Id==settings.Fallback)) {
+                        settings.Fallback="";
+                        if(settings.End=="Fallback goal")settings.End="Idle";
+                        if(settings.WhenBlocked=="Fallback goal")settings.WhenBlocked="Idle";
+                    }
+                    string currentQueue=TryReadSetting(File.Exists(StateFile(queueFile))?queueFile:GoalWorkspace.QueueFile);
+                    if(currentQueue!=queueAtOpen) {
+                        requirements.Text="The active queue changed. Reopen Action queue before saving to this character.";
+                        return;
+                    }
+                    string nextQueue=GoalWorkspace.Serialize(entries,exclusive.Checked,settings);
+                    WriteSetting(queueFile,nextQueue);
+                    queueAtOpen=nextQueue.Trim();
+                    save.Enabled=false;
+                }
                 catch(IOException error){MessageBox.Show(dialog,error.Message,"Save goal queue");}
                 catch(UnauthorizedAccessException error){MessageBox.Show(dialog,error.Message,"Save goal queue");}
             };
-            root.Controls.Add(edits,0,2);
-            root.Controls.Add(requirements,0,3);
+            root.Controls.Add(rowActions,0,2);
+            root.Controls.Add(edits,0,3);
+            root.Controls.Add(optionsRow,0,4);
+            root.Controls.Add(requirements,0,5);
             var controls=new FlowLayoutPanel {Dock=DockStyle.Fill,AutoSize=true,FlowDirection=FlowDirection.RightToLeft};
             StyleButton(save,true);
             controls.Controls.Add(save);
             controls.Controls.Add(queueActions);
-            root.Controls.Add(controls,0,4);
+            controls.Controls.Add(WorkspaceButton("Preview plan",()=>{
+                if(queueFile!=ProfileFile(GoalWorkspace.QueueFile) || Get(workspaceState,"Character").Length==0) {
+                    preview.Text="Connect the character to preview current inventory and unlocks.";
+                } else {
+                    var draft=entries.ToList();
+                    var candidate=formEntry(editingId??Guid.NewGuid().ToString("N"));
+                    if(candidate!=null) {
+                        int index=draft.FindIndex(e=>e.Id==candidate.Id);
+                        if(index>=0)draft[index]=candidate.Copy(Guid.NewGuid().ToString("N"));
+                        else if(draft.Count<GoalWorkspace.MaxEntries)draft.Add(candidate);
+                    }
+                    previewId=Guid.NewGuid().ToString("N");
+                    try {
+                        WriteSetting(ProfileFile(GoalWorkspace.PreviewRequest),previewId+"\n"+GoalWorkspace.Serialize(draft,exclusive.Checked,settings));
+                        preview.Text="Modeling the draft against the current character...";
+                    } catch(IOException error){preview.Text=error.Message;} catch(UnauthorizedAccessException error){preview.Text=error.Message;}
+                }
+                tabs.SelectedIndex=2;
+            }));
+            root.Controls.Add(controls,0,6);
             var decisions=new TextBox {Dock=DockStyle.Fill,Multiline=true,ReadOnly=true,ScrollBars=ScrollBars.Vertical,BackColor=Surface,
                 ForeColor=Ink,AccessibleName="Current decision and forecasts"};
             planPage.Padding=new Padding(12);
             planPage.Controls.Add(decisions);
             dialog.FormClosing+=(sender,args)=>{
-                if(save.Enabled && MessageBox.Show(dialog,"Discard unsaved changes to the goal queue?","Unsaved goals",
+                if((save.Enabled || editingId!=null) && MessageBox.Show(dialog,"Discard unsaved changes to the goal queue?","Unsaved goals",
                     MessageBoxButtons.OKCancel)!=DialogResult.OK)args.Cancel=true;
             };
             populate(0);
+            syncRowActions();
             string progress=TryReadSetting(progressFile);
             Action update=()=>{
                 bool same=queueFile==ProfileFile(GoalWorkspace.QueueFile);
                 string latest=TryReadSetting(progressFile);
                 string rows=Get(workspaceState,"QueueRows");
-                if(latest!=progress || rows!=oldRows) {progress=latest;oldRows=rows;populate(list.SelectedIndex);}
+                string activeId=Get(workspaceState,"QueueActiveId");
+                if(latest!=progress || rows!=oldRows || activeId!=oldActive) {
+                    progress=latest;oldRows=rows;oldActive=activeId;populate(list.SelectedIndex);syncRowActions();
+                }
                 var data=same?workspaceState:new Dictionary<string,string>();
+                if(same && previewId.Length>0) {
+                    string result=TryReadSetting(ProfileFile(GoalWorkspace.PreviewResult));
+                    if(result.StartsWith(previewId+"\n",StringComparison.Ordinal)) {
+                        preview.Text=result.Substring(previewId.Length+1).Replace("\n","\r\n");previewId="";
+                    }
+                }
                 offline.Enabled=same && liveControl && Get(data,"State")!="Dry run" && Get(data,"QueueOnly")!="1";
                 var sections=new[]{
                     new[]{ "Current goal", "Queue" }, new[]{ "Waiting on", "Blocker" }, new[]{ "What to do next", "BlockerAction" },

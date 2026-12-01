@@ -13,8 +13,8 @@ using System.Windows.Forms;
 [assembly: AssemblyProduct("Melvor Pilot")]
 [assembly: AssemblyDescription("Skilling automation for Melvor Idle 2")]
 [assembly: AssemblyCompany("Melvor Pilot")]
-[assembly: AssemblyVersion("1.0.3.0")]
-[assembly: AssemblyFileVersion("1.0.3.0")]
+[assembly: AssemblyVersion("1.1.0.0")]
+[assembly: AssemblyFileVersion("1.1.0.0")]
 
 internal sealed partial class AdvisorForm : Form {
     string game, startupMessage, savedCharacter, lastSavePath, liveCharacter, liveSaveId;
@@ -168,7 +168,7 @@ internal sealed partial class AdvisorForm : Form {
         modePicker.SelectionChangeCommitted+=(o,e)=>SaveMode();
         buttons.Controls.Add(modeLabel);buttons.Controls.Add(modePicker);
         var automation=new PilotButton {Text="Preferences",AutoSize=true};
-        var goals=new PilotButton {Text="Goals and decisions",AutoSize=true};
+        var goals=new PilotButton {Text="Action queue",AutoSize=true};
         StyleButton(goals);
         goals.Click+=(o,e)=>ShowWorkspace();
         StyleButton(automation);

@@ -72,7 +72,7 @@ internal sealed partial class AdvisorForm
                 section("All skills progression");
                 var goalsPage=form;
                 flag("Resume automation after the queue completes",config.ResumeAfterQueue,v=>config.ResumeAfterQueue=v);
-                var focusHelp=new Label {Text="Choose a mode on the dashboard. Selecting one skill or using Mastery pauses a flexible queue. Enable Queue only in Goals and decisions to run your saved goals in order.",
+                var focusHelp=new Label {Text="Choose a mode on the dashboard. Selecting one skill or using Mastery pauses a flexible queue. Enable Queue only in Action queue to run your saved goals in order.",
                     Margin=new Padding(4,4,4,8)};
                 Configure(focusHelp,10,FontStyle.Regular,Secondary);
                 form.RowStyles.Add(new RowStyle(SizeType.AutoSize));form.Controls.Add(focusHelp,0,row++);form.SetColumnSpan(focusHelp,2);
@@ -133,10 +133,9 @@ internal sealed partial class AdvisorForm
                 var loot=new TextBox {Width=178,BackColor=Surface,ForeColor=Ink,MaxLength=160,Text=config.ThievingTarget};
                 add("Loot item name or ID",loot);
                 var limit=number("Maximum equipped consumable tools",config.ThievingToolLimit,0,100000);
-                section("Fishing and crafting");
+                section("Fishing");
                 var bait=new TextBox {Width=178,BackColor=Surface,ForeColor=Ink,MaxLength=160,Text=config.FishingBait};
                 add("Preferred bait name or ID",bait);
-                var batch=number("Maximum crafting runs per batch",config.CraftBatch,1,200);
                 tab("Profiles");
                 add("Restore saved preferences",WorkspaceButton("Import",()=>{
                     if(TransferPreferences(dialog,profile,true)) dialog.Close();
@@ -150,7 +149,7 @@ internal sealed partial class AdvisorForm
                 save.Click+=(o,e)=>{
                     if(buy.Value>prepare.Value){MessageBox.Show(dialog,"Prepare for an expansion at the same or a higher number of free slots than the purchase threshold.","Bank expansion");return;}
                     config.GoldFloor=(long)floor.Value;config.GoldTarget=(long)target.Value;config.ItemReserve=(int)reserve.Value;
-                    config.BankPrepareAt=(int)prepare.Value;config.BankBuyAt=(int)buy.Value;config.CraftBatch=(int)batch.Value;
+                    config.BankPrepareAt=(int)prepare.Value;config.BankBuyAt=(int)buy.Value;
                     config.OfflineHours=(int)offline.Value;config.ThievingToolLimit=(int)limit.Value;
                     config.ThievingPriority=(string)theft.SelectedItem;config.ThievingTarget=loot.Text.Trim();
                     config.FishingBait=bait.Text.Trim();

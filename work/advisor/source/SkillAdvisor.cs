@@ -50,6 +50,7 @@ public sealed partial class SkillAdvisor : IMod
     HashSet<string> completedQueue=new(StringComparer.Ordinal);
     string queueStatus="", previewDecision="", offlineSummary="";
     string blockerReason="", blockerAction="";
+    long nextQueueCatalog;
     readonly List<string> queueRows=new();
     bool offlineRequested;
     ActionStep offlineAction;
@@ -159,6 +160,7 @@ public sealed partial class SkillAdvisor : IMod
         }
         else if(cmd=="PAUSE" || cmd=="RESUME") {
             offlineRequested=false;
+            if(cmd=="PAUSE" && queue.Count>0)SaveQueueCheckpoint();
             acknowledgement=SetMode(cmd=="RESUME");
             pauseAcknowledgementPending=cmd=="PAUSE" && runner.Stopping;
         }
@@ -339,6 +341,7 @@ public sealed partial class SkillAdvisor : IMod
                     queueUpkeep=default;
                     masteryTask=null;masteryCrop=null;
                     completedQueue.Clear();
+                    ResetQueueRun();
                     queue.Clear();
                     BankSales.ResetApproval();
                     offlineRequested=false;
@@ -357,6 +360,7 @@ public sealed partial class SkillAdvisor : IMod
                         connectionId=Guid.NewGuid().ToString("N");
                         BankSales.ResetSession();
                         queueText=queueProgress=null;
+                        ResetQueueRun();
                         offlineSummary="";
                     }
                     if(RuntimeState.ReloadOptions()) {
@@ -376,22 +380,35 @@ public sealed partial class SkillAdvisor : IMod
                     var latestProgress=RuntimeState.ReadProfile(GoalWorkspace.ProgressFile);
                     if(latestQueue!=queueText || latestProgress!=queueProgress) {
                         bool changed=latestQueue!=queueText;
+                        bool firstRead=queueText==null;
                         if(changed && queueText!=null) FundingBatch.Clear();
+                        string previousSettings=GoalWorkspace.Serialize(Array.Empty<GoalWorkspace.Entry>(),queueOnly,queueSettings);
+                        var activeEntry=queue.FirstOrDefault(e=>e.Id==runner.CurrentGoal?.QueueId);
                         queueText=latestQueue;
                         queueOnly=GoalWorkspace.QueueOnly(queueText);
                         queueProgress=latestProgress;
                         queue=GoalWorkspace.Parse(queueText);
+                        queueSettings=GoalWorkspace.ReadSettings(queueText);
                         completedQueue=queueProgress.Split('\n',StringSplitOptions.RemoveEmptyEntries).ToHashSet(StringComparer.Ordinal);
                         if(changed) {
                             blockerReason=blockerAction="";
-                            if(runner.Active) runner.Stop("Goal queue changed.");
-                            queueUpkeep=default;
+                            lastQueueFinish="";skippedPass.Clear();queueMadeProgress=false;
+                            lastQueueTick=0;totalFinishedQueueMs=0;
+                            foreach(var id in queuedMs.Keys.Where(id=>!queue.Any(e=>e.Id==id)).ToArray())queuedMs.Remove(id);
+                            foreach(var id in acquisitionBaselines.Keys.Where(id=>!queue.Any(e=>e.Id==id)).ToArray())acquisitionBaselines.Remove(id);
+                            string settingsChangedTo=GoalWorkspace.Serialize(Array.Empty<GoalWorkspace.Entry>(),queueOnly,queueSettings);
+                            bool keep=activeEntry!=null && previousSettings==settingsChangedTo &&
+                                PendingQueue().Any(e=>e.Id==activeEntry.Id && GoalWorkspace.SerializeEntry(e)==GoalWorkspace.SerializeEntry(activeEntry)) &&
+                                (!queueOnly || PendingQueue().FirstOrDefault()?.Id==activeEntry.Id);
+                            if(runner.Active && !keep) runner.Stop("Goal queue changed.");
+                            if(!keep)queueUpkeep=default;
                             interruptedAction=null;
                             preparingTool=null;
                             preparedTarget=null;
                             afterStudy="";
                             if(queueOnly) offlineRequested=false;
                         }
+                        if(firstRead)LoadQueueCheckpoint();
                         BankSales.ResetApproval();
                     }
                     try { ReceiveCommand(); }
@@ -405,7 +422,13 @@ public sealed partial class SkillAdvisor : IMod
                     if(!runner.Stopping) { acknowledgement="Pause confirmed"; pauseAcknowledgementPending=false; next=0; }
                     else if(runner.StopTimedOut) acknowledgement="Pause requested. The game has not stopped the action.";
                 }
+                if(!ready || !automatic || RuntimeState.Options.DryRun || ctx.Tree.Paused || !runner.Active) {
+                    if(lastQueueTick!=0 && ready && !RuntimeState.Options.DryRun)SaveQueueCheckpoint();
+                    lastQueueTick=0;
+                }
                 if (ready && automatic && !RuntimeState.Options.DryRun && runner.Active && !ctx.Tree.Paused) {
+                    if(game.Entities.TryGetObjectById("MelvorBase:Bank",out var queueBank) && queueBank is BankEntity qBank)
+                        TickQueueTime(game,qBank,now);
                     using var activeStock=game.Entities.TryGetObjectById("MelvorBase:Bank",out var activeBank) && activeBank is BankEntity currentBank
                         ?new InventoryReservations(game,currentBank,FirstPending(),preparingTool,PendingReservations(),runner.CurrentGoal):null;
                     if(reviewRequested) {
@@ -422,13 +445,17 @@ public sealed partial class SkillAdvisor : IMod
                         trainingLevel=trainingExperience.Level;
                         nextReview=now;
                     }
-                    bool reportCompletion=!runner.CurrentGoal.IsIntermediate;
+                    bool reportCompletion=runner.CurrentGoal?.IsIntermediate==false;
+                    var tickGoal=runner.CurrentGoal;
                     runner.Tick();
                     if (!runner.Active) {
                         trainingExperience=null;
                         if(runner.Completed) {
                             if(reportCompletion) { finished++; RuntimeState.Log(runner.Status); }
-                        } else RecordFailure();
+                            if(tickGoal?.QueueId!=null && tickGoal.QueueId!=queueSettings.Fallback)queueMadeProgress=true;
+                        } else if(tickGoal?.QueueId!=null && runner.FailedGoal!=null)
+                            queueOutcomes[tickGoal.QueueId]=runner.Status;
+                        if(!runner.Completed)RecordFailure();
                     } else if(!queueOnly && !runner.Restocking && !runner.FinishingBatch && !buyingTools && runner.CurrentGoal.Priority==0 &&
                         (now>=next && game.Entities.TryGetObjectById("MelvorBase:Bank",out var supplyBank)
                           && supplyBank is BankEntity shopBank &&
@@ -454,12 +481,15 @@ public sealed partial class SkillAdvisor : IMod
                 if (now < next && (runner.Active || runner.Stopping)) return;
                 next = now + 2000;
                 if (ready) {
-                    if(catalogGame!=game) {
+                    if(catalogGame!=game || now>=nextQueueCatalog) {
                         catalogGame=game;
+                        nextQueueCatalog=now+60000;
                         try { RuntimeState.WriteProfile("goal-catalog.tsv",WorkspacePlanner.Catalog(game)); }
                         catch(IOException) { }
                         catch(UnauthorizedAccessException) { }
                     }
+                    if(game.Entities.TryGetObjectById("MelvorBase:Bank",out var previewBank) && previewBank is BankEntity previewStorage)
+                        PublishQueuePreview(game,previewStorage);
                     choices.Clear();
                     FundingBatch.Load(focus);
                     bool waiting=runner.Stopping || ctx.Tree.Paused || (automatic && game.ActionManager.ActiveActions.Any());
@@ -486,6 +516,7 @@ public sealed partial class SkillAdvisor : IMod
                             string equipped=ToolbeltPlanning.Equip(game,choices[0]);
                             if(equipped!=null) { lastTool=equipped;RuntimeState.Log(equipped); }
                             else if(runner.StartNext(choices,true)) {
+                                ObserveQueueWork(runner.CurrentGoal);
                                 nextReview=now+ReviewInterval;
                                 if(choices[0].Batch is { } batch && choices[0].Priority<3)
                                     FundingBatch.Save(focus,batch);
@@ -517,7 +548,12 @@ public sealed partial class SkillAdvisor : IMod
                         ["ConnectionId"]=connectionId,["PilotSession"]=pilotSession,["AckId"]=acknowledgementId,["Ack"]=acknowledgement,["Warning"]=persistenceWarning,
                         ["SaveId"]=AutoLoad.ActiveId,
                         ["Queue"]=queueStatus,["QueueOnly"]=queueOnly?"1":"0",["Decision"]=(runner.CurrentGoal?.Decision??previewDecision).Replace("\n","\t"),
-                        ["QueueRows"]=string.Join("\u001e",queueRows),
+                        ["QueueRows"]=string.Join("\u001e",queueRows.Concat(queueOutcomes.Select(v=>v.Key+"\u001f"+
+                            (completedQueue.Contains(v.Key)?"Done":skippedPass.Contains(v.Key)?"Skipped":"Waiting")+"\u001f"+
+                            v.Value.Replace('\u001e',' ').Replace('\u001f',' ')))),
+                        ["QueueActiveId"]=runner.CurrentGoal?.QueueId??"",
+                        ["ActivitySource"]=runner.CurrentAction?.SourceId??"",
+                        ["ActivitySkill"]=runner.CurrentAction?.SourceSkill??active?.Entity.LocalId??"",
                         ["Reservations"]=reservations,
                         ["Lane"]=runner.CurrentGoal?.Priority switch { 3=>"Bank recovery",
                             _ when runner.CurrentGoal?.QueueId!=null=>"Queued goal",_ when MasteryMode=>"Mastery",2=>"Skill unlock",1=>"Passive upgrade",_=>"Routine work" },
@@ -573,11 +609,11 @@ public sealed partial class SkillAdvisor : IMod
     int transactionPriority;
     string reservations="";
     IEnumerable<GoalWorkspace.Entry> PendingReservations()
-        => queue.Where(e=>!completedQueue.Contains(e.Id)).Take(queueOnly?1:queue.Count);
+        => PendingQueue().Concat(queue.Where(e=>e.Kind=="Upgrade materials" && completedQueue.Contains(e.Id))).DistinctBy(e=>e.Id);
 
     GoalQueuePolicy QueuePolicy => new(queueOnly,focus,RuntimeState.Options.QueueFirst,RuntimeState.Options.ResumeAfterQueue,MasteryMode);
 
-    GoalWorkspace.Entry FirstPending()=>QueuePolicy.Current(PendingReservations(),runner.CurrentGoal?.QueueId);
+    GoalWorkspace.Entry FirstPending()=>QueuePolicy.Current(PendingQueue(),runner.CurrentGoal?.QueueId);
     int reviewState;
     bool observedReviewState;
     bool reviewRequested;

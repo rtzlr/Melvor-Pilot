@@ -32,7 +32,7 @@ using GamesByMalcs.Melvor2.Entities.Woodcutting.Goals;
 
 internal sealed partial class MasteryPlanner
 {
-    Route[] Routes(GameEntity owner)
+    internal Route[] Routes(GameEntity owner)
     {
         if(!routes.TryGetValue(owner.Id,out var result))
             routes[owner.Id]=result=BuildRoutes(owner).ToArray();
@@ -57,14 +57,14 @@ internal sealed partial class MasteryPlanner
                     double hits=HarvestSkills.TreeHits(s.MaxHealth.Value,s.InstantCutChance.Total.Value,s.WeakSpotChance.Total.Value,s.DoubleDamageChance.Total.Value);
                     double seconds=hits*s.Interval.Value/1000;
                     yield return new(pick.Step,seconds,1,recipe,new[]{recipe.Requirements,recipe.DisplayRequirements,recipe.Category.Requirements,recipe.Category.DisplayRequirements},
-                        Drops:pick.Drops.ToDictionary(v=>v.Key,v=>v.Value*seconds),SpecialRate:Math.Clamp(s.InstantCutChance.Total.Value*hits,0,1));
+                        Drops:pick.Drops.ToDictionary(v=>v.Key,v=>v.Value*seconds),SpecialRate:Math.Clamp(s.InstantCutChance.Total.Value*hits,0,1),XpPerRun:s.Experience.XpToAdd.Value);
                 } else if(owner is MiningEntity mine) {
                     var rock=mine.Action.Rocks.Values.First(t=>"mining:"+t.Recipe.Id==pick.Step.SourceId);
                     var recipe=rock.Recipe;
                     var s=rock.Stats;
                     double seconds=pick.Step.SecondsPerItem*s.ProductQuantity.Value*(1+pick.Step.DoublingChance);
                     yield return new(pick.Step,seconds,1,recipe,new[]{recipe.Requirements,recipe.DisplayRequirements,recipe.Category.Requirements,recipe.Category.DisplayRequirements},
-                        Drops:pick.Drops.ToDictionary(v=>v.Key,v=>v.Value*seconds),SpecialRate:Math.Clamp(s.RockBreakChance.Value,0,1));
+                        Drops:pick.Drops.ToDictionary(v=>v.Key,v=>v.Value*seconds),SpecialRate:Math.Clamp(s.RockBreakChance.Value,0,1),XpPerRun:s.Experience.XpToAdd.Value);
                 }
             }
         }
@@ -75,7 +75,7 @@ internal sealed partial class MasteryPlanner
                     recipe.Recipe,new[]{recipe.Requirements,recipe.DisplayRequirements,recipe.Category.Requirements,recipe.Category.DisplayRequirements},
                     Costs(s.ItemCost.Values.Select(n=>n.Value),s.CurrencyCost.Values.Select(n=>n.Value)),
                     Yields(s.Products.Values.Select(n=>n.Value)),Preservation:Math.Clamp(s.PreservationChance.Total.Value,0,1),
-                    SpecialRate:Math.Clamp(s.SkipStepChance.Total.Value,0,1));
+                    SpecialRate:Math.Clamp(s.SkipStepChance.Total.Value,0,1),XpPerRun:s.Experience.XpToAdd.Value);
             }
         if(action is FiremakingActionComponent fire)
             foreach(var recipe in fire.ActiveRecipes.Values) {
@@ -108,7 +108,7 @@ internal sealed partial class MasteryPlanner
                             drops[item.Item]=drops.GetValueOrDefault(item.Item)+
                                 item.Weight/(double)recipe.RandomProducts.TotalWeight*(item.MinQuantity+item.MaxQuantity)/2*data.Stats.FishChance.Value;
                 }
-                yield return new(option.Step,option.Seconds,1,option.Recipe,option.Gates,option.Costs,drops,Preservation:preservation);
+                yield return new(option.Step,option.Seconds,1,option.Recipe,option.Gates,option.Costs,drops,Preservation:preservation,XpPerRun:option.Xp);
             }
         }
         if(owner is HuntingEntity hunter)

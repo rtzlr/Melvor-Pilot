@@ -201,7 +201,7 @@ internal static class DashboardTest {
         using(var check=new System.Windows.Forms.Timer{Interval=90}) {
             bool opened=false;
             check.Tick+=(o,e)=>{
-                var dialog=Application.OpenForms.Cast<Form>().FirstOrDefault(form=>form.Text=="Goals and decisions");
+                var dialog=Application.OpenForms.Cast<Form>().FirstOrDefault(form=>form.Text=="Action queue");
                 if(dialog==null)return;
                 check.Stop();
                 AllControls(dialog).OfType<Button>().Single(button=>button.Text=="Live plan").PerformClick();
@@ -215,6 +215,7 @@ internal static class DashboardTest {
                 Verify(queueActions.ContextMenuStrip.Visible && queueActions.ContextMenuStrip.Items.OfType<ToolStripMenuItem>()
                     .Any(item=>item.Text=="Add goals from template"),"queue actions include templates");
                 queueActions.ContextMenuStrip.Close();
+                SelectMenuItem(AllControls(dialog).OfType<PilotSelect>().Single(box=>box.AccessibleName=="Goal type"),"Stockpile");
                 var goalTargets=AllControls(dialog).OfType<PilotSearch>().Single(box=>box.AccessibleName=="Goal name or ID");
                 goalTargets.PerformClick();
                 var popup=(ToolStripDropDown)typeof(PilotSearch).GetField("popup",Flags).GetValue(goalTargets);
@@ -223,20 +224,44 @@ internal static class DashboardTest {
                 Verify(popup.Visible && query.Focused && results.BackColor==PilotPalette.Surface,"goal search opens dark and focuses its search field");
                 query.Text="NoSuchItem";
                 Verify(results.Items.Count==0,"unmatched queries clear search results");
-                query.Text="MelvorBase:CopperReel";
-                Verify(results.Items.Count==1 && results.SelectedItem.ToString()=="Copper Reel","search matches by item ID");
+                query.Text="MelvorBase:CopperBar";
+                Verify(results.Items.Count==1 && results.SelectedItem.ToString()=="Copper Bar","search matches by item ID");
                 Capture(popup,"PilotSearchPreview.png");
                 typeof(PilotSearch).GetMethod("HandleSearchKey",Flags).Invoke(goalTargets,new object[]{new KeyEventArgs(Keys.Enter)});
-                Verify(!popup.Visible && goalTargets.SelectedItem.ToString()=="Copper Reel","Enter selects a search result");
+                Verify(!popup.Visible && goalTargets.SelectedItem.ToString()=="Copper Bar","Enter selects a search result");
                 AllControls(dialog).OfType<Button>().Single(button=>button.Text=="Add goal").PerformClick();
                 AllControls(dialog).OfType<CheckBox>().Single(box=>box.Text.StartsWith("Queue only")).Checked=true;
                 AllControls(dialog).OfType<Button>().Single(button=>button.Text=="Save queue").PerformClick();
-                string saved=File.ReadAllText(Path.Combine(root,GoalWorkspace.QueueFile));
-                opened=GoalWorkspace.QueueOnly(saved) && GoalWorkspace.Parse(saved).Single().Target=="MelvorBase:CopperReel";
+                string queuePath=Path.Combine(root,GoalWorkspace.QueueFile);
+                var originalGoal=GoalWorkspace.Parse(File.ReadAllText(queuePath)).Single();
+                var list=AllControls(dialog).OfType<ListBox>().Single(box=>box.AccessibleName=="Goal queue");
+                var edit=AllControls(dialog).OfType<Button>().Single(button=>button.Text=="Edit");
+                edit.PerformClick();
+                Verify(goalTargets.SelectedItem.ToString()=="Copper Bar","the selected goal opens in place");
+                var quantity=AllControls(dialog).OfType<NumericUpDown>().Single();
+                quantity.Value=3;
+                var apply=AllControls(dialog).OfType<Button>().Single(button=>button.Text=="Apply goal edit");
+                var saveQueue=AllControls(dialog).OfType<Button>().Single(button=>button.Text=="Save queue");
+                Verify(apply.BackColor==PilotPalette.Accent && saveQueue.BackColor==PilotPalette.Surface,
+                    "applying the goal edit is the primary action while editing");
+                apply.PerformClick();
+                Verify(apply.Text=="Add goal" && apply.BackColor==PilotPalette.Surface && saveQueue.BackColor==PilotPalette.Accent,
+                    "saving the queue becomes the primary action after applying the edit");
+                Verify(GoalWorkspace.Parse(File.ReadAllText(queuePath)).Single().Quantity==1,
+                    "an edit to a goal only changes the draft");
+                AllControls(dialog).OfType<Button>().Single(button=>button.Text=="Save queue").PerformClick();
+                string saved=File.ReadAllText(queuePath);
+                var changed=GoalWorkspace.Parse(saved).Single();
+                Verify(changed.Id!=originalGoal.Id && changed.Quantity==3,"changed goals get fresh progress");
+                opened=GoalWorkspace.QueueOnly(saved) && changed.Target=="MelvorBase:CopperBar";
+                typeof(Control).GetMethod("OnKeyDown",Flags).Invoke(list,new object[]{new KeyEventArgs(Keys.Delete)});
+                Verify(list.Items.Count==0 && GoalWorkspace.Parse(File.ReadAllText(queuePath)).Count==1,
+                    "Delete removes the selected draft row without changing the saved queue");
+                AllControls(dialog).OfType<Button>().Single(button=>button.Text=="Save queue").PerformClick();
                 dialog.Close();
             };
             check.Start();
-            AllControls(f).OfType<Button>().Single(button=>button.Text=="Goals and decisions").PerformClick();
+            AllControls(f).OfType<Button>().Single(button=>button.Text=="Action queue").PerformClick();
             Verify(opened,"workspace saves the goal and Queue only mode together");
         }
         SelectMenuItem(focus,"Thieving");
@@ -258,7 +283,7 @@ internal static class DashboardTest {
         var originalSize=f.ClientSize;
         f.ClientSize=new System.Drawing.Size(560,500);
         f.PerformLayout();
-        Verify(AllControls(f).OfType<Button>().Any(b=>b.Text=="Goals and decisions" && b.Visible && b.CanSelect),
+        Verify(AllControls(f).OfType<Button>().Any(b=>b.Text=="Action queue" && b.Visible && b.CanSelect),
             "narrow dashboard keeps the goal control keyboard accessible");
         foreach(var scale in new[]{1.25f,1.5f}) {
             using(var scaled=new AdvisorForm(()=>false,()=>{})) {

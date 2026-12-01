@@ -8,7 +8,7 @@ internal static class UnitTests
     {
         Action[] cases = {
             QueueOnlyUsesFirstPendingGoal, FlexibleQueueHonorsFocusAndPriorities, UpkeepRespectsFocusPreferenceAndQueueOnly, TemplatesUseFreshGoalIds,MasteryModeRespectsQueueOnly,
-            QueuePersistencePreservesOrderAndMode, QueuePersistenceRejectsBadRows,
+            QueuePersistencePreservesOrderAndMode, QueuePersistenceRejectsBadRows, QueueRulesRoundTrip,
             ProfilePathsAreIsolated, SettingsMigrateLegacyValues, SettingsRoundTrip,
             SnapshotsPreserveValues, SnapshotsRequireCompatibleBuild,
             RouteRankingPrefersReadyUnlocks, RouteRankingIncludesSupplyTime,
@@ -57,6 +57,29 @@ internal static class UnitTests
         Require(policy.AutomaticBeforeQueue && !policy.MayPrepareQueuedUnlock && !policy.WaitsWhenEmpty(true),"Automatic-first preferences.");
         policy=policy with {Focus="Mining"};
         Require(!policy.Candidates(new[]{a,b}).Any() && policy.Current(new[]{a,b},b.Id)==null,"Specific skill pauses a flexible queue.");
+    }
+
+    static void QueueRulesRoundTrip()
+    {
+        var entry=new GoalWorkspace.Entry(1.ToString("x32"),"Skill level","MelvorBase:Woodcutting",50) {
+            Activity="MelvorBase:Woodcutting|woodcutting:MelvorBase:Oak",
+            Condition="Bank stock",ConditionTarget="MelvorBase:OakLog",ConditionAmount=200,SkipIfFalse=true,
+            Stop="Minutes",StopAmount=30
+        };
+        var settings=new GoalWorkspace.Settings {Start=entry.Id,Repeat=true,End="Idle",Stop="Stock remaining",
+            StopTarget="MelvorBase:OakLog",StopAmount=0,Next=2.ToString("x32")};
+        var document=GoalWorkspace.Serialize(new[]{entry},true,settings);
+        var parsed=GoalWorkspace.Parse(document).Single();
+        var parsedSettings=GoalWorkspace.ReadSettings(document);
+        Require(GoalWorkspace.SerializeEntry(parsed)==GoalWorkspace.SerializeEntry(entry),"Exact activities and goal rules round-trip.");
+        Require(GoalWorkspace.QueueOnly(document) && parsedSettings.Start==entry.Id && parsedSettings.Repeat &&
+            parsedSettings.Stop=="Stock remaining" && parsedSettings.StopAmount==0,"Queue options round-trip with the old strict marker.");
+        var copy=GoalWorkspace.CopyQueue(new[]{parsed},parsedSettings).Single();
+        Require(copy.Id!=parsed.Id && parsedSettings.Start==copy.Id,"Copied queues remap the starting goal.");
+        var shared=GoalWorkspace.DecodeShareCode(GoalWorkspace.ShareCode(new[]{entry},true,settings));
+        Require(GoalWorkspace.ReadSettings(shared).Next=="" && GoalWorkspace.Parse(shared).Single().Activity==entry.Activity,
+            "Share codes keep portable rules and exclude local named-queue links.");
+        Require(GoalWorkspace.DecodeShareCode("MPQ1:invalid!!")==null,"Reject an invalid share code.");
     }
 
     static void QueuePersistencePreservesOrderAndMode()

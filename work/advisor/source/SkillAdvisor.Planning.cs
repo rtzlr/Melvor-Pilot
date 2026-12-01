@@ -17,17 +17,43 @@ public sealed partial class SkillAdvisor
     void QueueIntermediate(GoalRunner.Goal goal)=>choices.Add(goal with { IsIntermediate=true });
 
     QueuedGoalPlan PlanQueuedGoals(Game game,BankEntity bank,IEnumerable<GoalWorkspace.Entry> pending,
-        Lazy<List<SkillCandidate>> training,bool commit,string activeFunding,Func<string,int,string> transactionFor)
+        Lazy<List<SkillCandidate>> training,bool commit,string activeFunding,Func<string,int,string> transactionFor,bool fallback=false)
     {
         var queuePolicy=QueuePolicy;
         foreach(var entry in queuePolicy.Candidates(pending)) {
-            var plan=WorkspacePlanner.Plan(game,bank,entry,commit,AvailableRoute,queueOnly);
-            bool transaction=plan.Kind==WorkspacePlanner.Decision.Transaction;
             void Status(string state,string reason)=>queueRows.Add(entry.Id+"\u001f"+state+"\u001f"+reason.Replace('\u001e',' ').Replace('\u001f',' '));
+            if(entry.Condition.Length>0 && !CheckQueueRule(game,bank,entry.Condition,entry.ConditionTarget,entry.ConditionAmount,0)) {
+                string reason="Condition not met: "+QueueRuleLabel(entry.Condition,entry.ConditionTarget,entry.ConditionAmount);
+                Status(entry.SkipIfFalse?"Skipped":"Waiting",reason);
+                if(entry.SkipIfFalse) {
+                    skippedPass.Add(entry.Id);
+                    queueOutcomes[entry.Id]=reason;
+                    continue;
+                }
+                if(queueOnly)return new(queueStatus="Queue waiting: "+reason);
+                continue;
+            }
+            if(CheckQueueRule(game,bank,entry.Stop,entry.StopTarget,entry.StopAmount,QueueElapsed(entry.Id))) {
+                string reason="Stopped at "+QueueRuleLabel(entry.Stop,entry.StopTarget,entry.StopAmount);
+                if(RuntimeState.Options.DryRun)return new(queueStatus=reason);
+                return new(transactionFor(PlannedTransaction.Propose(reason,()=>CompleteQueueGoal(entry,reason),commit),0));
+            }
+            if(fallback && entry.Kind is not ("Skill level" or "Item stock" or "Gather more" or "Action count"))
+                return new("Fallback waiting: select a stockpile, gathering, skill level, or activity goal.");
+            long? baseline=null;
+            if(entry.Kind=="Gather more") {
+                if(!acquisitionBaselines.TryGetValue(entry.Id,out long start)) {
+                    acquisitionBaselines[entry.Id]=start=QueuePlans.Acquired(game,entry.Target);
+                    if(!RuntimeState.Options.DryRun && !isQueueReview)SaveQueueCheckpoint();
+                }
+                baseline=start;
+            }
+            var plan=WorkspacePlanner.Plan(game,bank,entry,commit,AvailableRoute,queueOnly,gatherBaseline:baseline,actionCount:entry.Kind=="Action count"?key=>QueuedActionCount(game,entry.Id,key):null,protectQueueMaterials:fallback);
+            bool transaction=plan.Kind==WorkspacePlanner.Decision.Transaction;
             if(plan.Complete) {
                 Status("Done",plan.Message);
                 if(!RuntimeState.Options.DryRun)
-                    return new(transactionFor(PlannedTransaction.Propose(plan.Message,()=>CompleteQueueGoal(entry),commit),0));
+                    return new(transactionFor(PlannedTransaction.Propose(plan.Message,()=>CompleteQueueGoal(entry,plan.Message),commit),0));
                 if(queueOnly) return new(queueStatus=entry+"\t"+plan.Message);
                 continue;
             }
@@ -43,7 +69,7 @@ public sealed partial class SkillAdvisor
                 buyingTools=true;
                 return new(purpose=plan.Message);
             }
-            if(plan.Skill is "Farming" or "Ranching" or "Herblore") {
+            if(!fallback && plan.Skill is ("Farming" or "Ranching" or "Herblore")) {
                 var upkeep=PassiveSkills.PrepareFocused(game,bank,AvailableGoal,AvailableRoute,commit,activeFunding,plan.Skill);
                 if(upkeep.Transaction!=null || AvailableGoal(upkeep.Goal)) {
                     Status("Ready",plan.Message);
@@ -53,7 +79,7 @@ public sealed partial class SkillAdvisor
                     return new(purpose=upkeep.Goal.Name);
                 }
             }
-            if(plan.Skill!=null && queuePolicy.MayPrepareQueuedUnlock) {
+            if(!fallback && plan.Skill!=null && queuePolicy.MayPrepareQueuedUnlock) {
                 var unlock=UnlockSkills.Prepare(game,bank,()=>training.Value,AvailableGoal,AvailableRoute,commit,activeFunding,plan.Skill);
                 if(unlock.Transaction!=null || AvailableGoal(unlock.Goal)) {
                     Status("Ready",plan.Message);
@@ -62,6 +88,18 @@ public sealed partial class SkillAdvisor
                     QueueIntermediate(unlock.Goal with {QueueId=entry.Id,Priority=2});
                     return new(purpose=unlock.Goal.Name);
                 }
+            }
+            if(fallback && plan.Skill!=null) {
+                var safe=training.Value.Where(c=>c.Skill==plan.Skill && c.Goal.Costs.Count==0 && AvailableGoal(c.Goal))
+                    .OrderBy(c=>c.EstimatedSeconds).FirstOrDefault();
+                if(safe!=null) {
+                    var experience=game.LeveledEntities.First(s=>s.LocalId==plan.Skill).Experience;
+                    var goal=safe.Goal;
+                    choices.Add(goal with { QueueId=entry.Id,IsIntermediate=true,
+                        Complete=()=>experience.Level>=plan.Level && plan.Level>0 || goal.Complete() });
+                    return new(purpose=goal.Name);
+                }
+                return new("Fallback waiting: this route could consume queued supplies.");
             }
             if(plan.Skill!=null && (training.Value.Any(c=>c.Skill==plan.Skill && AvailableGoal(c.Goal)) ||
                 queueOnly && plan.Skill=="Hunting" && SpecialSkills.HuntSupplyLevel(game,bank)!=null)) {
@@ -147,7 +185,7 @@ public sealed partial class SkillAdvisor
         return purpose;
     }
 
-    string CompleteQueueGoal(GoalWorkspace.Entry entry)
+    string CompleteQueueGoal(GoalWorkspace.Entry entry,string reason)
     {
         completedQueue.Add(entry.Id);
         var progress=string.Join("\n",completedQueue);
@@ -155,6 +193,8 @@ public sealed partial class SkillAdvisor
         catch(IOException) { completedQueue.Remove(entry.Id); persistenceWarning="Could not save completed goal progress.";return null; }
         catch(UnauthorizedAccessException) { completedQueue.Remove(entry.Id); persistenceWarning="Could not save completed goal progress.";return null; }
         queueProgress=progress;
+        queueOutcomes[entry.Id]=reason+" ("+GoalRunner.Duration(QueueElapsed(entry.Id)/1000d)+")";
+        SaveQueueCheckpoint();
         finished++;
         return "Completed queued goal: "+entry;
     }
@@ -193,20 +233,33 @@ public sealed partial class SkillAdvisor
             result.StartsWith("Upgraded ",StringComparison.Ordinal) || result.StartsWith("Completed ",StringComparison.Ordinal))
             RuntimeState.Log(result);
         lastTool=result;
+        if(queueStatus.Length>0 && (result.StartsWith("Bought ",StringComparison.Ordinal) ||
+            result.StartsWith("Sold ",StringComparison.Ordinal)))queueMadeProgress=true;
         return result;
     }
 
     bool HasBetterPlan(Game game,GoalRunner.Goal current)
     {
-        if((current.FinishBatch || runner.CurrentGoal==current && runner.FinishingBatch) &&
+        if(current.QueueId!=queueSettings.Fallback &&
+            (current.FinishBatch || runner.CurrentGoal==current && runner.FinishingBatch) &&
             game.Entities.TryGetObjectById("MelvorBase:Bank",out var entity) && entity is BankEntity bank &&
             BankSpace.OutputsFit(bank,runner.CurrentAction??current.Train)) return false;
         SkillAdvisor Preview(string filter=null)
         {
             var planner=new SkillAdvisor {
                 focus=focus, preparingTool=preparingTool, preparedTarget=preparedTarget, fundingRouteFilter=filter,
-                queue=queue, completedQueue=completedQueue,queueOnly=queueOnly,masteryTask=masteryTask,interruptedAction=runner.CurrentAction??interruptedAction
+                queue=queue, completedQueue=completedQueue,queueOnly=queueOnly,queueSettings=queueSettings,masteryTask=masteryTask,interruptedAction=runner.CurrentAction??interruptedAction
             };
+            planner.isQueueReview=true;
+            planner.queueMadeProgress=queueMadeProgress;
+            planner.totalFinishedQueueMs=totalFinishedQueueMs;
+            foreach(var pair in actionProgress)planner.actionProgress.Add(pair.Key,pair.Value);
+            foreach(var pair in observedCounters)planner.observedCounters.Add(pair.Key,pair.Value);
+            planner.lastQueueFinish=lastQueueFinish;
+            foreach(var pair in queuedMs)planner.queuedMs.Add(pair.Key,pair.Value);
+            foreach(var pair in acquisitionBaselines)planner.acquisitionBaselines.Add(pair.Key,pair.Value);
+            planner.skippedPass.UnionWith(skippedPass);
+            planner.chainVisited.UnionWith(chainVisited);
             foreach(var pair in deferred) planner.deferred.Add(pair.Key,pair.Value);
             return planner;
         }
@@ -332,17 +385,36 @@ public sealed partial class SkillAdvisor
             }
             return null;
         }
+        bool stop=allSkills && (lastQueueFinish.Length>0 || queue.Count>0 && CheckQueueRule(game,bank,queueSettings.Stop,
+            queueSettings.StopTarget,queueSettings.StopAmount,totalFinishedQueueMs+queuedMs.Values.Sum()));
+        if(stop)return queueStatus=lastQueueFinish.Length>0?lastQueueFinish:"Queue-wide stop reached.";
         if(queuePolicy.AutomaticBeforeQueue && AutomaticPriorities() is { } automaticFirst) return automaticFirst;
-        var pending=allSkills?queue.Where(e=>!completedQueue.Contains(e.Id)).ToArray():Array.Empty<GoalWorkspace.Entry>();
+        var pending=allSkills?PendingQueue().ToArray():Array.Empty<GoalWorkspace.Entry>();
         var queuePlan=PlanQueuedGoals(game,bank,pending,training,commit,activeFunding,Transaction);
+        bool hasPending=PendingQueue().Any();
+        bool blocked=allSkills && hasPending && (queuePlan.Message==null && queuePlan.TrainingSkill==null ||
+            queuePlan.Message?.StartsWith("Queue waiting:",StringComparison.Ordinal)==true);
+        string behavior=blocked?queueSettings.WhenBlocked:queueSettings.End;
+        bool useFallback=allSkills && (blocked || !hasPending) && behavior=="Fallback goal";
+        if(allSkills && !hasPending && EndQueuePass(commit) is { } ending) {
+            return queueSettings.Repeat && queueMadeProgress || queueSettings.Next.Length>0 && !chainVisited.Contains(queueSettings.Next)
+                ? Transaction(ending) : queueStatus=ending;
+        }
+        if(useFallback && queue.FirstOrDefault(e=>e.Id==queueSettings.Fallback && !completedQueue.Contains(e.Id) && !skippedPass.Contains(e.Id)) is { } fallback) {
+            var fallbackPlan=PlanQueuedGoals(game,bank,new[]{fallback},training,commit,activeFunding,Transaction,fallback:true);
+            if(fallbackPlan.Entry!=null || fallbackPlan.Message!=null)queuePlan=fallbackPlan;
+        }
+        if(blocked && behavior=="Idle")return queueStatus=queuePlan.Message??"Waiting for a queued goal to become reachable.";
+        if(blocked && behavior=="Progression"){queuePlan=default;queueStatus="";}
         if(queuePlan.Message!=null) return queuePlan.Message;
         string focusedGoal=queuePlan.TrainingSkill;
         int focusedLevel=queuePlan.TargetLevel;
         string selectedQueueId=queuePlan.Entry?.Id;
-        if(queueOnly && pending.Length==0)
+        if(allSkills && !hasPending && focusedGoal==null && (queueSettings.End=="Idle" || queueSettings.End=="Fallback goal" ||
+            queueOnly && queueSettings.End!="Progression"))
             return queueStatus=queue.Count==0?"Queue is empty. Add and save a goal to start.":"Queue complete. Add another goal to continue.";
         if(queuePolicy.AutomaticAfterQueue && focusedGoal==null && AutomaticPriorities() is { } automaticLater) return automaticLater;
-        if(pending.Length==0 && queuePolicy.WaitsWhenEmpty(queue.Count>0))
+        if(!hasPending && queueSettings.End=="Default" && queuePolicy.WaitsWhenEmpty(queue.Count>0))
             return queueStatus="Goal queue complete. Automation is waiting for another goal.";
 
         string trainingFocus=focusedGoal??(queueStatus.Length>0?"All skills":focus);

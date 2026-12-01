@@ -4,6 +4,7 @@ using System.Linq;
 using GamesByMalcs.Melvor2;
 using GamesByMalcs.Melvor2.Components.Actions.Conditions;
 using GamesByMalcs.Melvor2.Components.Experience;
+using GamesByMalcs.Melvor2.Components.MasteryGuild;
 using GamesByMalcs.Melvor2.Components.Statistics;
 using GamesByMalcs.Melvor2.Components.Toolbelt.Conditions;
 using GamesByMalcs.Melvor2.Conditions;
@@ -28,7 +29,12 @@ internal static class WorkspacePlanner
         var skills=game.Data.GetDataRegistryOutput<GamesByMalcs.Melvor2.GameMenus.Pages.SkillNavigationOption>();
         foreach(var skill in game.LeveledEntities.Where(s=>SkillAdvisor.SkillNames.Contains(s.LocalId))) {
             skills.TryGetObjectById(skill.Id,out var page);
-            rows.Add(Row("Skill",skill.Id,skill.LocalId,Conditions(page?.Requirements,page?.DisplayRequirements)));
+            string unlock=Conditions(page?.Requirements,page?.DisplayRequirements);
+            string label=$"Level {skill.Experience.Level}"+(page?.Requirements?.AreMet==false || page?.DisplayRequirements?.AreMet==false?" | Locked":"");
+            rows.Add(Row("Skill",skill.Id,skill.LocalId,label+(unlock.Length==0?"":" | "+unlock)));
+            if(skill is GameEntity entity && entity.Components.Values.OfType<MasteryGuildComponent>().FirstOrDefault() is { } guild)
+                rows.Add(Row("Guild skill",skill.Id,skill.LocalId,
+                    $"{guild.CurrentPoints:N0} of {guild.TotalTaskPoints:N0} Guild points | {label}"));
         }
         foreach(var item in game.Data.GetDataRegistryOutput<Item>().GetAllObjects())
             rows.Add(Row("Item",item.Id,item.DisplayName.GetPluralText(1)));
@@ -38,6 +44,17 @@ internal static class WorkspacePlanner
                 string.Join(", ",p.Costs.Items.Select(i=>$"{i.Quantity:N0} {i.Item.DisplayName.GetPluralText(i.Quantity)}")
                     .Concat(p.Costs.Currencies.Select(c=>$"{c.Quantity:N0} {c.Currency.DisplayName.Text}")))
             }.Where(s=>s.Length>0))));
+        rows.Add(Row("Upgrade group",QueuePlans.TelescopeGroup,QueuePlans.TelescopeGroup,"Gather materials for the telescope upgrade line."));
+        if(game.Entities.TryGetObjectById("MelvorBase:Bank",out var storage) && storage is BankEntity bank) {
+            var planner=new MasteryPlanner(game,bank,null,null,null,null,null);
+            foreach(var owner in game.LeveledEntities.Where(s=>SkillAdvisor.SkillNames.Contains(s.LocalId)).OfType<GameEntity>())
+                foreach(var route in planner.Routes(owner)) {
+                    string requirements=Conditions(route.Gates);
+                    rows.Add(Row("Action",QueuePlans.ActivityKey(owner,route),route.Step.Name,
+                        owner.LocalId+(route.Gates.Any(g=>g?.AreMet==false)?" | Locked":"")+
+                        (requirements.Length>0?" | "+requirements:"")));
+                }
+        }
         foreach(var quest in game.Entities.GetAllObjects().OfType<QuestsEntity>().SelectMany(q=>q.Quests.ActiveQuests.Values))
             rows.Add(Row("Quest",quest.Data.Id,quest.DisplayName.Text,Conditions(quest.Requirements,quest.DisplayRequirements)));
         return string.Join("\n",rows);
@@ -52,16 +69,16 @@ internal static class WorkspacePlanner
         string.Equals(target,id.Split(':').Last(),StringComparison.OrdinalIgnoreCase) ||
         string.Equals(target,name,StringComparison.OrdinalIgnoreCase);
 
-    internal static Result Plan(Game game,BankEntity bank,GoalWorkspace.Entry entry,bool commit,Func<string,bool> available,bool queueOnly=false,string preferredMasteryTask=null)
+    internal static Result Plan(Game game,BankEntity bank,GoalWorkspace.Entry entry,bool commit,Func<string,bool> available,bool queueOnly=false,string preferredMasteryTask=null,long? gatherBaseline=null,Func<string,long> actionCount=null,bool protectQueueMaterials=false)
     {
         var draft=new PlannedTransaction();
         Result result;
-        using(draft) result=Evaluate(game,bank,entry,false,available,queueOnly,preferredMasteryTask);
+        using(draft) result=Evaluate(game,bank,entry,false,available,queueOnly,preferredMasteryTask,gatherBaseline,actionCount,protectQueueMaterials);
         if(!draft.HasAction) return result;
         return result with {Kind=Decision.Transaction, Message=draft.Select(result.Message,commit)};
     }
 
-    static Result Evaluate(Game game,BankEntity bank,GoalWorkspace.Entry entry,bool commit,Func<string,bool> available,bool queueOnly,string preferredMasteryTask)
+    static Result Evaluate(Game game,BankEntity bank,GoalWorkspace.Entry entry,bool commit,Func<string,bool> available,bool queueOnly,string preferredMasteryTask,long? gatherBaseline,Func<string,long> actionCount,bool protectQueueMaterials)
     {
         var supply=new Lazy<SupplyChain.Book>(()=>new SupplyChain.Book(game,bank));
         var currency=game.Data.GetDataRegistryOutput<Currency>();
@@ -89,7 +106,7 @@ internal static class WorkspacePlanner
                     NextStep:"Pilot will check again as the delivery becomes available.");
             if(phase.Step!=null)
                 return Phase(phase,$"Stock {count:N0} {product.DisplayName.GetPluralText((int)Math.Min(count,int.MaxValue))}") with {Seconds=activeEstimate};
-            if(RuntimeState.Options.Farming && (entry.Kind is "Item stock" or "Mastery" or "Guild points" or "Guild rank" || queueOnly) &&
+            if(!protectQueueMaterials && RuntimeState.Options.Farming && (entry.Kind is "Item stock" or "Mastery" or "Guild points" or "Guild rank" || queueOnly) &&
                 game.Entities.TryGetObjectById("MelvorBase:Farming",out var grower) && grower is FarmingEntity farm &&
                 farm.Passive.ActiveCategories.Values.Any(c=>c.Recipes.Any(r=>r.Product.Item==product))) {
                 bool Available(GoalRunner.Goal g)=>g!=null && available?.Invoke(g.RetryKey??g.Name)!=false;
@@ -200,8 +217,94 @@ internal static class WorkspacePlanner
                 : "Free bank space, review protected stock, or add GP to the bank.";
             return new($"Need {missing:N0} more GP before Pilot can continue.",NextStep:nextStep);
         }
+        Result ExactActivity(bool counting)
+        {
+            var planner=new MasteryPlanner(game,bank,available,groups=>Gate(groups),Train,Stock,Funding);
+            string key=counting?entry.Target:entry.Activity;
+            var owner=game.LeveledEntities.OfType<GameEntity>().FirstOrDefault(e=>key.StartsWith(e.Id+"|",StringComparison.Ordinal)
+                && (counting || skill?.Id==e.Id));
+            if(owner==null)return new("This activity does not belong to the selected skill.",Kind:Decision.NeedsPlayer);
+            var route=planner.Routes(owner).FirstOrDefault(r=>QueuePlans.ActivityKey(owner,r)==key);
+            if(route==null)return new("Selected activity is unavailable.",Kind:Decision.NeedsPlayer);
+            if(Gate(route.Gates) is { } unlock)return unlock;
+            var training=Train(owner.Id,entry.Quantity);
+            if(!counting && (training.Complete || training.Kind==Decision.NeedsPlayer))return training;
+            if(!owner.Components.TryGetValue("Action",out var component))return new("Activity has no usable action component.");
+            var counter=counting?QueueActionCounter.For(component):null;
+            if(counting && counter==null)return new("Pilot cannot count completions for this activity.");
+            long Count()=>actionCount?.Invoke(key)??0;
+            var experience=game.LeveledEntities.First(s=>s.Id==owner.Id).Experience;
+            double targetXp=counting?0:experience.Table.GetXpForLevel(entry.Quantity);
+            int Left()=>counting?(int)Math.Clamp(entry.Quantity-Count(),0,int.MaxValue):
+                (int)Math.Clamp(Math.Ceiling((targetXp-experience.Xp)/Math.Max(1,route.XpPerRun)),0,int.MaxValue);
+            if(Left()==0)return new("Activity target reached.",Complete:true);
+            var costs=route.Costs??noCosts;
+            long WorkStock(string id)=>currency.TryGetObjectById(id,out var c)
+                ?RuntimeState.Spendable(bank.Wallet.GetQuantity(c),c.LocalId)
+                :Math.Max(0,supply.Value.Stock(id)-(protectQueueMaterials?InventoryReservations.HeldForWork(id):InventoryReservations.StockTarget(id)));
+            bool Locked(string id)=>RuntimeState.Options.BlocksConsumption(id) || bank.Inventory.Stacks.Any(s=>s.Item.Id==id && s.IsLocked);
+            if(protectQueueMaterials && costs.Count>0)return new("Fallback waiting: this activity uses consumable inputs.");
+            if(costs.Keys.Any(Locked))return new("A required ingredient is protected.",Kind:Decision.NeedsPlayer);
+            int batch=Math.Min(Left(),RuntimeState.Options.CraftBatch);
+            if(costs.Count>0 && !supply.Value.PlanBatch(costs,batch,WorkStock,out var phase) && costs.Any(pair=>WorkStock(pair.Key)<pair.Value)) {
+                foreach(var cost in costs.Where(p=>WorkStock(p.Key)<p.Value)) {
+                    if(currency.TryGetObjectById(cost.Key,out var needed) && needed==gp)
+                        return Funding(cost.Value-WorkStock(cost.Key),route.Step.Name,costs.Keys);
+                    if(game.Data.GetDataRegistryOutput<Item>().TryGetObjectById(cost.Key,out var item))
+                        return Stock(item,cost.Value+InventoryReservations.StockTarget(cost.Key));
+                }
+            }
+            if(costs.All(pair=>WorkStock(pair.Key)>=pair.Value) && !route.Step.CanStart())
+                return new(route.Step.Name+" cannot start with the current unlocks, health, or loadout.",NextStep:"Check the activity in Melvor.");
+            if(counting && actionCount==null)return new("Run "+route.Step.Name,Seconds:Left()*route.Seconds);
+            var step=counting?counter.Track(route.Step,key):route.Step;
+            var goal=new GoalRunner.Goal("Run "+route.Step.Name,()=>Left()==0,Left,costs,WorkStock,Locked,_=>null,step,
+                ()=>!game.ActionManager.ActiveActions.Any()) {
+                PlanSupply=runs=>supply.Value.PlanBatch(costs,runs,WorkStock,out var work)?work:default,
+                RetryKey="queue-action:"+entry.Id,Observe=counting?()=>Count():()=>experience.Xp,SecondsPerRun=route.Seconds,
+                FindFood=step.NeedsFood==null || !RuntimeState.Options.Restock?null:()=>FoodSkills.FindRestock(game,bank,step.FoodTarget()),
+                NeedsResupply=route.NeedsResupply,FinishBatch=true
+            };
+            return new(goal.Name,goal,Seconds:Left()*route.Seconds);
+        }
+
+        Result Materials()
+        {
+            var purchases=QueuePlans.Purchases(game,entry.Target);
+            if(purchases.Length==0)return new("No matching unowned upgrade remains.",Complete:true);
+            var costs=QueuePlans.ItemCosts(purchases);
+            var book=new SupplyChain.Book(game,bank,allowTraining:true,trace:true);
+            long StockForMaterials(string id)=>Math.Max(0,book.Stock(id)-InventoryReservations.StockTarget(id));
+            bool complete=book.Project(costs,StockForMaterials,out var phases,out var gates,out _);
+            var first=phases.FirstOrDefault(p=>p.Gathering);
+            if(first!=null)
+                return Phase((first.Step,first.Item,checked(book.Stock(first.Item)+first.Quantity)),
+                    "Gather raw materials for "+entry.Target);
+            if(gates.FirstOrDefault() is { } level)
+                return new($"Gathering needs {level.Component.Entity.LocalId} level {level.Level}.",
+                    NextStep:"Unlock the source in Melvor or queue the needed skill level first.");
+            if(!complete)return new("No complete raw material route for these upgrades.",NextStep:"Preview the plan and check the locked or unavailable materials.");
+            return new("Raw materials are ready. Crafting, GP, and purchases were left for later.",Complete:true);
+        }
+
         switch(entry.Kind) {
+            case "Action count":
+                return ExactActivity(true);
+            case "Upgrade materials":
+                return Materials();
+            case "Gather more":
+                var gathered=FindItem();
+                if(gathered==null)return new("Item not found: "+entry.Target,Kind:Decision.NeedsPlayer);
+                long baseline=gatherBaseline??QueuePlans.Acquired(game,entry.Target);
+                long Remaining()=>entry.Quantity-Math.Max(0,QueuePlans.Acquired(game,entry.Target)-baseline);
+                long remaining=Remaining();
+                if(remaining<=0)return new("Acquisition target reached.",Complete:true);
+                var gathering=Stock(gathered,checked(bank.Inventory.GetQuantity(gathered)+remaining));
+                if(gathering.Goal is { } gatheringGoal)
+                    return gathering with {Goal=gatheringGoal with {Complete=()=>Remaining()<=0 || gatheringGoal.Complete()}};
+                return gathering;
             case "Skill level":
+                if(entry.Activity.Length>0)return ExactActivity(false);
                 return skill!=null ? Train(skill.Id,entry.Quantity):new("Skill not found: "+entry.Target,Kind:Decision.NeedsPlayer);
             case "Item stock":
                 var item=FindItem();

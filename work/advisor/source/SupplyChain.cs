@@ -14,6 +14,7 @@ using GamesByMalcs.Melvor2.GameMenus.Pages;
 
 internal static class SupplyChain
 {
+    internal sealed record Phase(ActionStep Step,string Item,long Quantity,double Seconds,bool Gathering);
     sealed record Source(int Yield, Dictionary<string,long> Costs, ActionStep Action, double Seconds, LevelCondition[] Gates);
     internal sealed record Production(ActionStep Action, IReadOnlyDictionary<string,long> Costs,
         ItemQuantityChance[] Outputs, double Seconds);
@@ -33,6 +34,7 @@ internal static class SupplyChain
         readonly Dictionary<string,List<Source>> sources = new();
         internal readonly List<Production> Productions = new();
         readonly bool allowTraining;
+        readonly bool trace;
         readonly Dictionary<string,ActionStep> raw = new();
         readonly Lazy<BankSales.Activity[]> byproducts;
         readonly HashSet<string> currencies = new();
@@ -44,10 +46,13 @@ internal static class SupplyChain
             return bank.Inventory.Stacks.Where(s=>s.Item.Id==id && !s.IsLocked && !s.IsPlaceholder).Sum(s=>(long)s.Quantity);
         }
 
-        internal Book(Game g, BankEntity b, bool allowTraining = false)
+        internal Book(Game g,BankEntity b,bool allowTraining=false) : this(g,b,allowTraining,false) { }
+
+        internal Book(Game g, BankEntity b, bool allowTraining,bool trace)
         {
             game=g; bank=b;
             this.allowTraining=allowTraining;
+            this.trace=trace;
             byproducts=new(()=>Gathering.SideIncome(game).ToArray());
             locked=bank.Inventory.Stacks.Where(s=>s.IsLocked || RuntimeState.Options.BlocksConsumption(s.Item.Id)).Select(s=>s.Item.Id).ToHashSet();
             var pages=game.Data.GetDataRegistryOutput<SkillNavigationOption>();
@@ -114,9 +119,27 @@ internal static class SupplyChain
             internal (ActionStep Step,string Item,long Target) First;
             internal List<LevelCondition> Gates=new();
             internal double Seconds;
-            internal Ledger Copy()=>new() { Delta=new(Delta), First=First, Gates=new(Gates), Seconds=Seconds };
-            internal void Use(Ledger chosen) { Delta=chosen.Delta; First=chosen.First; Gates=chosen.Gates; Seconds=chosen.Seconds; }
+            internal List<Phase> Phases;
+            internal Ledger Copy()=>new() { Delta=new(Delta), First=First, Gates=new(Gates), Seconds=Seconds,Phases=Phases==null?null:new(Phases) };
+            internal void Use(Ledger chosen) { Delta=chosen.Delta; First=chosen.First; Gates=chosen.Gates; Seconds=chosen.Seconds;Phases=chosen.Phases; }
         }
+        internal bool Project(IReadOnlyDictionary<string,long> costs,Func<string,long> stock,
+            out IReadOnlyList<Phase> phases,out IReadOnlyList<LevelCondition> gates,out Dictionary<string,long> changes)
+        {
+            var plan=new Ledger {Phases=new()};
+            int budget=1024;
+            bool complete=true;
+            foreach(var pair in costs) {
+                if(!Ensure(pair.Key,pair.Value,stock,new HashSet<string>(),plan,ref budget,_=>true)) {
+                    complete=false;
+                    continue;
+                }
+                plan.Delta[pair.Key]=checked(plan.Delta.GetValueOrDefault(pair.Key)-pair.Value);
+            }
+            phases=plan.Phases;gates=plan.Gates;changes=plan.Delta;
+            return complete;
+        }
+
         internal (ActionStep Step,string Item,long Target) Next(string id,long desired, Func<string,long> stock)
         {
             if (desired<=0 || stock(id)>=desired) return default;
@@ -200,7 +223,9 @@ internal static class SupplyChain
                     chosen=plan.Copy();
                     if(chosen.First.Step==null) chosen.First=(direct,id,checked(stock(id)+missing));
                     chosen.Delta[id]=checked(chosen.Delta.GetValueOrDefault(id)+missing);
-                    chosen.Seconds+=missing*(direct.SecondsPerItem>0 ? direct.SecondsPerItem : 10);
+                    double seconds=missing*(direct.SecondsPerItem>0 ? direct.SecondsPerItem : 10);
+                    chosen.Seconds+=seconds;
+                    if(trace)chosen.Phases?.Add(new(direct,id,missing,seconds,true));
                 }
                 sources.TryGetValue(id,out var choices);
                 foreach(var source in (choices ?? Enumerable.Empty<Source>()).OrderBy(s=>s.Gates.Length>0).ThenBy(s=>s.Seconds/s.Yield))
@@ -222,11 +247,12 @@ internal static class SupplyChain
                     if(!available) continue;
                     if(attempt.First.Step==null && attempt.Gates.Count==0)
                     {
-                        if(!source.Action.CanStart()) continue;
+                        if(!trace && !source.Action.CanStart()) continue;
                         attempt.First=(source.Action,id,checked(stock(id)+missing));
                     }
                     attempt.Delta[id]=checked(attempt.Delta.GetValueOrDefault(id)+checked(cycles*source.Yield));
                     attempt.Seconds+=cycles*source.Seconds;
+                    if(trace)attempt.Phases?.Add(new(source.Action,id,checked(cycles*source.Yield),cycles*source.Seconds,false));
                     if(chosen==null || attempt.Gates.Count<chosen.Gates.Count ||
                         (attempt.Gates.Count==chosen.Gates.Count && attempt.Seconds<chosen.Seconds)) chosen=attempt;
                 }

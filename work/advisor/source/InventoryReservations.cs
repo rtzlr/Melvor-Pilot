@@ -39,13 +39,19 @@ internal sealed class InventoryReservations : IDisposable
                 if(items.TryGetObjectById(cost.Key,out var item) && cost.Value<=long.MaxValue/runs)
                     Hold(item,cost.Value*runs,"In-flight batch");
         }
-        foreach(var target in work.Where(e=>e.Kind=="Purchase").Select(e=>e.Target).Prepend(purchase)
-            .Where(t=>!string.IsNullOrWhiteSpace(t)).Distinct()) {
-            var p=game.Data.GetDataRegistryOutput<ShopPurchase>().GetAllObjects()
-                .FirstOrDefault(p=>WorkspacePlanner.Matches(target,p.Id,p.DisplayName.Text));
-            if(p!=null)
-                foreach(var cost in p.Costs.Items.GroupBy(c=>c.Item))
-                    Hold(cost.Key,cost.Sum(c=>(long)c.Quantity),p.DisplayName.Text);
+        var purchases=work.Where(e=>e.Kind=="Purchase").Select(e=>e.Target).Prepend(purchase)
+            .Where(t=>!string.IsNullOrWhiteSpace(t)).Distinct()
+            .SelectMany(t=>QueuePlans.Purchases(game,t)).DistinctBy(p=>p.Id).ToArray();
+        foreach(var cost in purchases.SelectMany(p=>p.Costs.Items).GroupBy(c=>c.Item))
+            Hold(cost.Key,checked(StockTarget(cost.Key.Id)+cost.Sum(c=>(long)c.Quantity)),"Pending shop upgrades");
+        var materialTargets=work.Where(e=>e.Kind=="Upgrade materials").Select(e=>e.Target).Distinct().ToArray();
+        if(materialTargets.Length>0) {
+            var book=new SupplyChain.Book(game,bank,allowTraining:true,trace:true);
+            var costs=QueuePlans.ItemCosts(materialTargets.SelectMany(t=>QueuePlans.Purchases(game,t)).DistinctBy(p=>p.Id));
+            if(book.Project(costs,book.Stock,out _,out _,out var materialDelta))
+                foreach(var change in materialDelta.Where(v=>v.Value<0))
+                    if(items.TryGetObjectById(change.Key,out var item))
+                        Hold(item,-change.Value,"Upgrade materials");
         }
     }
 

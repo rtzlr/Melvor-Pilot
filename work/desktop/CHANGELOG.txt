@@ -1,3 +1,11 @@
+1.1.0 | Action queue | 1 Dec 2026
+
+- Renamed Goals and decisions to Action queue. Added searchable goals and in-place editing with a highlighted Apply goal edit button.
+- Added goals for gathering new items, running a set number of activities, and gathering raw upgrade materials. Skill level goals can specify an exact activity.
+- Added draft plan previews with prerequisites, shared stock, and GP shortfalls. Queued goals reserve supplies needed by later work.
+- Added goal conditions and early finish rules, queue-wide stops, fallback goals, repeat, named queues, share codes, queue chaining, and starting from a selected goal.
+- Removed the crafting batch-size preference. Pilot plans supply batches from the current goal and available stock.
+
 1.0.3 | Mastery mode | 29 Nov 2026
 
 - Added Mastery mode for a selected skill or all supported skilling guilds. Pilot plans from native Guild tasks, trains prerequisites, and gathers or crafts cross-skill supplies.

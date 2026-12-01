@@ -19,7 +19,7 @@ internal sealed partial class MasteryPlanner
 {
     internal sealed record Route(ActionStep Step,double Seconds,double PerRun,object Recipe,ConditionGroup[] Gates,
         IReadOnlyDictionary<string,long> Costs=null,IReadOnlyDictionary<Item,double> Drops=null,
-        Func<bool> NeedsResupply=null,double Preservation=0,double SpecialRate=0,bool Bait=false);
+        Func<bool> NeedsResupply=null,double Preservation=0,double SpecialRate=0,bool Bait=false,double XpPerRun=1);
     static readonly IReadOnlyDictionary<string,long> noCosts=new Dictionary<string,long>();
 
     readonly Game game;
