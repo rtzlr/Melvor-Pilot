@@ -69,21 +69,23 @@ internal sealed partial class MasteryPlanner
             }
         }
         if(owner.Components.TryGetValue("Action",out var action) && action is ArtisanActionComponent artisan)
-            foreach(var recipe in artisan.ActiveRecipes.Values.Where(r=>r.CurrentRewardMode==null)) {
-                var s=recipe.Stats;
-                yield return new(ActionStep.For(artisan,recipe),s.Interval.Value*Math.Max(1,s.Steps.Value)/1000d,s.Steps.Value,
-                    recipe.Recipe,new[]{recipe.Requirements,recipe.DisplayRequirements,recipe.Category.Requirements,recipe.Category.DisplayRequirements},
-                    Costs(s.ItemCost.Values.Select(n=>n.Value),s.CurrencyCost.Values.Select(n=>n.Value)),
-                    Yields(s.Products.Values.Select(n=>n.Value)),Preservation:Math.Clamp(s.PreservationChance.Total.Value,0,1),
-                    SpecialRate:Math.Clamp(s.SkipStepChance.Total.Value,0,1),XpPerRun:s.Experience.XpToAdd.Value);
-            }
+            foreach(var recipe in artisan.ActiveRecipes.Values)
+                foreach(var mode in BeastcraftingRewards.Modes(artisan,recipe)) {
+                    var s=recipe.Stats;
+                    yield return new(ActionStep.For(artisan,recipe,mode),s.Interval.Value*Math.Max(1,s.Steps.Value)/1000d,s.Steps.Value,
+                        recipe.Recipe,new[]{recipe.Requirements,recipe.DisplayRequirements,recipe.Category.Requirements,recipe.Category.DisplayRequirements},
+                        Costs(s.ItemCost.Values.Select(n=>n.Value),s.CurrencyCost.Values.Select(n=>n.Value)),
+                        Yields(BeastcraftingRewards.Products(artisan,recipe,mode)),Preservation:Math.Clamp(s.PreservationChance.Total.Value,0,1),
+                        SpecialRate:Math.Clamp(s.SkipStepChance.Total.Value,0,1),XpPerRun:s.Experience.XpToAdd.Value);
+                }
         if(action is FiremakingActionComponent fire)
             foreach(var recipe in fire.ActiveRecipes.Values) {
                 var s=recipe.Stats;
                 yield return new(ActionStep.For(fire,recipe),s.Interval.Value/1000d,1,recipe.Recipe,
                     new[]{recipe.Requirements,recipe.DisplayRequirements,recipe.Category.Requirements,recipe.Category.DisplayRequirements},
                     Costs(s.ItemCost.Values.Select(n=>n.Value),s.CurrencyCost.Values.Select(n=>n.Value)),
-                    Yields(s.ProductChances.Values.Select(n=>n.Value)),Preservation:Math.Clamp(s.PreservationChance.Total.Value,0,1));
+                    Yields(s.ProductChances.Values.Select(n=>n.Value)),Preservation:Math.Clamp(s.PreservationChance.Total.Value,0,1),
+                    XpPerRun:s.Experience.XpToAdd.Value);
             }
         if(owner.LocalId is "Cooking" or "Fishing" or "Herblore") {
             foreach(var option in FoodSkills.Actions(game,bank,includeLocked:true).Where(o=>o.Skill==owner.LocalId)) {
@@ -103,10 +105,12 @@ internal sealed partial class MasteryPlanner
                     var data=fish.Action.Recipes.Values.First(r=>r.Recipe==option.Recipe);
                     var recipe=data.Recipe;
                     drops=Yields(data.Stats.SpecialProductChances.Values.Select(n=>n.Value));
-                    if(recipe.RandomProducts.TotalWeight>0)
+                    double weight=data.PriorityProduct==null?recipe.RandomProducts.TotalWeight:
+                        recipe.RandomProducts.Items.Where(i=>i.Item==data.PriorityProduct).Sum(i=>(double)i.Weight);
+                    if(weight>0)
                         foreach(var item in recipe.RandomProducts.Items.Where(i=>data.PriorityProduct==null || data.PriorityProduct==i.Item))
                             drops[item.Item]=drops.GetValueOrDefault(item.Item)+
-                                item.Weight/(double)recipe.RandomProducts.TotalWeight*(item.MinQuantity+item.MaxQuantity)/2*data.Stats.FishChance.Value;
+                                item.Weight/weight*(item.MinQuantity+item.MaxQuantity)/2*data.Stats.FishChance.Value;
                 }
                 yield return new(option.Step,option.Seconds,1,option.Recipe,option.Gates,option.Costs,drops,Preservation:preservation,XpPerRun:option.Xp);
             }

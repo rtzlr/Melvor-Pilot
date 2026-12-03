@@ -12,11 +12,15 @@ internal sealed class GoalRunner
     {
         internal double SecondsPerRun { get; init; }
         internal double ExpectedProgressSeconds { get; init; }
+        internal Func<int,int> LimitBatch { get; init; }
         internal Func<int,(ActionStep Step,string Item,long Target)> PlanSupply { get; init; }
         internal Func<FoodSkills.RestockPhase> FindFood { get; init; }
         internal Func<bool> NeedsResupply { get; init; }
         internal string NextAction { get; init; }
         internal string RetryKey { get; init; }
+        internal bool SupplyWork { get; init; }
+        internal string CreditItem { get; init; }
+        internal Action<long> Credit { get; init; }
         internal string ToolPurchaseId { get; init; }
         internal string FundingPurpose { get; init; }
         internal double FundingSeconds { get; init; }
@@ -27,6 +31,8 @@ internal sealed class GoalRunner
         internal bool FinishBatch { get; init; }
         internal int Priority { get; init; }
         internal string QueueId { get; init; }
+        internal string ReservationOwner { get; init; }
+        internal string MasteryTaskId { get; init; }
         internal string UnlockTarget { get; init; }
         internal double UnlockSeconds { get; init; }
         internal string Decision { get; init; }
@@ -35,6 +41,7 @@ internal sealed class GoalRunner
 
     Goal goal;
     ActionStep owned;
+    Action releaseDrops;
     string gathering;
     long gatherTarget;
     bool stoppingGather;
@@ -52,8 +59,10 @@ internal sealed class GoalRunner
     ActionStep pendingStop;
     long stopDeadline, nextStopAttempt, phaseStopDeadline;
     bool awaitingStart;
+    long ownedStopVersion, pendingStopVersion;
     const int TransitionMs=8000;
     internal bool Stopping=>pendingStop!=null;
+    internal bool InterruptedByPlayer {get;private set;}
     internal bool StopTimedOut=>Stopping && Environment.TickCount64>=stopDeadline;
     internal string StoppingAction=>pendingStop?.Name;
     internal void RetryStop()
@@ -72,11 +81,14 @@ internal sealed class GoalRunner
     }
     double lastObserved;
     public string FailedGoal { get; private set; }
+    internal string FailedSource { get; private set; }
     public string Activity => owned?.Name ?? (restocking ? Status : "");
     public string Purpose => goal?.Name ?? "";
     internal Goal CurrentGoal=>goal;
     internal ActionStep CurrentAction=>owned;
     internal bool CanReplan => Active && owned!=null && !awaitingStart && !stoppingGather && !restocking;
+    internal bool MasteryReviewSafe=>CanReplan && gathering==null && goal.Costs.Count==0;
+    internal bool ProductiveBatch=>owned?.IsRunning()==true && owned.CanContinue();
     internal bool FinishingBatch=>Active && (gathering!=null || goal.Costs.Count>0 && owned!=null ||
         goal.FinishBatch || goal.IsIntermediate && goal.Observe!=null);
     internal int Percent
@@ -171,7 +183,8 @@ internal sealed class GoalRunner
     {
         if (Active || Stopping) return;
         Completed=false;
-        FailedGoal=null;
+        InterruptedByPlayer=false;
+        FailedGoal=FailedSource=null;
         if (!selected.Idle()) { Status = "Stop your current game action before starting a goal."; return; }
         goal = selected;
         Status = "Starting " + selected.Name;
@@ -185,6 +198,8 @@ internal sealed class GoalRunner
     }
     void ClearGoal()
     {
+        ReleaseDrops();
+        owned?.Release?.Invoke();
         goal = null; owned = null; gathering = null; stoppingGather = false;
         foodPhase = null; restocking = false; nextFoodCheck = 0;
         foodBlockedSince=0;
@@ -193,14 +208,22 @@ internal sealed class GoalRunner
         phaseStopDeadline=0;
         pendingBatchRuns=0;
     }
+    void ReleaseDrops()
+    {
+        releaseDrops?.Invoke();
+        releaseDrops=null;
+    }
+
     public void Stop(string reason)
     {
         var action = owned;
         bool mayStart=awaitingStart;
+        bool belongsToPilot=action!=null && !OwnershipChanged(action,ownedStopVersion);
+        pendingStopVersion=ownedStopVersion;
         ClearGoal();
         Completed=false;
         Status = reason;
-        if (action==null || (!mayStart && !action.IsRunning())) return;
+        if (!belongsToPilot || (!mayStart && !action.IsRunning())) return;
         pendingStop=action;
         long now=Environment.TickCount64;
         stopDeadline=now+TransitionMs;
@@ -215,6 +238,7 @@ internal sealed class GoalRunner
     internal void PollStop()
     {
         if(pendingStop==null) return;
+        if(OwnershipChanged(pendingStop,pendingStopVersion)) { pendingStop=null; return; }
         long now=Environment.TickCount64;
         if(!pendingStop.IsRunning()) {
             if(now>=nextStopAttempt) pendingStop=null;
@@ -227,21 +251,44 @@ internal sealed class GoalRunner
         }
     }
 
+    static bool OwnershipChanged(ActionStep step,long version) =>
+        step.StoppedAndRestarted?.Invoke()==true ||
+        (step.IsRunning() && step.StopVersion is { } stopVersion && stopVersion()!=version);
+
+    internal bool YieldIfOwnershipChanged()
+    {
+        if(owned==null || !OwnershipChanged(owned,ownedStopVersion)) return false;
+        YieldToPlayer();
+        return true;
+    }
+
+    void YieldToPlayer()
+    {
+        InterruptedByPlayer=true;
+        Stop("The game action stopped or changed. Use Resume bot to continue.");
+    }
+
     void Block(string reason)
     {
         FailedGoal=goal?.RetryKey ?? goal?.Name;
+        if(gathering!=null || goal?.SupplyWork==true) FailedSource??=owned?.SupplyKey;
         Stop(reason);
+    }
+
+    internal static int LimitDepletingBatch(int runs,long usable,long total,long threshold,long cost)
+    {
+        if(total<=threshold || usable<cost) return 0;
+        return (int)Math.Min(runs,Math.Min(usable/cost,1+(total-threshold-1)/cost));
     }
 
     public void Tick()
     {
-        if (goal == null) return;
+        if (goal == null || YieldIfOwnershipChanged()) return;
         if(awaitingStart)
         {
             if(owned.IsRunning()) awaitingStart=false;
             else {
                 if(Environment.TickCount64-phaseStarted>=TransitionMs) {
-                    awaitingStart=false;
                     Block("Timed out starting "+owned.Name+".");
                 }
                 return;
@@ -262,6 +309,12 @@ internal sealed class GoalRunner
             stoppingGather=false;
             phaseStopDeadline=0;
         }
+        if(owned!=null && owned.IsRunning() && !restocking && gathering==null &&
+            goal.Costs.Any(cost=>InventoryReservations.ForConsumption(cost.Key)>0 && goal.Stock(cost.Key)<cost.Value)) {
+            stoppingGather=true;
+            StopPhase();
+            return;
+        }
         if (owned != null && owned.IsRunning() && !owned.CanContinue())
         {
             Block("The current activity is no longer safe or available.");
@@ -276,14 +329,15 @@ internal sealed class GoalRunner
                 phaseStopDeadline=0;
             }
             else if(!owned.IsRunning() && gathering==null && goal.Costs.Count>0 &&
-                (goal.Remaining()<startingRuns || goal.Costs.Any(c=>goal.Stock(c.Key)<c.Value)))
+                goal.Costs.Any(c=>goal.Stock(c.Key)<c.Value))
             {
+                owned.Release?.Invoke();
                 owned=null;
             }
             else if (!owned.IsRunning())
             {
                 if(goal.NeedsResupply?.Invoke()==true) Stop("Replenishing supplies for "+goal.Name+".");
-                else Block("The game action stopped or changed.");
+                else YieldToPlayer();
                 return;
             }
             else if (gathering==null && goal.Costs.Count>0 && startingRuns-goal.Remaining()>=pendingBatchRuns)
@@ -311,6 +365,8 @@ internal sealed class GoalRunner
         int runs=remaining;
         if (runs <= 0) { Stop("No further actions required."); return; }
         if(goal.Costs.Count>0) runs=Math.Min(runs,MaxBatchRuns);
+        if(goal.LimitBatch!=null) runs=goal.LimitBatch(runs);
+        if(runs<=0) { Block("No usable inputs remain before the stock limit."); return; }
         var step = goal.Train;
         (ActionStep Step,string Item,long Target) planned=default;
         if(goal.PlanSupply!=null)
@@ -334,14 +390,39 @@ internal sealed class GoalRunner
             startingStock=goal.Stock(gathering);
             break;
         }
-        if (!step.CanStart()) { Block(step.Name + " is unavailable."); return; }
+        if (!step.CanStart()) {
+            if(gathering!=null || goal.SupplyWork) FailedSource=step.SupplyKey;
+            Block(step.Name + " is unavailable."); return;
+        }
         startingRuns=remaining;
         pendingBatchRuns=runs;
         phaseStarted=Environment.TickCount64;
         lastProgress=phaseStarted;
         lastObserved=Observed();
         owned = step;
+        ownedStopVersion=step.StopVersion?.Invoke()??0;
+        if(step.Instant) {
+            long before=goal.CreditItem==null?0:goal.Stock(goal.CreditItem);
+            step.Start();
+            if(goal.CreditItem!=null) {
+                long gained=goal.Stock(goal.CreditItem)-before;
+                if(gained>0) goal.Credit?.Invoke(gained);
+            }
+            if(Observed()<=lastObserved) { Block(step.Name+" did not add the required item."); return; }
+            owned=null;
+            if(gathering!=null && goal.Stock(gathering)<gatherTarget) {
+                Stop("Rechecking supplies after "+step.Name+".");
+                return;
+            }
+            gathering=null;
+            Status=step.Name+" completed. Rechecking supplies.";
+            return;
+        }
         awaitingStart=true;
+        if(goal.CreditItem!=null && goal.Credit!=null) {
+            ReleaseDrops();
+            releaseDrops=step.WatchDrops?.Invoke(goal.CreditItem,goal.Credit);
+        }
         step.Start();
         if(step.IsRunning()) awaitingStart=false;
         Status = (gathering == null ? "Training: " : "Gathering: ") + step.Name + " for " + goal.Name;
@@ -352,6 +433,7 @@ internal sealed class GoalRunner
     void StopPhase()
     {
         if(phaseStopDeadline==0) {
+            ReleaseDrops();
             phaseStopDeadline=Environment.TickCount64+TransitionMs;
             owned.Stop();
         } else if(Environment.TickCount64>=phaseStopDeadline) Block("Timed out stopping "+owned.Name+".");
@@ -414,11 +496,20 @@ internal sealed class GoalRunner
             return true;
         }
         owned=foodPhase.Step;
+        ownedStopVersion=owned.StopVersion?.Invoke()??0;
         lastObserved=foodPhase.Observe?.Invoke() ?? 0;
         lastProgress=now;
         phaseStarted=now;
         if(foodBlockedSince==0) foodBlockedSince=now;
         owned.Start();
+        if(owned.Instant) {
+            if((foodPhase.Observe?.Invoke()??0)<=lastObserved) {
+                Block(owned.Name+" did not add supplies.");
+                return true;
+            }
+            owned=null;foodPhase=null;foodBlockedSince=0;
+            return true;
+        }
         awaitingStart=!owned.IsRunning();
         if(!awaitingStart) foodBlockedSince=0;
         Status="Restocking food for "+goal.Name;

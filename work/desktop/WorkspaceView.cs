@@ -467,6 +467,7 @@ internal sealed partial class AdvisorForm
                     return;
                 }
                 settings.Start=entry.Id;
+                settings.Run=Guid.NewGuid().ToString("N");
                 exclusive.Checked=true;
                 save.Enabled=true;
                 save.PerformClick();
@@ -480,6 +481,8 @@ internal sealed partial class AdvisorForm
                 var stored=ChooseNamedQueue(dialog);
                 if(stored==null)return;
                 settings=GoalWorkspace.ReadSettings(stored.Content);
+                settings.Origin=stored.Id;
+                settings.Run=Guid.NewGuid().ToString("N");
                 entries=GoalWorkspace.CopyQueue(GoalWorkspace.Parse(stored.Content),settings);
                 exclusive.Checked=GoalWorkspace.QueueOnly(stored.Content);
                 save.Enabled=true;populate(0);
@@ -603,9 +606,10 @@ internal sealed partial class AdvisorForm
                 }
                 offline.Enabled=same && liveControl && Get(data,"State")!="Dry run" && Get(data,"QueueOnly")!="1";
                 var sections=new[]{
-                    new[]{ "Current goal", "Queue" }, new[]{ "Waiting on", "Blocker" }, new[]{ "What to do next", "BlockerAction" },
+                    new[]{ "Mode", "EffectiveMode" }, new[]{ "Current goal", "Queue" }, new[]{ "Waiting on", "Blocker" }, new[]{ "What to do next", "BlockerAction" },
                     new[]{ "Route comparison", "Decision" }, new[]{ "Passive skills", "Passive" }, new[]{ "Expected deliveries", "Forecast" },
                     new[]{ "Reserved items", "Reservations" }, new[]{ "Offline", "Offline" }, new[]{ "Retries", "Retry" },
+            new[]{ "Replanning", "Review" },
                     new[]{ "Game acknowledgement", "Ack" }
                 };
                 string view=String.Join("\r\n\r\n",sections.Where(section=>Get(data,section[1]).Length>0).Select(section=>
@@ -703,7 +707,7 @@ internal sealed partial class AdvisorForm
 
     void CopyDiagnostics()
     {
-        string[] keys={"State","Focus","QueueOnly","Activity","Lane","Purpose","Next","Blocker","BlockerAction","Decision","Passive","Forecast","Retry","Warning","Reservations","QueueRows"};
+        string[] keys={"State","Focus","QueueOnly","EffectiveMode","Review","Activity","Lane","Purpose","Next","Blocker","BlockerAction","Decision","Passive","Forecast","Retry","Warning","Reservations","QueueRows"};
         string report="Melvor Pilot "+PilotSession.Build+"\r\n"+String.Join("\r\n",keys.Select(k=>k+"  "+Get(workspaceState,k)
             .Replace('\u001e','\n').Replace('\u001f',' ').Replace("\t"," | ")));
         try {Clipboard.SetText(report);}

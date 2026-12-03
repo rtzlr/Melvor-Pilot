@@ -102,6 +102,7 @@ internal sealed partial class AdvisorForm
                 sellOther.Enabled=sell.Checked;
                 sell.CheckedChanged+=(o,e)=>sellOther.Enabled=sell.Checked;
                 flag("Run activities to earn gold",config.EarnGold,v=>config.EarnGold=v);
+                flag("Let GP per hour sell existing bank surplus",config.SellExistingForGp,v=>config.SellExistingForGp=v);
                 flag("Require approval for bank sales",config.ApproveSales,v=>config.ApproveSales=v);
                 add("Item protection and reserves",WorkspaceButton("Edit item rules",()=>ShowItemRules(dialog,config)));
                 section("Bank capacity");

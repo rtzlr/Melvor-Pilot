@@ -40,7 +40,7 @@ internal static class ToolUpgrades
     internal static bool HaveItems(BankEntity bank, ShopPurchase purchase) => purchase.Costs.Items.GroupBy(cost => cost.Item).All(group =>
         !RuntimeState.Options.BlocksConsumption(group.Key.Id) &&
         !bank.Inventory.Stacks.Any(stack => stack.Item == group.Key && stack.IsLocked) &&
-        bank.Inventory.GetQuantity(group.Key) >= InventoryReservations.StockTarget(group.Key.Id)+group.Sum(cost => (decimal)cost.Quantity));
+        bank.Inventory.GetQuantity(group.Key) >= InventoryReservations.ForConsumption(group.Key.Id,purchase.Id)+group.Sum(cost => (decimal)cost.Quantity));
 
     internal static IEnumerable<string> ReservedItems(Game game)=>Eligible(game,"All skills",includeDisabled:true)
         .Where(p=>p.Subcategory?.LocalId==SkillFor(p)+"Tools")
@@ -201,7 +201,7 @@ internal static class ToolUpgrades
             if (HaveItems(bank,purchase) || purchase.Costs.Currencies.GroupBy(c=>c.Currency).Any(group=>
                     group.Key.LocalId!="GoldPieces" && bank.Wallet.GetQuantity(group.Key)<group.Sum(cost=>(decimal)cost.Quantity))) continue;
             book ??=new SupplyChain.Book(game,bank);
-            var costs=purchase.Costs.Items.GroupBy(c=>c.Item.Id).ToDictionary(g=>g.Key,g=>g.Sum(c=>(long)c.Quantity)+InventoryReservations.StockTarget(g.Key));
+            var costs=purchase.Costs.Items.GroupBy(c=>c.Item.Id).ToDictionary(g=>g.Key,g=>g.Sum(c=>(long)c.Quantity)+InventoryReservations.ForConsumption(g.Key,purchase.Id));
             if (!book.PlanBatch(costs,1,book.Stock,out var phase,out _,out var seconds) || phase.Step?.CanStart()!=true) continue;
             double score=Payback(game,bank,purchase,focus,seconds);
             if(score>bestScore) {
@@ -227,7 +227,7 @@ internal static class ToolUpgrades
             if (HaveItems(bank,purchase) || purchase.Costs.Currencies.GroupBy(c=>c.Currency).Any(group=>
                     group.Key.LocalId!="GoldPieces" && bank.Wallet.GetQuantity(group.Key)<group.Sum(cost=>(decimal)cost.Quantity))) continue;
             book ??= new SupplyChain.Book(game,bank,allowTraining:true);
-            var costs=purchase.Costs.Items.GroupBy(c=>c.Item.Id).ToDictionary(g=>g.Key,g=>g.Sum(c=>(long)c.Quantity)+InventoryReservations.StockTarget(g.Key));
+            var costs=purchase.Costs.Items.GroupBy(c=>c.Item.Id).ToDictionary(g=>g.Key,g=>g.Sum(c=>(long)c.Quantity)+InventoryReservations.ForConsumption(g.Key,purchase.Id));
             if (!book.PlanBatch(costs,1,book.Stock,out _,out var gates,out var supplyTime) || gates.Count==0) continue;
             foreach(var gate in gates.GroupBy(g=>g.Component).Select(g=>g.MaxBy(level=>level.Level)))
             {

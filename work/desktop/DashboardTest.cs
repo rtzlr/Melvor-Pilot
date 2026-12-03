@@ -109,7 +109,7 @@ internal static class DashboardTest {
             check.Start();
             typeof(AdvisorForm).GetMethod("ShowWelcome",Flags).Invoke(f,new object[]{false});
             Verify(credit!=null,"About shows the release version");
-            Verify(releaseHistory!=null && releaseHistory.StartsWith(PilotSession.Build) && releaseHistory.Contains("1.0.0") &&
+            Verify(releaseHistory!=null && releaseHistory.Contains(PilotSession.Build+" |") && releaseHistory.Contains("1.0.0") &&
                 releaseHistory.Contains("0.9.0-beta") && releaseHistory.Contains("0.1.0-alpha"),"version history extends back to the first alpha");
         }
         var mode=AllControls(f).OfType<PilotSelect>().Single(picker=>picker.AccessibleName=="Automation mode");

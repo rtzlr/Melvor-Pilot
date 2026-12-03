@@ -47,6 +47,7 @@ internal static class GoalWorkspace
         internal string Start="", Fallback="", Next="", End="Default", WhenBlocked="Default", Stop="", StopTarget="";
         internal int StopAmount;
         internal bool Repeat;
+        internal string Origin="", Run="";
     }
 
     internal static string FileFor(string name,string saveId)
@@ -54,6 +55,15 @@ internal static class GoalWorkspace
         Guid guid;
         return Guid.TryParse(saveId,out guid) ? "profile-"+guid.ToString("N")+"-"+name : name;
     }
+    internal static bool RuleMet(string kind,string target,int amount,long elapsedMs,Func<string,long?> stock,Func<string,long?> level)
+    {
+        if(kind.Length==0 || amount<1 && kind!="Stock remaining")return false;
+        if(kind=="Minutes")return elapsedMs>=amount*60000L;
+        if(kind=="Skill level")return level(target)>=amount;
+        if(kind=="Bank stock")return stock(target)>=amount;
+        return kind=="Stock remaining" && stock(target)<=amount;
+    }
+
     internal static bool IsId(string text) { Guid id; return Guid.TryParseExact(text,"N",out id); }
     internal static string NamedFile(string id) { return IsId(id)?"named-queue-"+id+".txt":null; }
     internal static bool QueueOnly(string text) { return text.Split('\n').Take(2).Any(line=>line.TrimEnd('\r')==QueueOnlyHeader); }
@@ -95,11 +105,13 @@ internal static class GoalWorkspace
         var s=new Settings();
         string line=text.Split('\n').Take(2).FirstOrDefault(t=>t.StartsWith(SettingsHeader,StringComparison.Ordinal));
         var f=(line??"").TrimEnd('\r').Split('\t');
-        if(f.Length!=8 && f.Length!=9)return s;
+        if(f.Length<8 || f.Length>11)return s;
         s.End=Choice(f[0].Substring(SettingsHeader.Length),FinishModes);
         s.Start=Id(f[1]);s.Fallback=Id(f[2]);s.Next=Id(f[3]);s.Repeat=f[4]=="1";
         s.Stop=Choice(f[5],StopKinds);s.StopTarget=Token(f[6]);s.StopAmount=Number(f[7]);
-        if(f.Length==9)s.WhenBlocked=Choice(f[8],FinishModes);
+        if(f.Length>=9)s.WhenBlocked=Choice(f[8],FinishModes);
+        if(f.Length>=10)s.Origin=Id(f[9]);
+        if(f.Length>=11)s.Run=Id(f[10]);
         return s;
     }
 
@@ -108,7 +120,7 @@ internal static class GoalWorkspace
         string header=queueOnly?QueueOnlyHeader+"\n":"";
         if(settings!=null)
             header+=SettingsHeader+string.Join("\t",new[]{Choice(settings.End,FinishModes),Id(settings.Start),Id(settings.Fallback),Id(settings.Next),
-                settings.Repeat?"1":"0",Choice(settings.Stop,StopKinds),Token(settings.StopTarget),settings.StopAmount.ToString(CultureInfo.InvariantCulture),Choice(settings.WhenBlocked,FinishModes)})+"\n";
+                settings.Repeat?"1":"0",Choice(settings.Stop,StopKinds),Token(settings.StopTarget),settings.StopAmount.ToString(CultureInfo.InvariantCulture),Choice(settings.WhenBlocked,FinishModes),Id(settings.Origin),Id(settings.Run)})+"\n";
         return header+String.Join("\n",entries.Select(SerializeEntry));
     }
 
@@ -124,7 +136,7 @@ internal static class GoalWorkspace
     internal static string ShareCode(IEnumerable<Entry> entries,bool only,Settings settings)
     {
         var portable=ReadSettings(Serialize(new Entry[0],only,settings));
-        portable.Next="";
+        portable.Next=portable.Origin=portable.Run="";
         return "MPQ1:"+Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(Serialize(entries,only,portable)));
     }
 

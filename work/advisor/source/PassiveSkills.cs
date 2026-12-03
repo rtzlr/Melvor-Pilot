@@ -44,23 +44,23 @@ internal static partial class PassiveSkills
         }
         return (1,60);
     }
-    internal static IEnumerable<(Item Item,int Amount,double Seconds)> Forecast(Game game)
+    internal static IEnumerable<(Item Item,int Amount,double Seconds,string Skill)> Forecast(Game game)
     {
         if(RuntimeState.Options.Farming && game.Entities.TryGetObjectById("MelvorBase:Farming",out var e) && e is FarmingEntity farming)
             foreach(var plot in farming.Passive.ActiveCategories.Values.SelectMany(c=>c.Plots)) {
                 var product=plot.ReadyToHarvestProduct ?? plot.PlantedRecipe?.Product;
                 if(!plot.IsPurchased || product?.Item==null || product.Quantity<=0) continue;
                 var timer=plot.State.Timer;
-                if(plot.CanHarvest) yield return (product.Item,product.Quantity,0);
+                if(plot.CanHarvest) yield return (product.Item,product.Quantity,0,"Farming");
                 else if(timer?.IsRunning==true && timer.WaitTicks>0)
-                    yield return (product.Item,product.Quantity,Math.Max(0,timer.WaitTime*timer.TicksLeft/timer.WaitTicks/1000));
+                    yield return (product.Item,product.Quantity,Math.Max(0,timer.WaitTime*timer.TicksLeft/timer.WaitTicks/1000),"Farming");
             }
         if(RuntimeState.Options.Ranching && game.Entities.TryGetObjectById("MelvorBase:Ranching",out var ranch) &&
             ranch is RanchingEntity ranching && ranching.Passive.ProductTimer is { IsRunning:true, WaitTicks:>0 } payment) {
             double seconds=Math.Max(0,payment.WaitTime*payment.TicksLeft/payment.WaitTicks/1000);
             foreach(var product in ranching.Passive.GetTotalItemsProduced(false))
                 if(product.Value>=1 && double.IsFinite(product.Value))
-                    yield return (product.Key,(int)Math.Min(int.MaxValue,Math.Floor(product.Value)),seconds);
+                    yield return (product.Key,(int)Math.Min(int.MaxValue,Math.Floor(product.Value)),seconds,"Ranching");
         }
     }
     internal static IEnumerable<Item> FundingProducts(Game game)
@@ -105,6 +105,7 @@ internal static partial class PassiveSkills
 
     internal static string PollUpkeep(Game game,bool allowProjects=false,string focus="All skills",Item requiredProduct=null,bool mastery=false)
     {
+        using var supplies=InventoryReservations.Use(InventoryReservations.PassiveOwner);
         if (!game.Entities.TryGetObjectById("MelvorBase:Bank", out var entity) || entity is not BankEntity bank)
             return "Waiting for the bank.";
         var results = new List<string>();
@@ -126,7 +127,7 @@ internal static partial class PassiveSkills
             }
             results.Add(Farm(farming, bank, herbs,FarmDemand(game,bank,farming),allowProjects && RuntimeState.Options.FarmingUpgrades,herbsOnly,requiredProduct,mastery));
         }
-        if ((requiredProduct==null || mastery) && RuntimeState.Options.Ranching && (allSkills || targets.Contains("Ranching")) &&
+        if ((requiredProduct==null || mastery || focus=="Ranching") && RuntimeState.Options.Ranching && (allSkills || targets.Contains("Ranching")) &&
             Available("MelvorBase:Ranching") && game.Entities.TryGetObjectById("MelvorBase:Ranching",out var ranch) && ranch is RanchingEntity ranching)
             results.Add(Ranch(ranching.Passive,bank,allowProjects));
         return string.Join("  |  ", results);
@@ -137,7 +138,7 @@ internal static partial class PassiveSkills
         bank.Inventory.Stacks.Any(s => s.Item == item && s.IsLocked);
     static bool Payable(BankEntity bank, InventoryWalletTransaction transaction) =>
         transaction.Items.Removals.GroupBy(cost=>cost.Item).All(group=>!Locked(bank,group.Key) &&
-            bank.Inventory.GetQuantity(group.Key)-InventoryReservations.StockTarget(group.Key.Id)>=group.Sum(c=>(long)c.Quantity)) &&
+            bank.Inventory.GetQuantity(group.Key)-InventoryReservations.ForConsumption(group.Key.Id)>=group.Sum(c=>(long)c.Quantity)) &&
         transaction.Currencies.TotalCurrency.All(c=>c.Value>=0 || c.Key.LocalId!="GoldPieces" ||
             BankSpace.Shortage(-c.Value,bank.Wallet.GetQuantity(c.Key))==0) &&
         transaction.Validate() == InventoryWalletTransactionResult.Success;
@@ -148,8 +149,9 @@ internal static partial class PassiveSkills
 
     internal static (GoalRunner.Goal Goal,string Transaction) PrepareFocused(Game game,BankEntity bank,Func<GoalRunner.Goal,bool> available,
         Func<string,bool> routeAvailable,bool commit,string activeFunding,string focus,bool projectsOnly=false,FarmingRecipe requiredCrop=null,
-        RanchingAnimal requiredAnimal=null,Item requiredAnimalProduct=null,int requiredAnimalCount=1,bool requireSameEnclosure=true)
+        RanchingAnimal requiredAnimal=null,Item requiredAnimalProduct=null,int requiredAnimalCount=1,bool requireSameEnclosure=true,bool upkeepOnly=false)
     {
+        using var supplies=InventoryReservations.Use(InventoryReservations.PassiveOwner);
         bool allSkills=focus==null || focus=="All skills";
         bool herbsOnly=focus=="Herblore";
         if(!allSkills && !herbsOnly && focus!="Farming" && focus!="Ranching") return default;
@@ -171,17 +173,18 @@ internal static partial class PassiveSkills
             var currencies=parts.SelectMany(x=>x.Currencies.TotalCurrency).GroupBy(c=>c.Key)
                 .Select(g=>(Currency:g.Key,Missing:g.Key.LocalId=="GoldPieces" ? BankSpace.Shortage(-g.Sum(c=>c.Value),bank.Wallet.GetQuantity(g.Key)) : -g.Sum(c=>c.Value)-bank.Wallet.GetQuantity(g.Key))).Where(c=>c.Missing>0).ToArray();
             if(currencies.Any(c=>c.Currency.LocalId!="GoldPieces")) return null;
-            if(book.PlanBatch(costs,1,book.Stock,out var phase) && phase.Step?.CanStart()==true)
+            if(book.PlanUsableBatch(costs,1,book.UsableStock,out var phase) && phase.Step?.CanStart()==true)
             {
-                double Count()=>book.Stock(phase.Item);
+                long Usable(string id)=>Math.Max(0,book.Stock(id)-InventoryReservations.ForConsumption(id,InventoryReservations.PassiveOwner));
+                double Count()=>Usable(phase.Item);
                 string item=phase.Item.Split(':').Last();
                 var goal=new GoalRunner.Goal($"{purpose}: gather {phase.Target:N0} {item}",()=>Count()>=phase.Target,
                     ()=>(int)Math.Clamp(phase.Target-Count(),0,int.MaxValue),new Dictionary<string,long>(),book.Stock,_=>false,_=>null,
                     phase.Step,()=>!game.ActionManager.ActiveActions.Any()) { Observe=Count,SecondsPerRun=phase.Step.SecondsPerItem,
-                    RetryKey="passive:"+phase.Item+":"+phase.Step.Name };
+                    RetryKey="passive:"+phase.Item+":"+phase.Step.Name,ReservationOwner=InventoryReservations.PassiveOwner };
                 return available(goal)?goal:null;
             }
-            if(currencies.Length==1 && costs.All(c=>book.Stock(c.Key)>=c.Value))
+            if(currencies.Length==1 && costs.All(c=>book.UsableStock(c.Key)>=c.Value))
             {
                 var need=currencies[0];
                 sale=BankSales.FundUpgrade(game,bank,need.Currency,need.Missing,purpose,reserved,commit,activeFunding,routeAvailable);
@@ -189,9 +192,11 @@ internal static partial class PassiveSkills
                 var earn=BankSales.EarnUpgrade(game,bank,need.Currency,need.Missing,purpose,reserved,routeAvailable);
                 if(available(earn))return earn;
             }
-            if(purchase!=null && currencies.Length==0 && costs.All(c=>book.Stock(c.Key)>=c.Value) && parts.All(t=>Payable(bank,t)))
-                sale=PlannedTransaction.Propose("Prepare "+purpose,()=>parts.All(t=>Payable(bank,t)) &&
-                    costs.All(c=>book.Stock(c.Key)>=c.Value)?purchase():null,commit);
+            if(purchase!=null && currencies.Length==0 && costs.All(c=>book.UsableStock(c.Key)>=c.Value) && parts.All(t=>Payable(bank,t)))
+                sale=PlannedTransaction.Propose("Prepare "+purpose,()=>{
+                    using var inputs=InventoryReservations.Use(InventoryReservations.PassiveOwner);
+                    return parts.All(t=>Payable(bank,t)) && costs.All(c=>book.UsableStock(c.Key)>=c.Value)?purchase():null;
+                },commit);
             return null;
         }
         (GoalRunner.Goal Goal,string Transaction) PrepareRanch()
@@ -199,7 +204,7 @@ internal static partial class PassiveSkills
             if((projectsOnly && !RuntimeState.Options.RanchingUpgrades || !RuntimeState.Options.Ranching && !RuntimeState.Options.RanchingUpgrades && !RuntimeState.Options.BuyRanchAnimals) || !Open("MelvorBase:Ranching") ||
                 !game.Entities.TryGetObjectById("MelvorBase:Ranching",out var ranch) || ranch is not RanchingEntity ranching)
                 return default;
-            foreach(var job in RanchJobs(ranching.Passive,bank,expand:true, projectsOnly:projectsOnly,requiredAnimal:requiredAnimal,requiredProduct:requiredAnimalProduct,requiredCount:requiredAnimalCount,sameEnclosure:requireSameEnclosure)) {
+            foreach(var job in RanchJobs(ranching.Passive,bank,expand:true, projectsOnly:projectsOnly,upkeepOnly:upkeepOnly,requiredAnimal:requiredAnimal,requiredProduct:requiredAnimalProduct,requiredCount:requiredAnimalCount,sameEnclosure:requireSameEnclosure)) {
                 var goal=For(job.Name,job.Costs,job.Feed,job.Execute);
                 if(goal!=null || sale!=null)return (goal,sale);
             }
@@ -209,7 +214,7 @@ internal static partial class PassiveSkills
         if((RuntimeState.Options.Farming || RuntimeState.Options.FarmingUpgrades) && Open("MelvorBase:Farming") &&
             game.Entities.TryGetObjectById("MelvorBase:Farming",out var farm) && farm is FarmingEntity farming)
         {
-            if(RuntimeState.Options.FarmingUpgrades)
+            if(!upkeepOnly && RuntimeState.Options.FarmingUpgrades)
             foreach(var category in farming.Passive.ActiveCategories.Values.Where(c=>Met(c.Data.Requirements)&&Met(c.Data.DisplayRequirements) &&
                 (!herbsOnly || IsHerbloreCategory(c)) &&
                 (requiredCrop==null || c.Recipes.Contains(requiredCrop))))
@@ -321,7 +326,7 @@ internal static partial class PassiveSkills
             var item=group.Key;
             long needed=group.Sum(cost=>(long)cost.Quantity);
             if(Locked(bank,item)) return item.DisplayName.GetPluralText(2)+" (protected)";
-            long missing=needed-Math.Max(0,bank.Inventory.GetQuantity(item)-InventoryReservations.StockTarget(item.Id));
+            long missing=needed-Math.Max(0,bank.Inventory.GetQuantity(item)-InventoryReservations.ForConsumption(item.Id));
             return missing>0?$"{missing:N0} {item.DisplayName.GetPluralText((int)Math.Min(missing,int.MaxValue))}":null;
         }).Where(message=>message!=null).Take(3));
     }

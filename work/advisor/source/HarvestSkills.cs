@@ -36,7 +36,7 @@ internal static class HarvestSkills
                 bool Running() => action.IsStarted && ReferenceEquals(action.CuttingTree,tree);
                 var step = new ActionStep(recipe.DisplayName.Text, Eligible,
                     () => { if (!action.IsStarted && Eligible()) action.SelectTree(tree); },Running,
-                    () => { if (Running()) action.TryStop(); }) { Outputs=new[]{recipe.Product.Item}.Concat(stats.OnHitItemChances.Values
+                    () => { if (Running()) action.TryStop(); }) { StopVersion=ActionStep.Watch(action),WatchDrops=ActionStep.Drops(action),SourceSkill=action.Entity.LocalId,SourceId=action.Entity.Id+":"+recipe.Id,Outputs=new[]{recipe.Product.Item}.Concat(stats.OnHitItemChances.Values
                         .Concat(stats.OnCutItemChances.Values).Select(n=>n.Value).Where(n=>n.Chance>0).Select(n=>n.Item)).Distinct().ToArray() };
                 double hits = TreeHits(stats.MaxHealth.Value,stats.InstantCutChance.Total.Value,
                     stats.WeakSpotChance.Total.Value,stats.DoubleDamageChance.Total.Value);
@@ -60,7 +60,7 @@ internal static class HarvestSkills
                 bool Running() => action.IsStarted && ReferenceEquals(action.CurrentRock,rock);
                 var step = new ActionStep(recipe.DisplayName.Text, Eligible,
                     () => { if (!action.IsStarted && Eligible()) action.SelectRock(rock); },Running,
-                    () => { if (Running()) action.TryStop(); }) { Outputs=new[]{recipe.Product.Item}.Concat(stats.OnHitItemChances.Values
+                    () => { if (Running()) action.TryStop(); }) { StopVersion=ActionStep.Watch(action),WatchDrops=ActionStep.Drops(action),SourceSkill=action.Entity.LocalId,SourceId=action.Entity.Id+":"+recipe.Id,Outputs=new[]{recipe.Product.Item}.Concat(stats.OnHitItemChances.Values
                         .Select(n=>n.Value).Where(n=>n.Chance>0).Select(n=>n.Item)).Distinct().ToArray() };
                 double chance = Math.Clamp(stats.RockBreakChance.Value,0,1);
                 if (chance <= 0) continue;

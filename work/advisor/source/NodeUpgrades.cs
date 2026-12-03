@@ -107,7 +107,7 @@ internal static class NodeUpgrades
                     bool Running() => action.IsStarted && action.StudiedConstellation == active;
                     var step = new ActionStep(constellation.DisplayName.Text, Available,
                         () => { if (!action.IsStarted && Available()) action.StudyConstellation(active); },
-                        Running, () => { if (Running()) action.TryStop(); }, Available);
+                        Running, () => { if (Running()) action.TryStop(); }, Available) {StopVersion=ActionStep.Watch(action),WatchDrops=ActionStep.Drops(action)};
                     var goal = new GoalRunner.Goal("Astrology for " + label, Ready, Remaining,
                         new Dictionary<string,long>(), _ => 0, _ => false, _ => null, step,
                         () => !game.ActionManager.ActiveActions.Any()) { SecondsPerRun = cycleSeconds };

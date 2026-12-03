@@ -36,7 +36,7 @@ internal static partial class PassiveSkills
     static void ApplyCompost(FarmingPassiveComponent farm,ActiveFarmingPlot plot,BankEntity bank)
     {
         if(!plot.Plot.Category.CanCompost || plot.CurrentCompost!=null || plot.SelectedRecipe==null) return;
-        var compost=farm.CompostItems.Where(c=>!Locked(bank,c) && bank.Inventory.GetQuantity(c)>0)
+        var compost=farm.CompostItems.Where(c=>!Locked(bank,c) && bank.Inventory.GetQuantity(c)>InventoryReservations.ForConsumption(c.Id))
             .OrderByDescending(c=>c==plot.SelectedCompost)
             .ThenByDescending(c=>bank.Inventory.GetQuantity(c)).FirstOrDefault();
         if(compost==null) return;
@@ -101,13 +101,13 @@ internal static partial class PassiveSkills
             .ThenBy(c=>IsCompost(c.Recipe.Product.Item)).ToArray();
         foreach(var request in requests) {
             var recipe=request.Recipe;
-            foreach(var input in recipe.Ingredients.Items.Where(i=>!Locked(bank,i.Item) && book.Stock(i.Item.Id)<i.Quantity)) {
+            foreach(var input in recipe.Ingredients.Items.Where(i=>!Locked(bank,i.Item) && book.UsableStock(i.Item.Id)<i.Quantity)) {
                 if(Forecast(game).Any(p=>p.Item==input.Item)) continue;
                 string purpose="Plant "+recipe.DisplayName.Text;
                 var sources=crops.Where(c=>(!herbsOnly || IsHerbloreCategory(c.Category)) &&
                     c.Recipe.Product.Item==input.Item && c.Category.Plots.Any(p=>p.IsPurchased&&p.State.CanPlant));
                 foreach(var source in sources) {
-                    var need=source.Recipe.Ingredients.Items.FirstOrDefault(i=>!Locked(bank,i.Item) && book.Stock(i.Item.Id)<i.Quantity);
+                    var need=source.Recipe.Ingredients.Items.FirstOrDefault(i=>!Locked(bank,i.Item) && book.UsableStock(i.Item.Id)<i.Quantity);
                     if(need==null) continue;
                     var seed=GetFarmInput(game,bank,farm,book,need.Item,need.Quantity,"Grow "+input.Item.DisplayName.GetPluralText(2),
                         available,routeAvailable,commit,activeFunding);
@@ -132,13 +132,13 @@ internal static partial class PassiveSkills
                 ()=>Left()==0,Left,new Dictionary<string,long>(),book.Stock,_=>false,_=>null,action,
                 ()=>!game.ActionManager.ActiveActions.Any()) {
                 RetryKey="farm-input:"+target.Id+":"+action.Name,Observe=()=>book.Stock(target.Id),
-                SecondsPerRun=rate>0?1/rate:action.SecondsPerItem,IsIntermediate=true,
+                SecondsPerRun=rate>0?1/rate:action.SecondsPerItem,IsIntermediate=true,ReservationOwner=InventoryReservations.PassiveOwner,
                 FindFood=RuntimeState.Options.Restock && action.FoodTarget!=null
                     ?()=>FoodSkills.FindRestock(game,bank,action.FoodTarget()):null
             };
             return available(goal)?goal:null;
         }
-        var direct=book.Next(item.Id,amount,book.Stock);
+        var direct=book.Next(item.Id,checked(amount+InventoryReservations.ForConsumption(item.Id)),book.Stock);
         var crafted=Supply(game.Data.GetDataRegistryOutput<Item>().TryGetObjectById(direct.Item??item.Id,out var output)?output:item,
             direct.Target,direct.Step,0);
         if(crafted!=null) return (crafted,null);
@@ -146,10 +146,10 @@ internal static partial class PassiveSkills
             p.Capabilities.TryGet<OpenableCapability>(out var open) && Met(open.Requirements) &&
             (open.AlwaysDrops.Any(d=>d.Item==item)||open.DropTable?.Items.Any(d=>d.Item==item)==true)).ToHashSet();
         foreach(var pack in packs.OrderByDescending(p=>book.Stock(p.Id))) {
-            if(book.Stock(pack.Id)==0 || BankSpace.Free(bank)<2) continue;
+            if(book.UsableStock(pack.Id)==0 || BankSpace.Free(bank)<2) continue;
             int before=bank.Inventory.GetQuantity(pack);
             var result=PlannedTransaction.Propose("Open "+pack.DisplayName.GetPluralText(1)+" for "+purpose,()=>{
-                if(Locked(bank,pack)||BankSpace.Free(bank)<2 || bank.Inventory.GetQuantity(pack)!=before) return null;
+                if(Locked(bank,pack)||BankSpace.Free(bank)<2 || bank.Inventory.GetQuantity(pack)!=before || before<=InventoryReservations.ForConsumption(pack.Id,InventoryReservations.PassiveOwner)) return null;
                 bank.ItemOpening.OpenItem(pack,1);
                 return bank.Inventory.GetQuantity(pack)<before?"Opened "+pack.DisplayName.GetPluralText(1)+" for "+purpose:null;
             },commit);
@@ -188,7 +188,7 @@ internal static partial class PassiveSkills
         foreach(var source in routes.SelectMany(r=>r.Drops.Where(d=>d.Key==item||packs.Contains(d.Key))
             .Select(d=>(r.Step,Item:d.Key,Rate:d.Value))).Where(c=>c.Rate>0 && !Locked(bank,c.Item) &&
                 (book.Stock(c.Item.Id)>0 || BankSpace.Free(bank)>0)).OrderByDescending(c=>c.Rate)) {
-            var goal=Supply(source.Item,source.Item==item?amount:book.Stock(source.Item.Id)+1,source.Step,source.Rate);
+            var goal=Supply(source.Item,source.Item==item?checked(amount+InventoryReservations.ForConsumption(item.Id)):book.Stock(source.Item.Id)+1,source.Step,source.Rate);
             if(goal!=null) return (goal,null);
         }
         foreach(var target in new[]{item}.Concat(packs)) {

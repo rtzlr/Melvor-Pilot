@@ -44,18 +44,20 @@ internal static class Gathering
     }
 
     // Use a guaranteed main product. Rare drops cannot establish a reliable supply route.
-    internal static ActionStep Find(Game game,string itemId)=>
-        Sources(game,itemId).OrderBy(source=>source.Step.SecondsPerItem).FirstOrDefault()?.Step;
+    internal static ActionStep Find(Game game,string itemId)=> DirectSources(game,itemId).FirstOrDefault();
+
+    internal static IEnumerable<ActionStep> DirectSources(Game game,string itemId) =>
+        Sources(game,itemId).Select(source=>source.Step).OrderBy(step=>step.SecondsPerItem);
 
     internal static IEnumerable<BankSales.Activity> SideIncome(Game game) =>
         Sources(game,null,true).Where(source=>source.Drops.Count>1);
 
     internal static IEnumerable<BankSales.Activity> DirectIncome(Game game) => Sources(game,null);
 
-    internal static ActionStep FindByproduct(BankEntity bank,string itemId,IEnumerable<BankSales.Activity> sources)
+    internal static ActionStep FindByproduct(BankEntity bank,string itemId,IEnumerable<BankSales.Activity> sources,Func<ActionStep,bool> available=null)
     {
         if(!HasRoom(bank,itemId) || RuntimeState.Options.BlocksConsumption(itemId)) return null;
-        var best=sources.Select(source=>(source.Step,Rate:source.Drops
+        var best=sources.Where(source=>available?.Invoke(source.Step)!=false).Select(source=>(source.Step,Rate:source.Drops
                 .Where(drop=>drop.Key.Id==itemId).Sum(drop=>drop.Value)))
             .Where(source=>source.Rate>0 && double.IsFinite(source.Rate) && source.Step.CanStart())
             .OrderByDescending(source=>source.Rate).FirstOrDefault();
@@ -65,7 +67,7 @@ internal static class Gathering
         return new ActionStep(step.Name,()=>CanCollect() && step.CanStart(),
             ()=>{ if(CanCollect()) step.Start(); },step.IsRunning,step.Stop,
             ()=>CanCollect() && step.CanContinue()) {
-            SecondsPerItem=1/best.Rate,SourceSkill=step.SourceSkill,SourceId=step.SourceId,Outputs=step.Outputs
+            StopVersion=step.StopVersion,WatchDrops=step.WatchDrops,SecondsPerItem=1/best.Rate,SourceSkill=step.SourceSkill,SourceId=step.SourceId,Outputs=step.Outputs
         };
     }
 
@@ -109,7 +111,7 @@ internal static class Gathering
                 var step=new ActionStep(recipe.DisplayName.Text, Eligible,
                     () => { if (!Running() && Eligible()) action.SelectTree(tree); }, Running,
                     () => { if (Running()) action.TryStop(); }, Eligible) {
-                        SecondsPerItem=hits*stats.Interval.Value/1000/stats.ProductQuantity.Value/(1+Math.Clamp(stats.DoublingChance.Total.Value,0,1)),
+                        StopVersion=ActionStep.Watch(action),WatchDrops=ActionStep.Drops(action),SecondsPerItem=hits*stats.Interval.Value/1000/stats.ProductQuantity.Value/(1+Math.Clamp(stats.DoublingChance.Total.Value,0,1)),
                         SourceSkill="Woodcutting", SourceId="woodcutting:"+recipe.Id,DoublingChance=Math.Clamp(stats.DoublingChance.Total.Value,0,1)
                         ,Outputs=new[]{product}.Concat(stats.OnHitItemChances.Values.Concat(stats.OnCutItemChances.Values)
                             .Select(n=>n.Value).Where(n=>n.Chance>0).Select(n=>n.Item)).Distinct().ToArray()
@@ -145,7 +147,7 @@ internal static class Gathering
                 var step=new ActionStep(recipe.DisplayName.Text, Eligible,
                     () => { if (!Running() && Eligible()) action.SelectRock(rock); }, Running,
                     () => { if (Running()) action.TryStop(); }, Eligible) {
-                        SecondsPerItem=hits*stats.Interval.Value/1000/stats.ProductQuantity.Value/(1+Math.Clamp(stats.DoublingChance.Total.Value,0,1)),
+                        StopVersion=ActionStep.Watch(action),WatchDrops=ActionStep.Drops(action),SecondsPerItem=hits*stats.Interval.Value/1000/stats.ProductQuantity.Value/(1+Math.Clamp(stats.DoublingChance.Total.Value,0,1)),
                         SourceSkill="Mining", SourceId="mining:"+recipe.Id,DoublingChance=Math.Clamp(stats.DoublingChance.Total.Value,0,1)
                         ,Outputs=new[]{product}.Concat(stats.OnHitItemChances.Values.Select(n=>n.Value)
                             .Where(n=>n.Chance>0).Select(n=>n.Item)).Distinct().ToArray()

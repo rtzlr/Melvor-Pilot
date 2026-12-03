@@ -16,7 +16,7 @@ internal static partial class PassiveSkills
     static bool CanPayRanch(RanchJob job,BankEntity bank) =>
         job.Costs.All(t=>Payable(bank,t)) &&
         job.Costs.SelectMany(t=>t.Items.Removals).Concat(job.Feed).GroupBy(c=>c.Item)
-            .All(g=>!Locked(bank,g.Key) && bank.Inventory.GetQuantity(g.Key)>=g.Sum(c=>(long)c.Quantity)) &&
+            .All(g=>!Locked(bank,g.Key) && bank.Inventory.GetQuantity(g.Key)-InventoryReservations.ForConsumption(g.Key.Id)>=g.Sum(c=>(long)c.Quantity)) &&
         job.Costs.SelectMany(t=>t.Currencies.TotalCurrency).GroupBy(c=>c.Key).All(g=>
             RuntimeState.Spendable(bank.Wallet.GetQuantity(g.Key),g.Key.LocalId)>=-g.Sum(c=>c.Value));
 
@@ -30,7 +30,7 @@ internal static partial class PassiveSkills
         var herd=Herd(ranch).ToArray();
         var food=herd.SelectMany(a=>a.Stats.Eats.Values.Select(n=>n.Value)).GroupBy(c=>c.Item)
             .Select(g=>new ItemQuantity(g.Key,(int)Math.Min(int.MaxValue,g.Sum(c=>(long)c.Quantity)))).ToArray();
-        int Unlocked(Item item)=>Locked(bank,item)?0:bank.Inventory.GetQuantity(item);
+        long Unlocked(Item item)=>Locked(bank,item)?0:Math.Max(0,bank.Inventory.GetQuantity(item)-InventoryReservations.ForConsumption(item.Id));
         bool ShortOfFeed()=>food.Any(c=>Unlocked(c.Item)<c.Quantity);
         if(!projectsOnly && RuntimeState.Options.Ranching && ShortOfFeed()) {
             yield return new("Restock Ranching feed",Array.Empty<InventoryWalletTransaction>(),food

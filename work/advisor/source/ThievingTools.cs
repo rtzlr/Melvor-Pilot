@@ -55,7 +55,9 @@ internal static class ThievingTools
             foreach(var slot in slots.Where(s=>s.Slot.UnlockRequirements?.AreMet!=false &&
                 (!alreadyEquipped || s.Equipped?.Item==item)))
             {
-                int quantity=gear.CanEquipQuantity ? (int)Math.Min(int.MaxValue,stack.Sum(s=>(long)s.Quantity)) : 1;
+                long available=stack.Sum(s=>(long)s.Quantity)-InventoryReservations.ForConsumption(item.Id);
+                if(available<=0)continue;
+                int quantity=gear.CanEquipQuantity ? (int)Math.Min(int.MaxValue,available) : 1;
                 if(gear.ConsumesOn?.Count>0)
                     quantity=Math.Max(0,Math.Min(quantity,RuntimeState.Options.ThievingToolLimit-
                         thief.Toolbelt.GetEquippedQuantity(item)));

@@ -12,13 +12,13 @@ internal sealed class AutomationOptions
     internal int ItemReserve = 200, BankBuyAt = 3, BankPrepareAt = 8, CraftBatch = 20;
     internal bool Tools = true, BankSpace = true, Astrology = true, Farming = true, Ranching = true,
         Sales = true, EarnGold = true, Restock = true, Thieving = true, Agility = true;
-    internal bool SellOtherSurplus, BuyRanchAnimals;
+    internal bool SellOtherSurplus, SellExistingForGp, BuyRanchAnimals;
     internal bool FarmingUpgrades=true, RanchingUpgrades=true, QueueFirst=true;
     internal bool TendPassiveSkillsDuringFocus=true;
     internal bool DryRun, ApproveSales, LockLoadout, AutoToolbelt;
     internal bool ResumeAfterQueue=true;
     internal int OfflineHours=8, ThievingToolLimit=200;
-    internal string ThievingPriority="Special targets", ThievingTarget="";
+    internal string ThievingPriority="XP", ThievingTarget="";
     internal string FishingBait="";
     internal readonly Dictionary<string,int> ItemRules=new Dictionary<string,int>(StringComparer.OrdinalIgnoreCase);
     internal int ReserveFor(string id)
@@ -57,6 +57,7 @@ internal sealed class AutomationOptions
         options.TendPassiveSkillsDuringFocus=Flag(values,"TendPassiveSkillsDuringFocus");
         options.EarnGold=Flag(values,"EarnGold"); options.Restock=Flag(values,"Restock"); options.Thieving=Flag(values,"Thieving");
         options.Agility=Flag(values,"Agility");
+        options.SellExistingForGp=values.TryGetValue("SellExistingForGp",out priority) && priority=="1";
         options.SellOtherSurplus=values.TryGetValue("SellOtherSurplus",out priority) && priority=="1";
         options.BuyRanchAnimals=values.TryGetValue("BuyRanchAnimals",out priority) && priority=="1";
         options.DryRun=values.TryGetValue("DryRun",out priority) && priority=="1";
@@ -99,7 +100,7 @@ internal sealed class AutomationOptions
             Pair("BankBuyAt",BankBuyAt), Pair("BankPrepareAt",BankPrepareAt), Pair("CraftBatch",CraftBatch),
             Pair("Tools",Tools), Pair("BankSpace",BankSpace), Pair("Astrology",Astrology), Pair("Farming",Farming),
             Pair("Ranching",Ranching), Pair("BuyRanchAnimals",BuyRanchAnimals), Pair("Sales",Sales), Pair("EarnGold",EarnGold), Pair("Restock",Restock),
-            Pair("Thieving",Thieving), Pair("Agility",Agility), Pair("SellOtherSurplus",SellOtherSurplus),
+            Pair("Thieving",Thieving), Pair("Agility",Agility), Pair("SellOtherSurplus",SellOtherSurplus), Pair("SellExistingForGp",SellExistingForGp),
             Pair("DryRun",DryRun),Pair("ApproveSales",ApproveSales),Pair("LockLoadout",LockLoadout),Pair("AutoToolbelt",AutoToolbelt),
             Pair("ResumeAfterQueue",ResumeAfterQueue),Pair("QueueFirst",QueueFirst),
             Pair("FarmingUpgrades",FarmingUpgrades),Pair("RanchingUpgrades",RanchingUpgrades),

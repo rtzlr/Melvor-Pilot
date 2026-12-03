@@ -52,7 +52,7 @@ internal static class BankSales
     sealed record Sale(Item Item,long Surplus,double ReplacementSeconds,int Tier,
         GamesByMalcs.Melvor2.Components.ItemSales.ItemSaleComponentStats Stats);
 
-    sealed class SaleInventory(Game game,BankEntity bank,Currency currency,HashSet<string> protectedIds,bool processedOnly=false)
+    sealed class SaleInventory(Game game,BankEntity bank,Currency currency,HashSet<string> protectedIds,bool processedOnly=false,IReadOnlyDictionary<string,long> openingStock=null)
     {
         readonly Dictionary<string,(int Tier,double Seconds)> classification=new(StringComparer.Ordinal);
         Dictionary<string,double> catchRates;
@@ -81,7 +81,7 @@ internal static class BankSales
             {
                 if(!Eligible(group.Key,currency,protectedIds) || group.Any(s=>s.IsLocked || s.IsPlaceholder)) continue;
                 if(processedOnly && !ProcessedGoods.Contains(game,group.Key)) continue;
-                long surplus=group.Sum(s=>(long)s.Quantity)-Reserve(group.Key);
+                long surplus=group.Sum(s=>(long)s.Quantity)-SaleFloor(group.Key,openingStock);
                 if(surplus<=0) continue;
                 var stats=bank.ItemSales.GetItemStats(group.Key);
                 if(stats.PricePerItem.Value<=0)continue;
@@ -93,25 +93,31 @@ internal static class BankSales
 
     internal static string Fund(Game game, BankEntity bank, Currency currency, long shortage,
         string purpose, IEnumerable<string> reservedItems = null,bool commit=true,string activeFunding=null,
-        bool waitForFull=false)
-        =>FundCore(game,bank,currency,shortage,purpose,reservedItems,commit,activeFunding,waitForFull,false);
+        bool waitForFull=false,IReadOnlyDictionary<string,long> openingStock=null)
+        =>FundCore(game,bank,currency,shortage,purpose,reservedItems,commit,activeFunding,waitForFull,false,openingStock);
 
     internal static string FundUpgrade(Game game,BankEntity bank,Currency currency,long shortage,string purpose,
         IEnumerable<string> reservedItems,bool commit,string activeFunding,Func<string,bool> routeAvailable=null)
     {
         var sale=FundCore(game,bank,currency,shortage,purpose,reservedItems,commit,activeFunding,true,true);
         if(sale!=null) return sale;
-        if(EarnCore(game,bank,currency,shortage,purpose,reservedItems,routeAvailable,true,true)!=null) return null;
+        if(EarnCore(game,bank,currency,shortage,purpose,reservedItems,routeAvailable,false,true)!=null) return null;
         // If there is no viable way to make more, use any eligible processed surplus before falling back.
         sale=FundCore(game,bank,currency,shortage,purpose,reservedItems,commit,null,false,true);
         return sale??FundCore(game,bank,currency,shortage,purpose,reservedItems,commit,activeFunding,true,false);
     }
 
+    static int SaleFloor(Item item,IReadOnlyDictionary<string,long> openingStock)=>
+        (int)Math.Min(int.MaxValue,SaleFloor(item.Id,openingStock));
+
+    internal static long SaleFloor(string itemId,IReadOnlyDictionary<string,long> openingStock)=>
+        RoutePlanner.SaleFloor(InventoryReservations.Floor(itemId),openingStock?.GetValueOrDefault(itemId)??0);
+
     static string FundCore(Game game,BankEntity bank,Currency currency,long shortage,string purpose,
-        IEnumerable<string> reservedItems,bool commit,string activeFunding,bool waitForFull,bool processedOnly)
+        IEnumerable<string> reservedItems,bool commit,string activeFunding,bool waitForFull,bool processedOnly,IReadOnlyDictionary<string,long> openingStock=null)
     {
         if (!RuntimeState.Options.Sales || shortage <= 0 || currency.LocalId != "GoldPieces" || SaleDeferred(purpose)) return null;
-        var inventory=new SaleInventory(game,bank,currency,ReserveItems(reservedItems),processedOnly);
+        var inventory=new SaleInventory(game,bank,currency,ReserveItems(reservedItems),processedOnly,openingStock);
         var candidates=inventory.Candidates().OrderBy(c=>c.Tier).ThenBy(c=>c.ReplacementSeconds/c.Stats.PricePerItem.Value)
             .ThenByDescending(c=>(decimal)c.Surplus*c.Stats.PricePerItem.Value)
             .ThenBy(c=>c.Item.Id,StringComparer.Ordinal).ToArray();
@@ -134,8 +140,8 @@ internal static class BankSales
         decimal estimatedGP=itinerary.Sum(i=>(decimal)i.Quantity*i.Candidate.Stats.PricePerItem.Value);
         string salePlan=$"Sell for {purpose} ({estimatedGP:N0} GP): "+string.Join(", ",previewItems);
         if(!commit) return PlannedTransaction.Propose(salePlan,()=>
-            FundCore(game,bank,currency,shortage,purpose,reservedItems,false,activeFunding,waitForFull,processedOnly)==salePlan?
-                FundCore(game,bank,currency,shortage,purpose,reservedItems,true,activeFunding,waitForFull,processedOnly):null,false);
+            FundCore(game,bank,currency,shortage,purpose,reservedItems,false,activeFunding,waitForFull,processedOnly,openingStock)==salePlan?
+                FundCore(game,bank,currency,shortage,purpose,reservedItems,true,activeFunding,waitForFull,processedOnly,openingStock):null,false);
         string identity=purpose+"\n"+shortage+"\n"+string.Join("\n",itinerary.Select(i=>
             i.Candidate.Item.Id+"\t"+i.Quantity+"\t"+i.Candidate.Stats.PricePerItem.Value+"\t"+bank.Inventory.GetQuantity(i.Candidate.Item)));
         var token=Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(identity)));
@@ -220,20 +226,21 @@ internal static class BankSales
     }
 
     internal static GoalRunner.Goal Earn(Game game,BankEntity bank,Currency gold,long shortage,string purpose,
-        IEnumerable<string> reservedItems=null,Func<string,bool> routeAvailable=null,bool salesOnly=false)
-        =>EarnCore(game,bank,gold,shortage,purpose,reservedItems,routeAvailable,salesOnly,false);
+        IEnumerable<string> reservedItems=null,Func<string,bool> routeAvailable=null,bool salesOnly=false,
+        IReadOnlyDictionary<string,long> openingStock=null,string focus="All skills")
+        =>EarnCore(game,bank,gold,shortage,purpose,reservedItems,routeAvailable,salesOnly,false,openingStock,focus);
 
     internal static GoalRunner.Goal EarnUpgrade(Game game,BankEntity bank,Currency gold,long shortage,string purpose,
         IEnumerable<string> reservedItems,Func<string,bool> routeAvailable)
     {
-        var processed=EarnCore(game,bank,gold,shortage,purpose,reservedItems,routeAvailable,true,true);
+        var processed=EarnCore(game,bank,gold,shortage,purpose,reservedItems,routeAvailable,false,true);
         if(processed!=null) return processed;
         var fallback=EarnCore(game,bank,gold,shortage,purpose,reservedItems,routeAvailable,false,false);
         return fallback==null?null:fallback with {Decision="No eligible processed route is available.\n"+fallback.Decision};
     }
 
     static GoalRunner.Goal EarnCore(Game game,BankEntity bank,Currency gold,long shortage,string purpose,
-        IEnumerable<string> reservedItems,Func<string,bool> routeAvailable,bool salesOnly,bool processedOnly)
+        IEnumerable<string> reservedItems,Func<string,bool> routeAvailable,bool salesOnly,bool processedOnly,IReadOnlyDictionary<string,long> openingStock=null,string focus="All skills")
     {
         if(!RuntimeState.Options.EarnGold || shortage<=0 || gold.LocalId!="GoldPieces" || SaleDeferred(purpose)) return null;
         long requested=shortage, sellableStock=0;
@@ -242,7 +249,7 @@ internal static class BankSales
         bool CanSell(Item item)=>Eligible(item,gold,protectedIds) && (!processedOnly || ProcessedGoods.Contains(game,item));
         // Value existing sellable stock once, identically for every route.
         if(RuntimeState.Options.Sales) {
-            var stock=new SaleInventory(game,bank,gold,protectedIds,processedOnly).Candidates().ToArray();
+            var stock=new SaleInventory(game,bank,gold,protectedIds,processedOnly,openingStock).Candidates().ToArray();
             decimal credit=Proceeds(stock);
             shortage-=(long)Math.Min(shortage,credit);
             sellableStock=(long)Math.Min(long.MaxValue,credit);
@@ -254,12 +261,12 @@ internal static class BankSales
         var checkpoint=FundingBatch.For(purpose);
         var candidates=(RuntimeState.Options.Sales?Gathering.DirectIncome(game):Enumerable.Empty<Activity>())
             .Select(route=>(Item:route.Drops.Keys.Single(),route.Step))
-            .Where(c=>CanSell(c.Item) && c.Step.CanStart())
+            .Where(c=>RoutePlanner.MatchesIncomeFocus(focus,c.Step.SourceSkill) && CanSell(c.Item) && c.Step.CanStart())
             .Select(c=>(c.Item,c.Step, Price:bank.ItemSales.GetItemStats(c.Item).PricePerItem.Value, Seconds:Seconds(c.Item,c.Step)))
             .Where(c=>c.Price>0 && double.IsFinite(c.Seconds) && c.Seconds>0)
             .Select(c=>{
                 int stock=bank.Inventory.GetQuantity(c.Item);
-                int reserve=Reserve(c.Item);
+                int reserve=SaleFloor(c.Item,openingStock);
                 long units=1+(shortage-1)/c.Price;
                 double rate=EstimateGoldPerHour(shortage,c.Price,Math.Min(stock,reserve),reserve,c.Seconds);
                 int startingTarget=Math.Max(stock,reserve);
@@ -271,9 +278,9 @@ internal static class BankSales
             .OrderByDescending(c=>c.Resume).ThenByDescending(c=>c.Rate).ThenBy(c=>c.Item.Id,StringComparer.Ordinal);
         var direct=candidates.Take(3).ToArray();
         var best=direct.FirstOrDefault();
-        var whole=BestActivity(game,bank,gold,shortage,purpose,CanSell,routeAvailable,salesOnly);
+        var whole=BestActivity(game,bank,gold,shortage,purpose,CanSell,routeAvailable,salesOnly,openingStock,focus);
         var production=ProductionFunding.Find(game,bank,gold,shortage,purpose,protectedIds,salePrices,
-            CanSell,routeAvailable,Math.Max(best.Rate,whole.Rate));
+            CanSell,routeAvailable,Math.Max(best.Rate,whole.Rate),openingStock,focus,salesOnly);
         var alternatives=direct.Select(c=>(c.Step.Name,Seconds:shortage*3600/c.Rate)).ToList();
         if(whole.Goal!=null) alternatives.Add((whole.Goal.Train.Name,whole.Goal.FundingSeconds));
         if(production!=null) alternatives.Add((production.Train.Name,production.FundingSeconds));
@@ -316,7 +323,7 @@ internal static class BankSales
                 RetryKey="gold:"+best.Step.SourceId,
                 FundingPurpose=purpose,
                 Batch=new FundingBatch(purpose,"gold:"+best.Step.SourceId,-1,best.Target),
-                FundingValue=()=> (long)Math.Min(long.MaxValue,sellableStock+(decimal)Math.Max(0,Count()-best.Stock)*best.Price),
+                FundingValue=()=> (long)Math.Min(long.MaxValue,sellableStock+(decimal)RoutePlanner.SaleGrowth(best.Stock,SaleFloor(best.Item,openingStock),Count()-best.Stock)*best.Price),
                 FundingSeconds=shortage*3600/best.Rate,
                 Decision=decision,
                 NextAction=$"Sell surplus for {purpose}, then compare routes again. Estimated {best.Rate:N0} GP/h including reserve."
@@ -329,7 +336,7 @@ internal static class BankSales
         .Concat(SpecialSkills.OtherIncome(game,bank,gold));
 
     static (GoalRunner.Goal Goal,double Rate) BestActivity(Game game,BankEntity bank,Currency gold,long shortage,string purpose,
-        Func<Item,bool> canSell,Func<string,bool> available,bool salesOnly)
+        Func<Item,bool> canSell,Func<string,bool> available,bool salesOnly,IReadOnlyDictionary<string,long> openingStock,string focus)
     {
         var routes=IncomeRoutes(game,bank,gold);
         var checkpoint=FundingBatch.For(purpose);
@@ -338,13 +345,14 @@ internal static class BankSales
         double bestRate=0;
         foreach(var route in routes)
         {
+            if(!RoutePlanner.MatchesIncomeFocus(focus,route.Step.SourceSkill)) continue;
             string key="gold:"+route.Key;
             if(available?.Invoke(key)==false) continue;
             double direct=salesOnly?0:route.Direct;
             var outputs=route.Drops.Where(drop=>RuntimeState.Options.Sales && drop.Value>0 && canSell(drop.Key) && !locked.Contains(drop.Key.Id) &&
                     (BankSpace.Free(bank)>0 || bank.Inventory.GetQuantity(drop.Key)>0))
                 .Select(drop=>(Item:drop.Key,Rate:drop.Value, Price:bank.ItemSales.GetItemStats(drop.Key).PricePerItem.Value,
-                    Reserve:Reserve(drop.Key))).Where(drop=>drop.Price>0).ToArray();
+                    Reserve:SaleFloor(drop.Key,openingStock))).Where(drop=>drop.Price>0).ToArray();
             double gross=direct+outputs.Sum(drop=>drop.Rate*drop.Price);
             double net=gross-route.Expense;
             if(!(net>0) || !double.IsFinite(net)) continue;
@@ -391,6 +399,7 @@ internal static class BankSales
                 ()=>(int)Math.Clamp(Math.Ceiling((target-Value())/net),0,int.MaxValue),
                 new Dictionary<string,long>(),_=>0,_=>false,_=>null,route.Step,()=>!game.ActionManager.ActiveActions.Any()) {
                     RetryKey=key,FundingPurpose=purpose,
+                    FindFood=route.Step.FoodTarget!=null && RuntimeState.Options.Restock?()=>FoodSkills.FindRestock(game,bank,route.Step.FoodTarget()):null,
                     Batch=resume?checkpoint:new FundingBatch(purpose,key,initial,target),
                     FundingValue=()=> (long)Math.Min(long.MaxValue,outputs.Sum(drop=>(double)drop.Price*
                         Math.Max(0,bank.Inventory.GetQuantity(drop.Item)-drop.Reserve))),

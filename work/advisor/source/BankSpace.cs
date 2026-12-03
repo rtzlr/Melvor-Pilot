@@ -49,7 +49,7 @@ internal static class BankSpace
             {
                 if(!canAct) continue;
                 book??=new SupplyChain.Book(game,bank);
-                var costs=purchase.Costs.Items.GroupBy(c=>c.Item.Id).ToDictionary(g=>g.Key,g=>g.Sum(c=>(long)c.Quantity));
+                var costs=purchase.Costs.Items.GroupBy(c=>c.Item.Id).ToDictionary(g=>g.Key,g=>g.Sum(c=>(long)c.Quantity)+InventoryReservations.ForConsumption(g.Key,purchase.Id));
                 if(book.PlanBatch(costs,1,book.Stock,out var phase) && phase.Step?.CanStart()==true)
                     return (null,ToolUpgrades.MaterialGoal(game,book,purchase,phase));
                 continue;

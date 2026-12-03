@@ -40,14 +40,15 @@ internal sealed partial class MasteryPlanner
         this.game=game; this.bank=bank; this.available=available; this.gate=gate;
         this.train=train; this.stock=stock; this.fund=fund;
         idle=()=>!game.ActionManager.ActiveActions.Any();
-        supply=new(()=>new SupplyChain.Book(game,bank));
-        projected=new(()=>new SupplyChain.Book(game,bank,allowTraining:true));
+        supply=new(()=>SupplyChain.Open(game,available));
+        projected=new(()=>new SupplyChain.Book(game,bank,true,false,routeAvailable:available));
     }
 
     internal Result Plan(string focus, int points=0, bool rank=false,string preferredTask=null)
     {
         var pages=game.Data.GetDataRegistryOutput<SkillNavigationOption>();
-        var pending=new List<(Result Work,PlannedTransaction Draft,double Score,string Id)>();
+        var pending=new List<(Result Work,PlannedTransaction Draft,double Seconds,string Id,bool Random)>();
+        var blockers=new List<string>();
         Result blocked=null;
         int guilds=0, incomplete=0;
         foreach(var owner in game.LeveledEntities.OfType<GameEntity>()
@@ -86,32 +87,39 @@ internal sealed partial class MasteryPlanner
                 // The game activates linked tasks in order.
                 if(task.Task.LinkedTask is { } link && guild.ActiveTasks.TryGetValue(link,out var linked) && !linked.IsComplete)
                     continue;
-                Offer(task.Task.Id,task.Category.BasePoints,()=>Task(owner,task));
+                Offer(task.Task.Id,task.Category.BasePoints,()=>Task(owner,task),
+                    task.ConditionGoal is GamesByMalcs.Melvor2.Components.Pets.PetUnlockedCondition);
             }
         }
-        void Offer(string id,int reward,Func<Result> plan)
+        void Offer(string id,int reward,Func<Result> plan,bool random=false)
         {
+            if(available?.Invoke("mastery-task:"+id)==false)return;
             var draft=new PlannedTransaction();
             Result work;
             using(draft) work=plan();
             if(work==null || work.Complete) return;
             if(draft.HasAction || work.Goal!=null || work.Skill!=null || work.Background) {
-                double seconds=draft.HasAction?1:work.Seconds;
-                if(!double.IsFinite(seconds)) seconds=work.Skill!=null?600:1800;
+                double seconds=work.Seconds;
+                if(!double.IsFinite(seconds) && work.Skill!=null) seconds=900;
                 // In-progress passive work can run while Pilot handles another mastery task.
                 if(work.Background && !draft.HasAction) seconds+=3600;
-                pending.Add((work,draft,Math.Max(1,reward)/Math.Max(1,seconds),id));
-            } else blocked??=work;
+                double score=seconds/(points>0?Math.Max(1,reward):1);
+                pending.Add((work,draft,score,id,random));
+            } else {
+                blocked??=work;
+                if(blockers.Count<3)blockers.Add(work.Message);
+            }
         }
-        var ranked=pending.OrderByDescending(c=>c.Id==preferredTask && !c.Work.Background)
-            .ThenByDescending(c=>c.Score).ThenBy(c=>c.Id,StringComparer.Ordinal).Take(4).ToArray();
+        var ranked=pending.OrderBy(c=>RoutePlanner.MasteryRank(c.Random,c.Work.Background,c.Seconds,c.Id==preferredTask))
+            .ThenBy(c=>c.Id,StringComparer.Ordinal).Take(3).ToArray();
         if(ranked.Length>0) {
             var best=ranked[0];
             var goal=best.Work.Goal;
-            if(goal!=null)
-                goal=goal with {Decision=string.Join("\n",ranked.Select(c=>c.Work.Message+
-                    (double.IsFinite(c.Work.Seconds)?" ("+GoalRunner.Duration(c.Work.Seconds)+")":"")))};
-            return best.Work with {Goal=goal,MasteryTaskId=best.Id,Message=best.Draft.Select(best.Work.Message,false)};
+            string details=string.Join("\n",ranked.Select(c=>c.Work.Message+(c.Random?" (random drop)":
+                double.IsFinite(c.Work.Seconds)?" ("+GoalRunner.Duration(c.Work.Seconds)+")":" (time unknown)"))
+                .Concat(blockers.Select(reason=>"Blocked: "+reason)).Take(5));
+            if(goal!=null) goal=goal with {Decision=details,MasteryTaskId=best.Id};
+            return best.Work with {Goal=goal,MasteryTaskId=best.Id,Details=details,Message=best.Draft.Select(best.Work.Message,false)};
         }
         return guilds==0 ? new("No Mastery Guild was found for "+focus+".",NextStep:"Choose another skill on the dashboard.")
             : incomplete==0 ? new("All "+focus+" Mastery Guild tasks are complete.",Complete:true)
@@ -175,17 +183,18 @@ internal sealed partial class MasteryPlanner
         var costs=route.Costs??noCosts;
         var currencies=game.Data.GetDataRegistryOutput<Currency>();
         long Stock(string id)=>currencies.TryGetObjectById(id,out var currency)
-            ? RuntimeState.Spendable(bank.Wallet.GetQuantity(currency),currency.LocalId) : Math.Max(0,supply.Value.Stock(id)-InventoryReservations.StockTarget(id));
+            ? RuntimeState.Spendable(bank.Wallet.GetQuantity(currency),currency.LocalId) : Math.Max(0,supply.Value.Stock(id)-InventoryReservations.ForConsumption(id));
         bool Locked(string id)=>RuntimeState.Options.BlocksConsumption(id) ||
             bank.Inventory.Stacks.Any(s=>s.Item.Id==id && s.IsLocked);
-        double seconds=Runs()*route.Seconds;
+        int totalRuns=Runs();
+        double seconds=totalRuns*route.Seconds;
         if(route.Gates.Any(g=>g?.AreMet==false) && gate(route.Gates) is { } missing)
             return missing with {Seconds=seconds+missing.Seconds};
         if(costs.Keys.Any(Locked))
             return new("An ingredient is protected.",NextStep:"Review bank locks and item protections for "+route.Step.Name+".");
         double prepSeconds=0;
-        if(costs.Count>0 && !supply.Value.PlanBatch(costs,batch,Stock,out _,out _,out prepSeconds)) {
-            if(projected.Value.PlanBatch(costs,batch,Stock,out _,out var gates) && gates.FirstOrDefault() is { } level) {
+        if(costs.Count>0 && !supply.Value.PlanUsableBatch(costs,batch,Stock,out _,out _,out prepSeconds)) {
+            if(projected.Value.PlanUsableBatch(costs,batch,Stock,out _,out var gates,out _) && gates.FirstOrDefault() is { } level) {
                 var training=Training(level);
                 return training with {Seconds=seconds+training.Seconds};
             }
@@ -193,7 +202,7 @@ internal sealed partial class MasteryPlanner
                 if(currencies.TryGetObjectById(cost.Key,out var currency) && currency.LocalId=="GoldPieces")
                     return fund(cost.Value*batch-Stock(cost.Key),description,costs.Keys) with {Seconds=seconds+300};
                 if(game.Data.GetDataRegistryOutput<Item>().TryGetObjectById(cost.Key,out var item)) {
-                    var source=stock(item,checked(cost.Value*batch+InventoryReservations.StockTarget(item.Id)));
+                    var source=stock(item,checked(cost.Value*batch+InventoryReservations.ForConsumption(item.Id)));
                     if(!source.Complete && (source.Goal!=null || source.Skill!=null || source.Background || source.PassiveProduct!=null))
                         return source with {Seconds=seconds+source.Seconds};
                 }
@@ -202,10 +211,23 @@ internal sealed partial class MasteryPlanner
                 return new("No route for the ingredients needed by "+route.Step.Name+".",NextStep:"Check the recipe inputs and their unlock requirements.");
             prepSeconds=0;
         }
+        if(costs.Count>0 && totalRuns>batch)
+        {
+            if(supply.Value.PlanUsableBatch(costs,totalRuns,Stock,out _,out _,out double fullPrep)) prepSeconds=fullPrep;
+            else if(costs.All(p=>p.Value>0 && p.Value<=long.MaxValue/totalRuns))
+            {
+                // A stocked first batch is not evidence that the later batches are free.
+                var restock=costs.Where(p=>Stock(p.Key)<p.Value*totalRuns)
+                    .ToDictionary(p=>p.Key,p=>p.Value);
+                if(restock.Count>0 && supply.Value.PlanUsableBatch(restock,batch,_=>0,out _,out _,out double replacement))
+                    prepSeconds=RoutePlanner.RepeatedSupplySeconds(prepSeconds,replacement,totalRuns,batch);
+                else if(restock.Count>0) prepSeconds=double.PositiveInfinity;
+            }
+        }
         if(costs.All(p=>p.Value<=Stock(p.Key)) && !route.Step.CanStart())
             return new(route.Step.Name+" is unavailable.",NextStep:"Check the activity's requirements, health, and loadout in Melvor.");
         var goal=new GoalRunner.Goal(route.Step.Name,Done,Runs,costs,Stock,Locked,_=>null,route.Step,idle) {
-            PlanSupply=costs.Count==0?null:runs=>supply.Value.PlanBatch(costs,runs,Stock,out var phase)?phase:default,
+            PlanSupply=costs.Count==0?null:runs=>supply.Value.PlanUsableBatch(costs,runs,Stock,out var phase)?phase:default,
             RetryKey=key,SecondsPerRun=route.Seconds,ExpectedProgressSeconds=route.Seconds/Math.Min(1,gain),
             Observe=RouteProgress(owner,task,route)??progress,NeedsResupply=route.NeedsResupply,
             FindFood=route.Step.NeedsFood==null || !RuntimeState.Options.Restock?null:()=>FoodSkills.FindRestock(game,bank,route.Step.FoodTarget()),

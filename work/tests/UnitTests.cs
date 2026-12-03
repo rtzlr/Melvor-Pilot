@@ -12,7 +12,12 @@ internal static class UnitTests
             ProfilePathsAreIsolated, SettingsMigrateLegacyValues, SettingsRoundTrip,
             SnapshotsPreserveValues, SnapshotsRequireCompatibleBuild,
             RouteRankingPrefersReadyUnlocks, RouteRankingIncludesSupplyTime,
-            FundingCheckpointsRespectFocus, PlannedTransactionsDeferChanges
+            FundingCheckpointsRespectFocus, PlannedTransactionsDeferChanges, QueueSkipsBeforeSelectingHead, QueueRulesRespectMissingTargets,
+            RunnerTests.CookingUsesExistingFish,RunnerTests.ManualStopIsRespected,RunnerTests.DelayedStartIsCancelled,RunnerTests.ManualCompletionsAreExcluded,
+            RunnerTests.InstantShopSupplyReachesTarget, RunnerTests.UntrackedManualRestartIsRespected,
+            RunnerTests.ItemCreditStopsWithOwnership, RunnerTests.CookThenFishAfterRestart, MasteryRanksQuickTasksAheadOfPets,
+            GoldSalesRequireOpeningStockOptIn, ThievingDefaultsToXp, GoldForecastsRespectFloorAndFocus,
+            TrainingCostsCanReverseRankings, ProductiveBatchesAreKept, FishingRespectsPinnedCatches, BeastcraftingRewardOddsUseNativeSteps
         };
         var failures=new List<string>();
         foreach(var test in cases)
@@ -31,6 +36,90 @@ internal static class UnitTests
 
     static GoalWorkspace.Entry Goal(int id,string target,int quantity=1)
         => new(id.ToString("x32"),"Item stock",target,quantity);
+
+    static void MasteryRanksQuickTasksAheadOfPets()
+    {
+        var quick=RoutePlanner.MasteryRank(false,false,30,false);
+        var longTask=RoutePlanner.MasteryRank(false,false,1800,true);
+        var pet=RoutePlanner.MasteryRank(true,false,1,true);
+        Require(quick.CompareTo(longTask)<0 && quick.CompareTo(pet)<0,"Short deterministic tasks beat preferred long tasks and pet hunts.");
+    }
+
+    static void GoldForecastsRespectFloorAndFocus()
+    {
+        long floor=RoutePlanner.SaleFloor(20,100);
+        Require(floor==100 && RoutePlanner.SaleGrowth(50,floor,30)==0 && RoutePlanner.SaleGrowth(80,floor,40)==20,
+            "Production only credits units the seller would release.");
+        Require(RoutePlanner.SaleGrowth(130,floor,40)==40,"Existing saleable stock is valued once.");
+        Require(!RoutePlanner.MatchesIncomeFocus("Mining","Cooking") && RoutePlanner.MatchesIncomeFocus("Mining","Mining")
+            && RoutePlanner.MatchesIncomeFocus("All skills","Cooking"),"Only lead activities are constrained by GP focus.");
+    }
+
+    static void TrainingCostsCanReverseRankings()
+    {
+        double thug=.96*20/RoutePlanner.AttemptSeconds(2,.96,2,0);
+        double fletcher=.62*45/RoutePlanner.AttemptSeconds(2,.62,4,1);
+        Require(thug>fletcher && thug<.95*45/RoutePlanner.AttemptSeconds(2,.95,4,0),
+            "Higher XP per success only wins when equipment and food-adjusted throughput support it.");
+        double hunt=RoutePlanner.TimeForExperience(9000,9.5,10,75,.12);
+        Require(hunt<9000d/10 && RoutePlanner.TimeForExperience(9000,9.5,10,900,.12)>9000d/10,
+            "An affordable journal unlock can beat a mature animal when it pays back in time.");
+        Require(RoutePlanner.RepeatedSupplySeconds(0,40,120,20)==200,"Mastery charges for five later batches.");
+        Require(RoutePlanner.ProgressionValueSeconds(50,100000,1)==-10,"Byproduct value cannot dominate actual training time.");
+    }
+
+    static void BeastcraftingRewardOddsUseNativeSteps()
+    {
+        Require(Math.Abs(RoutePlanner.AtLeastOne(.01,5)-(1-Math.Pow(.99,5)))<1e-10,
+            "An Astral Offering rolls once per recipe with the native step-adjusted probability.");
+        Require(Math.Abs(RoutePlanner.AtLeastOne(.25,2)-.4375)<1e-10,
+            "A two-step collectible forecast uses the chance of at least one drop.");
+    }
+
+    static void FishingRespectsPinnedCatches()
+    {
+        foreach(string fish in new[]{"Raw Sea Brass","Minnow","Sardine"}) {
+            Require(RoutePlanner.CanTargetCatch(false,false,false),fish+" is a valid natural catch without a pin.");
+            Require(RoutePlanner.CanTargetCatch(false,true,true),fish+" already pinned works with locked loadout.");
+            Require(!RoutePlanner.CanTargetCatch(false,true,false),fish+" cannot be targeted through a conflicting locked pin.");
+            Require(RoutePlanner.CanTargetCatch(true,true,false),fish+" can replace a pin when the game and preferences allow it.");
+        }
+    }
+
+    static void ProductiveBatchesAreKept()
+    {
+        Require(RoutePlanner.ShouldKeepBatch(true,true,true),"Preserve a viable committed batch.");
+        Require(!RoutePlanner.ShouldKeepBatch(true,false,true) && !RoutePlanner.ShouldKeepBatch(true,true,false),
+            "An unavailable or bank-blocked batch does not prevent review.");
+    }
+
+    static void ThievingDefaultsToXp()
+    {
+        Require(AutomationOptions.Parse("",0).ThievingPriority=="XP","New profiles should default to Thieving XP.");
+        Require(AutomationOptions.Parse("ThievingPriority=Special targets",0).ThievingPriority=="Special targets","Keep an explicit existing choice.");
+    }
+
+    static void GoldSalesRequireOpeningStockOptIn()
+    {
+        var legacy=AutomationOptions.Parse("Priority=GP per hour\nSales=1",0);
+        Require(!legacy.SellExistingForGp,"Legacy bank sales must not opt in to GP mode opening-stock sales.");
+        legacy.SellExistingForGp=true;
+        Require(AutomationOptions.Parse(legacy.Serialize(),0).SellExistingForGp,"The opt-in should persist.");
+    }
+
+    static void QueueSkipsBeforeSelectingHead()
+    {
+        var rows=new[]{Goal(1,"Skip"),Goal(2,"Skip"),Goal(3,"Wait"),Goal(4,"Later")};
+        var policy=new GoalQueuePolicy(true,"All skills",true,false);
+        Require(policy.Candidates(rows,e=>e.Target=="Skip").Single()==rows[2],"Skipping must continue to the first eligible queued row only.");
+    }
+
+    static void QueueRulesRespectMissingTargets()
+    {
+        Require(!GoalWorkspace.RuleMet("Stock remaining","missing",0,0,_=>null,_=>null),"A missing item must not be treated as an empty stack.");
+        Require(GoalWorkspace.RuleMet("Stock remaining","fish",0,0,_=>0,_=>null),"An empty known stack should trigger the stop.");
+        Require(GoalWorkspace.RuleMet("Minutes","",1,60000,_=>null,_=>null),"A time rule should trigger at the exact limit.");
+    }
 
     static void QueueOnlyUsesFirstPendingGoal()
     {

@@ -13,13 +13,17 @@ internal static class ProductionFunding
 
     internal static GoalRunner.Goal Find(Game game,BankEntity bank,Currency gold,long shortage,string purpose,
         HashSet<string> protectedIds,IReadOnlyDictionary<string,long> salePrices,
-        Func<Item,bool> sellable,Func<string,bool> routeAvailable,double alternativePerHour)
+        Func<Item,bool> sellable,Func<string,bool> routeAvailable,double alternativePerHour,
+        IReadOnlyDictionary<string,long> openingStock,string focus,bool salesOnly)
     {
-        if(!RuntimeState.Options.Sales) return null;
-        var book=new SupplyChain.Book(game,bank);
+        var book=new SupplyChain.Book(game,bank,false,false,routeAvailable:routeAvailable);
         var rates=observed.GetOrCreateValue(game);
         double Seconds(SupplyChain.Production recipe)=>rates.GetValueOrDefault((recipe.Action.SourceId,recipe.Seconds),recipe.Seconds);
         int Reserve(string id)=>(int)Math.Min(int.MaxValue,InventoryReservations.Floor(id));
+        long SaleFloor(string id)=>BankSales.SaleFloor(id,openingStock);
+        double Cash(SupplyChain.Production recipe)=>salesOnly?0:recipe.DirectGold;
+        double CashProgress(SupplyChain.Production recipe)=>Cash(recipe)>0?bank.Wallet.GetQuantity(gold):0;
+        double CashCost(SupplyChain.Production recipe)=>Cash(recipe)>0?recipe.Costs.GetValueOrDefault(gold.Id):0;
         var initial=new Dictionary<string,long>();
         long Available(string id)=>book.IsCurrency(id) ? book.Stock(id) : book.Stock(id)-Reserve(id);
         long Initial(string id)
@@ -34,18 +38,19 @@ internal static class ProductionFunding
         var resumed=false;
         foreach(var recipe in book.Productions.OrderByDescending(r=>checkpoint?.Route=="gold:produce:"+r.Action.SourceId))
         {
+            if(!RoutePlanner.MatchesIncomeFocus(focus,recipe.Action.SourceSkill)) continue;
             string key="gold:produce:"+recipe.Action.SourceId;
             if((checkpoint?.Route!=key && Seconds(recipe)>=bestSeconds) || recipe.Costs.Keys.Any(id=>!Allowed(id)) ||
                 routeAvailable?.Invoke(key)==false) continue;
-            var outputs=recipe.Outputs.Where(p=>sellable(p.Item))
+            var outputs=recipe.Outputs.Where(p=>RuntimeState.Options.Sales && sellable(p.Item))
                 .GroupBy(p=>p.Item).Select(group=>(Item:group.Key,Yield:group.Sum(p=>p.Quantity*Math.Clamp(p.Chance,0,1)),
                     Price:(long)bank.ItemSales.GetItemStats(group.Key).PricePerItem.Value))
                 .Where(p=>p.Price>0 && (BankSpace.Free(bank)>0 || book.Stock(p.Item.Id)>0)).ToArray();
-            if(outputs.Length==0) continue;
+            double unitsValue=outputs.Sum(p=>p.Price*p.Yield)+Cash(recipe)-CashCost(recipe);
+            if(unitsValue<=0 || !double.IsFinite(unitsValue)) continue;
             if(checkpoint?.Route==key && checkpoint.Baseline>=0) {
-                double value=outputs.Sum(p=>(double)p.Price*book.Stock(p.Item.Id));
-                double unitValue=outputs.Sum(p=>p.Price*p.Yield);
-                int left=(int)Math.Clamp(Math.Ceiling((checkpoint.Target-value)/unitValue),0,RuntimeState.Options.CraftBatch);
+                double value=CashProgress(recipe)+outputs.Sum(p=>(double)p.Price*book.Stock(p.Item.Id));
+                int left=(int)Math.Clamp(Math.Ceiling((checkpoint.Target-value)/unitsValue),0,RuntimeState.Options.CraftBatch);
                 if(left>0 && book.PlanFunding(recipe,left,Initial,Allowed,out var resumePhase,out var resumeSeconds,out _) &&
                     (resumePhase.Step??recipe.Action).CanStart()) {
                     best=new(recipe,outputs,left);
@@ -60,7 +65,7 @@ internal static class ProductionFunding
                 if(!feasible) return 0;
                 var step=phase.Step??recipe.Action;
                 if(!step.CanStart()) { feasible=false; return 0; }
-                double gross=outputs.Sum(p=>p.Price*Math.Max(0,runs*p.Yield+Math.Min(0,Initial(p.Item.Id))));
+                double gross=runs*Cash(recipe)+outputs.Sum(p=>p.Price*RoutePlanner.SaleGrowth(book.Stock(p.Item.Id),SaleFloor(p.Item.Id),runs*p.Yield));
                 double debit=-changes.GetValueOrDefault(gold.Id);
                 double foregone=changes.Where(c=>c.Key!=gold.Id && c.Value<0).Sum(c=>
                     (double)Math.Min(-c.Value,Math.Max(0,Initial(c.Key)))*salePrices.GetValueOrDefault(c.Key));
@@ -91,9 +96,9 @@ internal static class ProductionFunding
         }
         if(best==null) return null;
 
-        double valuePerRun=best.Outputs.Sum(p=>p.Price*p.Yield);
+        double valuePerRun=best.Outputs.Sum(p=>p.Price*p.Yield)+Cash(best.Recipe)-CashCost(best.Recipe);
         int batchLimit=RuntimeState.Options.CraftBatch;
-        double reserveValue=best.Outputs.Sum(p=>p.Price*Math.Min(0,Initial(p.Item.Id)));
+        double reserveValue=best.Outputs.Sum(p=>p.Price*Math.Min(0,book.Stock(p.Item.Id)-SaleFloor(p.Item.Id)));
         int desiredRuns=(int)Math.Clamp(Math.Ceiling((shortage-reserveValue)/valuePerRun),1,batchLimit);
         int batchRuns=Math.Min(best.Runs,batchLimit);
         for(int runs=desiredRuns;!resumed && runs>batchRuns;runs--) {
@@ -102,7 +107,7 @@ internal static class ProductionFunding
             batchRuns=runs;
             break;
         }
-        double Output()=>best.Outputs.Sum(p=>(double)p.Price*book.Stock(p.Item.Id));
+        double Output()=>CashProgress(best.Recipe)+best.Outputs.Sum(p=>(double)p.Price*book.Stock(p.Item.Id));
         double baseline=resumed?checkpoint.Baseline:Output();
         double target=resumed?checkpoint.Target:baseline+batchRuns*valuePerRun;
         string route="gold:produce:"+best.Recipe.Action.SourceId;
@@ -140,7 +145,7 @@ internal static class ProductionFunding
                 Observe=Progress,FundingPurpose=purpose,FundingSeconds=bestSeconds,RetryKey=route,SecondsPerRun=Seconds(best.Recipe),
                 FinishBatch=true,
                 Batch=new FundingBatch(purpose,route,baseline,target),
-                FundingValue=()=> (long)Math.Min(long.MaxValue,best.Outputs.Sum(p=>(double)p.Price*Math.Max(0,book.Stock(p.Item.Id)-Reserve(p.Item.Id)))),
+                FundingValue=()=> (long)Math.Min(long.MaxValue,best.Outputs.Sum(p=>(double)p.Price*Math.Max(0,book.Stock(p.Item.Id)-SaleFloor(p.Item.Id)))),
                 NextAction=$"Estimated {GoalRunner.Duration(bestSeconds)} to fund {purpose}, including supplies."
             };
     }

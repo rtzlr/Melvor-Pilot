@@ -1,3 +1,21 @@
+1.2.0 | Game compatibility, queue reliability, and skilling | 4 Dec 2026
+
+- Give manually restarted activities back to the player. Count new acquisitions for Gather more only while Pilot owns the activity.
+- Distinguish gathering, shop purchases, crafting, funding, and passive deliveries. Report missing shop ingredients in materials-only goals and try alternate sources when an activity fails.
+- Use the same opening-stock sale floor for production forecasts and sales, and honor skill focus in GP per hour.
+- Include equipment, stun and food in Thieving comparisons, time to the next Hunting journal bonus, and supply preparation across entire Mastery tasks.
+- Show fuel and byproduct comparisons for Firemaking and model supported Beastcrafting reward modes from native drop rules. Mode changes respect the loadout lock.
+- Show the effective mode and review timing in Live plan, with clearer bank reservations and supply blockers.
+- Build against Melvor Idle 2 v0.11.8-alpha.1 and read current Firemaking recipes and stats from the game.
+- Respect stock-depletion rules, manual stops, queue skips and queue-wide stops. Dry Run leaves live queue history untouched.
+- Restore skipped rows and queue chains on restart. Show imported settings and estimate exact activities in Plan Preview.
+- Follow shop upgrade chains and train for raw material sources. Share reservations between planning, production, purchases and upkeep.
+- Compare direct GP income with processed-goods funding, defer unreachable Mastery tasks and replenish routine passive supplies during skill focus.
+- Rank reachable Mastery work by completion time and use pet hunts as fallback. Show alternatives and recheck after crafting batches.
+- Respect the active fishing target across all catches. Route Cooking and Herblore inputs through shared supply planning, including shop purchases.
+- Default Thieving to XP and show estimated rates, observed rates, and success chances for eligible targets in Live plan.
+- Protect opening inventory in GP per hour by default. Reconsider Hunting routes at journal level gains and account for Firemaking fuel preparation.
+
 1.1.0 | Action queue | 1 Dec 2026
 
 - Renamed Goals and decisions to Action queue. Added searchable goals and in-place editing with a highlighted Apply goal edit button.

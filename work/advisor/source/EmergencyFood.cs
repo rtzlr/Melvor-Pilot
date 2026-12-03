@@ -18,11 +18,11 @@ internal static class EmergencyFood
         {
             if (!item.Capabilities.TryGet<FoodCapability>(out var capability) || capability.BaseHealing <= 0) continue;
             var candidate = new FoodItem(item, capability);
-            if (!IsLocked(food, candidate) && food.Inventory.GetQuantity(item)>InventoryReservations.StockTarget(item.Id)) yield return candidate;
+            if (!IsLocked(food, candidate) && food.Inventory.GetQuantity(item)>InventoryReservations.ForConsumption(item.Id)) yield return candidate;
         }
     }
 
-    static long MathAvailable(FoodComponent food,FoodItem item) => System.Math.Max(0,food.Inventory.GetQuantity(item.Item)-InventoryReservations.StockTarget(item.Item.Id));
+    static long MathAvailable(FoodComponent food,FoodItem item) => System.Math.Max(0,food.Inventory.GetQuantity(item.Item)-InventoryReservations.ForConsumption(item.Item.Id));
 
     internal static bool HasFood(FoodComponent food) => Available(food).Any();
     internal static double HealingStock(FoodComponent food) =>

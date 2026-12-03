@@ -13,8 +13,8 @@ using System.Windows.Forms;
 [assembly: AssemblyProduct("Melvor Pilot")]
 [assembly: AssemblyDescription("Skilling automation for Melvor Idle 2")]
 [assembly: AssemblyCompany("Melvor Pilot")]
-[assembly: AssemblyVersion("1.1.0.0")]
-[assembly: AssemblyFileVersion("1.1.0.0")]
+[assembly: AssemblyVersion("1.2.0.0")]
+[assembly: AssemblyFileVersion("1.2.0.0")]
 
 internal sealed partial class AdvisorForm : Form {
     string game, startupMessage, savedCharacter, lastSavePath, liveCharacter, liveSaveId;
@@ -145,7 +145,7 @@ internal sealed partial class AdvisorForm : Form {
         details.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute,140));details.ColumnStyles.Add(new ColumnStyle(SizeType.Percent,100));
         AddRow("Progress","Progress");
         AddRow("ETA","Time remaining");AddRow("Health","Health & food");AddRow("Bank","Bank capacity");
-        AddRow("Priority","Bot priority");AddRow("Tools","Skill upgrade queue");AddRow("Ack","Game acknowledgement");AddRow("Warning","Settings warning");AddRow("Rates","Observed rates");AddRow("Passive","Passive skills");AddRow("Upgrade","Latest transaction");
+        AddRow("Priority","Bot priority");AddRow("Tools","Skill upgrade queue");AddRow("Ack","Game acknowledgement");AddRow("Warning","Settings warning");AddRow("Rates","Session rates");AddRow("Passive","Passive skills");AddRow("Upgrade","Latest transaction");
         AddRow("Forecast","Passive deliveries");AddRow("Reservations","Reserved inventory");
         details.SizeChanged+=(o,e)=>{int width=Math.Max(100,details.ClientSize.Width-155);foreach(var label in values.Values)label.MaximumSize=new Size(width,0);};
         summary.SizeChanged+=(o,e)=>{

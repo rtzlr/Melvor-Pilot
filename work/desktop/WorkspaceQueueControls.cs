@@ -36,7 +36,16 @@ internal sealed partial class AdvisorForm
                 string draft=GoalWorkspace.DecodeShareCode(input.Text.Trim());
                 var goals=draft==null?new List<GoalWorkspace.Entry>():GoalWorkspace.Parse(draft);
                 if(goals.Count==0){MessageBox.Show(dialog,"This code has no valid goals.","Import queue code");return;}
-                string preview=String.Join(Environment.NewLine,goals.Take(8).Select(e=>DescribeGoal(e,catalog)));
+                var behavior=GoalWorkspace.ReadSettings(draft);
+                string preview=String.Join(Environment.NewLine,goals.Take(8).Select(e=>DescribeGoal(e,catalog)))+
+                    (goals.Count>8?"\n... and "+(goals.Count-8)+" more":"");
+                preview+="\n\nSettings used when importing into an empty queue"+
+                    "\nMode: "+(GoalWorkspace.QueueOnly(draft)?"Queue only":"Flexible")+
+                    "\nWhen blocked: "+behavior.WhenBlocked+"\nAfter the queue: "+behavior.End+
+                    "\nRepeat: "+(behavior.Repeat?"Yes":"No")+
+                    (behavior.Start.Length>0?"\nStarts at: "+(goals.FindIndex(e=>e.Id==behavior.Start)+1):"")+
+                    (behavior.Fallback.Length>0?"\nFallback goal: "+(goals.FindIndex(e=>e.Id==behavior.Fallback)+1):"")+
+                    (behavior.Stop.Length>0?"\nStop: "+behavior.Stop+" "+behavior.StopTarget+" "+behavior.StopAmount:"");
                 if(MessageBox.Show(dialog,"Add "+goals.Count+" goals to the draft?\n\n"+preview,"Queue import preview",
                     MessageBoxButtons.OKCancel)!=DialogResult.OK)return;
                 result=draft;

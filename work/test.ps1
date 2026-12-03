@@ -6,7 +6,8 @@ $sources = @(
     'advisor/source/AutomationOptions.cs', 'advisor/source/FundingBatch.cs',
     'advisor/source/GoalQueuePolicy.cs', 'advisor/source/GoalWorkspace.cs',
     'advisor/source/PilotSnapshot.cs', 'advisor/source/PlannedTransaction.cs',
-    'advisor/source/RoutePlanner.cs', 'advisor/source/RuntimeState.cs', 'tests/UnitTests.cs'
+    'advisor/source/RoutePlanner.cs', 'advisor/source/RuntimeState.cs', 'tests/UnitTests.cs',
+    'advisor/source/GoalRunner.cs','advisor/source/QueueActionCounter.cs','tests/RunnerTests.cs'
 )
 $syntax = [Microsoft.CodeAnalysis.SyntaxTree[]]@($sources | ForEach-Object {
     $path = Join-Path $PSScriptRoot $_

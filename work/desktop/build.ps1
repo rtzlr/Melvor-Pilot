@@ -1,4 +1,4 @@
-param([switch]$Test)
+param([switch]$Test,[string]$GameDirectory='D:\SteamLibrary\steamapps\common\Melvor Idle 2')
 $ErrorActionPreference='Stop'
 Push-Location $PSScriptRoot
 try {
@@ -22,6 +22,7 @@ try {
     if($LASTEXITCODE -ne 0){throw 'Desktop build failed'}
     if($Test) {
       & "$PSScriptRoot/../test.ps1"
+      & "$PSScriptRoot/../test-game-planning.ps1" -GameDirectory $GameDirectory
       $testDir = Join-Path (Join-Path $env:LOCALAPPDATA 'Temp') ("PilotTest-"+[Guid]::NewGuid().ToString('N').Substring(0,12))
       New-Item -ItemType Directory -Path $testDir | Out-Null
       $testExe = Join-Path $testDir 'DashboardTest.exe'

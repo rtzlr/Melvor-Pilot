@@ -14,10 +14,11 @@ internal readonly record struct GoalQueuePolicy(bool QueueOnly, string Focus, bo
     internal string UpkeepFocus(bool tendDuringFocus, string queuedSkill)
         => QueueOnly ? queuedSkill : tendDuringFocus ? "All skills" : Focus;
 
-    internal IEnumerable<GoalWorkspace.Entry> Candidates(IEnumerable<GoalWorkspace.Entry> pending)
+    internal IEnumerable<GoalWorkspace.Entry> Candidates(IEnumerable<GoalWorkspace.Entry> pending,System.Func<GoalWorkspace.Entry,bool> skip=null)
     {
         if(!UsesQueue) return Enumerable.Empty<GoalWorkspace.Entry>();
-        return QueueOnly ? pending.Take(1) : pending;
+        var eligible=skip==null?pending:pending.Where(entry=>!skip(entry));
+        return QueueOnly ? eligible.Take(1) : eligible;
     }
 
     internal GoalWorkspace.Entry Current(IEnumerable<GoalWorkspace.Entry> pending, string activeId)
