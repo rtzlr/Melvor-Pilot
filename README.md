@@ -6,7 +6,7 @@ Melvor Pilot is an unofficial Windows companion that automates skilling in Melvo
 
 [User guide](docs/USER_GUIDE.md) · [What's new in 1.2.0](https://github.com/rtzlr/Melvor-Pilot/releases/tag/v1.2.0) · [Source package (.zip)](https://github.com/rtzlr/Melvor-Pilot/releases/download/v1.2.0/MelvorPilot-1.2.0-Source.zip)
 
-**Requirements** · Windows x64, the Steam version of Melvor Idle 2 **v0.11.8-alpha.1** (Steam build 27079290), and [Melvor Mod Loader](https://www.nexusmods.com/melvoridle2/mods/2).
+**Requirements** · Windows x64, the latest Steam version of Melvor Idle 2, and [Melvor Mod Loader](https://www.nexusmods.com/melvoridle2/mods/2).
 
 <img width="984" height="378" alt="The Melvor Pilot dashboard showing the current goal, activity, and next step" src="https://github.com/user-attachments/assets/63c6b711-f1c0-4716-8b72-ec524b3f77ca" />
 
