@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How to Queue Skilling Actions in Melvor Idle 2 | Melvor Pilot</title>
+  <meta name="description" content="Build a Melvor Idle 2 action queue that cooks your raw fish then switches to Fishing. Learn Queue only, stock thresholds, Preview plan, and Live plan.">
+  <link rel="canonical" href="https://rtzlr.github.io/Melvor-Pilot/action-queue/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Melvor Pilot">
+  <meta property="og:title" content="How to Queue Skilling Actions in Melvor Idle 2 | Melvor Pilot">
+  <meta property="og:description" content="Build a Melvor Idle 2 action queue that cooks your raw fish then switches to Fishing. Learn Queue only, stock thresholds, Preview plan, and Live plan.">
+  <meta property="og:url" content="https://rtzlr.github.io/Melvor-Pilot/action-queue/">
+  <meta property="og:image" content="https://github.com/user-attachments/assets/63c6b711-f1c0-4716-8b72-ec524b3f77ca">
+  <meta property="og:image:alt" content="Melvor Pilot dashboard">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#10151c">
+  <link rel="stylesheet" href="../site.css">
+</head>
+<body>
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="site-header"><div class="wrap header-inner">
+    <a class="brand" href="../">Melvor Pilot</a>
+    <nav aria-label="Main navigation">
+      <a href="../action-queue/" aria-current="page">Action queue</a>
+      <a href="../mastery/">Mastery</a>
+      <a href="https://github.com/rtzlr/Melvor-Pilot/releases/latest">Download</a>
+    </nav>
+  </div></header>
+  <main id="content" class="wrap">
+    <section class="hero">
+      <h1>How to queue skilling actions in Melvor Idle 2</h1>
+      <p class="lead">Set Cooking to stop when your raw fish runs low, then put a Fishing goal next. This example uses Melvor Pilot's <strong>Action queue</strong>.</p><p><a href="../#install">Install Melvor Pilot</a></p>
+    </section>
+    <section class="section">
+  <h2>Cook through your fish, then fish</h2>
+  <ol>
+    <li>Open <strong>Action queue</strong>. Select <strong>Run an activity</strong>, choose the Cooking recipe for the fish in your bank, and enter a run count high enough for the batch. Click <strong>Add goal</strong>.</li>
+    <li>Edit the Cooking row and open <strong>Goal rules</strong>. Under <strong>Finish early when</strong>, choose <strong>Stock remaining</strong>, pick the recipe's raw fish, and enter the amount you want to keep. Click <strong>Apply goal edit</strong>.</li>
+    <li>Add a Fishing goal underneath. For example, use <strong>Gather more</strong> to catch 100 new fish, or <strong>Reach a level</strong> to train Fishing to a specific level.</li>
+    <li>Enable <strong>Queue only (run goals in order)</strong>. Use <strong>Preview plan</strong> to see the activities and ingredients, then click <strong>Save queue</strong>. If Pilot is paused, click <strong>Resume bot</strong>.</li>
+  </ol>
+  <p>Pilot advances when Cooking reaches the stock threshold or cannot cook another run with the usable stock. <strong>Queue only</strong> waits if the first unfinished goal is blocked and idles at the end by default.</p>
+</section>
+<section class="section">
+  <h2>Pick the target that matches your goal</h2>
+  <dl>
+    <dt>Stockpile</dt><dd>Reach a bank total. Fish already in your bank count.</dd>
+    <dt>Gather more</dt><dd>Catch a new quantity. Existing fish in the bank do not count.</dd>
+    <dt>Run an activity</dt><dd>Count successful runs of a specific recipe or activity.</dd>
+  </dl>
+</section>
+<section class="section">
+  <h2>See why a goal is waiting</h2>
+  <p>Open <strong>Action queue &gt; Live plan</strong> and check <strong>Current goal</strong>, <strong>Waiting on</strong>, and <strong>Reserved items</strong>. If you edited an existing row, apply the edit before saving the queue. Use <strong>Queue actions</strong> to save a named queue or copy a share code.</p>
+  <p><a href="https://github.com/rtzlr/Melvor-Pilot/blob/main/docs/USER_GUIDE.md#action-queue">Read the full Action queue reference</a> or <a href="../mastery/">learn how to run Mastery Guild tasks</a>.</p>
+</section>
+  </main>
+  <footer class="site-footer"><div class="wrap footer-inner">
+    <p>Melvor Pilot is an unofficial companion for Melvor Idle 2.</p>
+    <p><a href="https://github.com/rtzlr/Melvor-Pilot">Source on GitHub</a> · <a href="https://github.com/rtzlr/Melvor-Pilot/issues">Report an issue</a></p>
+  </div></footer>
+</body>
+</html>

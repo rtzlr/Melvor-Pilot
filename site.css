@@ -1,0 +1,45 @@
+:root {
+  color-scheme: dark;
+  --bg: #10151c;
+  --surface: #19222d;
+  --line: #334455;
+  --ink: #edf3fa;
+  --muted: #becbd9;
+  --accent: #9ce8cf;
+  font: 100%/1.65 system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); }
+a { color: var(--accent); text-underline-offset: .2em; }
+a:hover { color: #d3fff0; }
+a:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+.skip { position: absolute; left: 1rem; top: .75rem; background: var(--bg); padding: .5rem; transform: translateY(-200%); }
+.skip:focus { transform: none; }
+.wrap { width: min(100% - 2.5rem, 61.5rem); margin-inline: auto; }
+.site-header { border-bottom: 1px solid var(--line); }
+.header-inner, .footer-inner, nav, .actions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.5rem; }
+.header-inner, .footer-inner { justify-content: space-between; padding-block: 1rem; }
+.brand { color: var(--ink); font-size: 1.15rem; font-weight: 750; text-decoration: none; }
+nav a { font-size: .95rem; }
+nav [aria-current] { color: var(--ink); font-weight: 700; }
+.hero { padding: clamp(2.5rem, 7vw, 5rem) 0 1.75rem; }
+h1, h2 { line-height: 1.15; text-wrap: balance; }
+h1 { margin: 0 0 1.15rem; font-size: clamp(2.2rem, 5vw, 4.1rem); letter-spacing: -.045em; max-width: 17ch; }
+h2 { margin: 0 0 .75rem; font-size: clamp(1.35rem, 3vw, 1.9rem); }
+p, li, dd { max-width: 70ch; }
+.lead { font-size: clamp(1.1rem, 2vw, 1.35rem); color: var(--muted); max-width: 59ch; }
+.actions { margin: 1.5rem 0 1rem; }
+.button { background: var(--accent); color: #0c2721; font-weight: 750; padding: .65rem 1rem; border-radius: .45rem; text-decoration: none; }
+.button:hover { color: #0c2721; background: #d3fff0; }
+.compat, .site-footer { color: var(--muted); font-size: .92rem; }
+figure { margin: 0 0 2rem; }
+figure img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: .55rem; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 1rem; }
+.grid section { padding: 1.25rem; background: var(--surface); border: 1px solid var(--line); border-radius: .6rem; }
+.grid p, .footer-inner p { margin: 0; }
+.section { margin: 0 0 2rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
+.grid + .section { margin-top: 2rem; }
+li + li { margin-top: .55rem; }
+dt { font-weight: 700; }
+dd { margin: 0 0 .8rem; }
+.site-footer { margin-top: 3rem; border-top: 1px solid var(--line); }
