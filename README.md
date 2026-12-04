@@ -1,10 +1,10 @@
-# Melvor Pilot
+# Melvor Pilot | Melvor Idle 2 Skilling Automation
 
-Melvor Pilot is an unofficial Windows companion that automates skilling in Melvor Idle 2. Give it a goal, build a queue, or let it choose what to work on. Pilot runs through an in-game mod and keeps working while the dashboard is minimized.
+Cook through the fish in your bank, then automatically switch to Fishing. Melvor Pilot is an unofficial Windows companion for Melvor Idle 2 that can follow your Action queue, work through Mastery Guild tasks, or plan skilling progression while minimized.
 
 **[Download Melvor Pilot 1.2.0 for Windows (.zip)](https://github.com/rtzlr/Melvor-Pilot/releases/download/v1.2.0/MelvorPilot-1.2.0.zip)**
 
-[User guide](docs/USER_GUIDE.md) · [What's new in 1.2.0](https://github.com/rtzlr/Melvor-Pilot/releases/tag/v1.2.0) · [Source package (.zip)](https://github.com/rtzlr/Melvor-Pilot/releases/download/v1.2.0/MelvorPilot-1.2.0-Source.zip)
+[Project website](https://rtzlr.github.io/Melvor-Pilot/) · [Action queue tutorial](https://rtzlr.github.io/Melvor-Pilot/action-queue/) · [User guide](docs/USER_GUIDE.md) · [What's new in 1.2.0](https://github.com/rtzlr/Melvor-Pilot/releases/tag/v1.2.0) · [Source package (.zip)](https://github.com/rtzlr/Melvor-Pilot/releases/download/v1.2.0/MelvorPilot-1.2.0-Source.zip)
 
 **Requirements** · Windows x64, the latest Steam version of Melvor Idle 2, and [Melvor Mod Loader](https://www.nexusmods.com/melvoridle2/mods/2).
 
