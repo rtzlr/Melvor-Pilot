@@ -122,6 +122,6 @@ Use **Action queue > Queue actions > Prepare offline** to start a supported gath
 
 ## Update or uninstall
 
-In an updater-enabled build, use **More > Check for updates** or enable automatic installation in that window. Updates wait until Melvor closes, and Pilot verifies the downloaded ZIP. If the new executable fails during startup, the updater restores the previous one. After updating, use **Start Melvor** to install the matching mod. If your older build has no updater, download and extract the [latest Windows ZIP](https://github.com/rtzlr/Melvor-Pilot/releases/latest).
+Use **More > Check for updates** or enable automatic installation in that window. Updates wait until Melvor closes, and Pilot verifies the downloaded ZIP. If the new executable fails during startup, the updater restores the previous one. After updating, use **Start Melvor** to install the matching mod. If your older build has no updater, download and extract the [latest Windows ZIP](https://github.com/rtzlr/Melvor-Pilot/releases/latest).
 
 To uninstall, close both apps, remove `mods\SkillAdvisor` from the Melvor installation, and delete the Pilot executable. Other mods may still need Melvor Mod Loader.
